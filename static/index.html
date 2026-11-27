@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Small Star Stock · 股票监控面板</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=20261127e">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <div class="brand-name">Small Star</div>
+          <div class="brand-sub">Stock Monitor</div>
+        </div>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="sidebar-foot">
+        <div class="foot-line"><span class="dot" id="market-dot"></span><span id="market-text">—</span></div>
+        <div class="foot-sub">本地数据 · 可接 QMT / CSV</div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">首板选股池</h1>
+          <p id="page-sub" class="page-sub"></p>
+        </div>
+        <div class="topbar-right">
+          <span class="trade-date" id="trade-date">—</span>
+          <button class="btn btn-ghost" id="btn-sync">同步数据</button>
+          <button class="btn btn-ghost" id="btn-refresh">刷新</button>
+        </div>
+      </header>
+      <main id="view" class="view"></main>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="/static/js/app.js?v=20261127e"></script>
+</body>
+</html>

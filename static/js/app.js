@@ -1,0 +1,1007 @@
+/* Small Star Stock — 前端 SPA（无构建步骤） */
+'use strict';
+
+// ============================== 基础 ==============================
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+const state = {
+  route: 'review',
+  overview: null,
+  rankAuto: true,
+  rankTimer: null,
+  historyCode: null,
+  historyPeriod: '1d',
+  historyStocks: [],
+  reviewDate: '',
+  dojiList: [],
+  dojiPending: [],
+  dojiVerified: [],
+};
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v, d = 2) => (v === null || v === undefined || v === '' || isNaN(v) ? '--' : Number(v).toFixed(d));
+const pct = (v, d = 2) => (v === null || v === undefined || v === '' || isNaN(v) ? '--' : (Number(v) >= 0 ? '+' : '') + Number(v).toFixed(d) + '%');
+const clsPct = (v) => (Number(v) > 0 ? 'up' : Number(v) < 0 ? 'down' : 'flat');
+const money = (v) => {
+  const n = Number(v);
+  if (!isFinite(n)) return '--';
+  if (Math.abs(n) >= 1e8) return (n / 1e8).toFixed(2) + ' 亿';
+  if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(1) + ' 万';
+  return n.toFixed(0);
+};
+const periodLabel = (p) => ({ '1d': '日线', '1w': '周线', '1M': '月线', '1m': '1 分', '5m': '5 分', '15m': '15 分', '30m': '30 分', tick: 'Tick' }[p] || p);
+const ladderTag = (s) => (s.open_times > 0 ? 'T字板' : (s.seal_time && s.seal_time <= '09:25' ? '一字板' : '换手板'));
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============================== 图标 / 导航 ==============================
+const ICONS = {
+  review: '<path d="M4 5h16v14H4z"/><path d="M8 9h8"/><path d="M8 13h5"/>',
+  doji: '<path d="M12 3v18"/><path d="M8 8h8"/><path d="M8 16h8"/>',
+  'first-board': '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-4 3 2 5-6"/>',
+  rank: '<path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/>',
+  yijiner: '<path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/>',
+  positions: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.4"/>',
+  strategies: '<path d="M4 7h10"/><circle cx="17" cy="7" r="2"/><path d="M4 17h6"/><circle cx="13" cy="17" r="2"/><path d="M20 7h-1"/><path d="M20 17h-3"/>',
+  ladder: '<path d="M4 20h4v-4H4z"/><path d="M10 16h4v-4h-4z"/><path d="M16 12h4V8h-4z"/><path d="M8 20V9"/><path d="M14 16V8"/>',
+  history: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+};
+
+const NAV = [
+  { key: 'review', label: '复盘总览', sub: '今日闸门 · 情绪周期 · 连板天梯 · 复盘笔记' },
+  { key: 'first-board', label: '首板选股池', sub: '盘后筛选 · 次日首板候选' },
+  { key: 'doji', label: '十字星首板', sub: '连续跌 2/3 天 → 红色十字星 → 1~2 日内首板' },
+  { key: 'rank', label: '盘中实时排行', sub: '一进二与首板一起按有效涨幅排序' },
+  { key: 'yijiner', label: '一进二选股池', sub: '昨日首板 · 今日一进二候选' },
+  { key: 'positions', label: '持仓', sub: '成本 / 市值 / 盈亏 / 仓位' },
+  { key: 'strategies', label: '策略', sub: '买入 / 卖出模板，可编辑、可新增' },
+  { key: 'ladder', label: '涨停梯队', sub: '连板分组 + 板块涨停汇总' },
+  { key: 'history', label: '历史数据', sub: '日/周/月/分钟/Tick · CSV 导入导出' },
+];
+
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+}
+
+function renderNav() {
+  $('#nav').innerHTML = NAV.map((n) => `
+    <div class="nav-item ${state.route === n.key ? 'active' : ''}" data-route="${n.key}">
+      ${icon(n.key)}<span>${n.label}</span>
+    </div>`).join('');
+  $$('.nav-item').forEach((el) => el.addEventListener('click', () => navigate(el.dataset.route)));
+}
+
+function navigate(route) {
+  if (location.hash === '#/' + route) return render();
+  location.hash = '#/' + route;
+}
+
+// ============================== 页面 ==============================
+const pages = {};
+
+pages['review'] = async () => {
+  const d = await api('/api/review/overview');
+  state.reviewDate = d.date;
+  const g = d.gate, e = d.emotion, t = d.temperature;
+  const totalLadder = d.ladder.reduce((a, g) => a + g.stocks.length, 0) || 1;
+  const ladder = d.ladder.map((grp) => `
+    <div class="ladder-group">
+      <div class="ladder-head">
+        <span class="board-num">${grp.board_count === 1 ? '首板' : grp.board_count + ' 板'}</span>
+        <span class="badge">${grp.stocks.length} 家</span>
+        <span class="ladder-share">占 ${(grp.stocks.length / totalLadder * 100).toFixed(1)}%</span>
+      </div>
+      <div class="ladder-cards">
+        ${grp.stocks.map((s) => `
+          <div class="ladder-card ${s.is_leader ? 'is-leader' : ''}">
+            <div class="lc-top"><span class="lc-time">${esc(s.seal_time || '--')}</span><span class="lc-pct ${clsPct(s.gain * 100)}">${pct(s.gain * 100)}</span></div>
+            <div class="lc-name" title="${esc(s.name)}">${esc(s.name)}</div>
+            <div class="lc-bottom"><span class="lc-sector">${esc(s.sector)}</span>${s.is_leader ? '<span class="lc-king">龙头</span>' : `<span class="lc-tag">${ladderTag(s)}</span>`}</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+  const themes = d.themes.map((x) => `
+    <div class="theme-item">
+      <div class="theme-head"><b>${esc(x.sector)}</b><span>${x.count} 家</span></div>
+      <div class="theme-leader">${x.leader ? `<span class="badge badge-buy">龙头</span> <b>${esc(x.leader.name)}</b> <span class="muted">${esc(x.leader.reason)}</span>` : '<span class="muted">暂无龙头</span>'}</div>
+      <div class="theme-stocks">${x.stocks.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+    </div>`).join('');
+  const dragon = d.dragon.map((x) => `
+    <tr><td class="code">${x.code}</td><td>${esc(x.name)}</td><td>${esc(x.sector)}</td>
+    <td class="num ${clsPct(x.pct)}">${pct(x.pct)}</td><td class="num">${num(x.amount)} 亿</td>
+    <td class="num ${clsPct(x.net)}">${num(x.net)} 亿</td><td class="muted">${esc(x.reason || '')}</td></tr>`).join('');
+  return `
+    <div class="review-top">
+      <div class="tabs review-tabs">
+        <button class="tab active" data-anchor="rv-gate">复盘总览</button>
+        <button class="tab" data-anchor="rv-emotion">情绪周期</button>
+        <button class="tab" data-anchor="rv-theme">主线题材</button>
+        <button class="tab" data-anchor="rv-dragon">龙虎榜</button>
+        <button class="tab" data-anchor="rv-note">复盘笔记</button>
+        <button class="tab" data-anchor="rv-trade">交易统计</button>
+      </div>
+      <div class="row-gap">
+        <span class="trade-date">本地 ${d.date} · 行情 ${e.market_date || ''} ${e.updated_at || '样例'}</span>
+        <button class="btn btn-ghost" id="rv-refresh">刷新</button>
+        <button class="btn btn-ghost" id="rv-export">导出复盘</button>
+      </div>
+    </div>
+
+    <div class="card gate-card" id="rv-gate">
+      <div class="gate-grid">
+        <div class="gate-left">
+          <div class="gate-eyebrow">今日闸门 · 盘中实时</div>
+          <div class="gate-score"><span class="score-num">${g.score}</span><span class="score-label">${g.label}</span></div>
+          <div class="gate-desc">${esc(e.desc)}</div>
+          <div class="gate-note">${esc(g.note)}</div>
+        </div>
+        <div class="gate-metrics">
+          <div class="gm"><span>涨停</span><b>${g.limit_up}</b><i class="${g.limit_up >= 20 ? 'ok' : 'bad'}">${g.limit_up >= 20 ? '达标' : '不足'}</i></div>
+          <div class="gm"><span>跌停</span><b>${g.limit_down}</b><i class="${g.limit_down >= 20 ? 'bad' : 'ok'}">${g.limit_down >= 20 ? '未低于20' : '正常'}</i></div>
+          <div class="gm"><span>炸板</span><b>${g.broken}</b><i>${g.limit_up + g.broken ? (g.broken / (g.limit_up + g.broken) * 100).toFixed(1) + '%' : '--'}</i></div>
+          <div class="gm"><span>连板高度</span><b>${g.height} 板</b><i>梯队最高</i></div>
+          <div class="gm"><span>首板 / 2板+</span><b>${g.first_board} / ${g.two_plus}</b><i>晋级 ${t.promotion}%</i></div>
+        </div>
+        <div class="gate-actions">
+          <div class="ga"><span>总仓位上限</span><b>${g.position_limit}/100</b></div>
+          <div class="ga"><span>允许动作</span><b class="blue">${g.allow}</b></div>
+          <div class="ga"><span>口径</span><p>${esc(g.allow_desc)}</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="rv-emotion" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">情绪周期</div><div class="card-sub">${esc(e.desc)}</div></div><span class="badge badge-amber">${e.label}</span></div>
+      <div class="emotion-grid">
+        <div class="emotion-score">
+          <div class="score-num">${e.score}</div>
+          <div class="score-label">${e.label}</div>
+          <div class="score-sub">/ 100 · 冰点→高潮</div>
+        </div>
+        <div class="index-grid">
+          ${e.indexes.map((x) => `<div class="index-item"><span>${x.name}</span><b class="${clsPct(x.pct)}">${num(x.value, 2)}</b><i class="${clsPct(x.pct)}">${x.change >= 0 ? '+' : ''}${num(x.change, 2)}（${pct(x.pct)}）</i></div>`).join('')}
+          <div class="index-item"><span>两市成交额</span><b>${num(e.amount, 0)} 亿</b><i>沪 ${num(e.amount_sh, 0)} · 深 ${num(e.amount_sz, 0)}</i></div>
+          <div class="index-item"><span>行情</span><b>${e.updated_at || '--'}</b><i>${e.source === 'eastmoney' ? '东财实时' : '样例'}</i></div>
+        </div>
+      </div>
+      <div class="breadth">
+        <div class="breadth-head"><span>涨跌家数（两市）</span><span>上涨 <b class="up">${e.up}</b> · 平盘 <b class="flat">${e.flat}</b> · 下跌 <b class="down">${e.down}</b></span></div>
+        <div class="breadth-bar">
+          <span class="up" style="width:${(e.up / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
+          <span class="flat" style="width:${(e.flat / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
+          <span class="down" style="width:${(e.down / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
+        </div>
+      </div>
+      <div class="temp-row">
+        <div class="temp-item"><span>涨停</span><b>${t.limit_up}</b></div>
+        <div class="temp-item"><span>跌停</span><b>${t.limit_down}</b></div>
+        <div class="temp-item"><span>炸板</span><b>${t.broken}</b></div>
+        <div class="temp-item"><span>连板高度</span><b>${t.height}</b></div>
+        <div class="temp-item"><span>晋级率</span><b>${t.promotion}%</b></div>
+        <div class="temp-item"><span>昨日涨停溢价</span><b class="${clsPct(t.premium)}">${pct(t.premium)}</b></div>
+        <div class="temp-item"><span>红盘率</span><b>${t.red_rate}%</b></div>
+        <div class="temp-item"><span>大面率</span><b>${t.big_loss}%</b></div>
+      </div>
+    </div>
+
+    <div class="card" id="rv-ladder" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">连板天梯</div><div class="card-sub">实时涨停池（今日）· 按连板数从高到低</div></div></div>
+      <div class="ladder-themes">${d.themes.slice(0, 9).map((t) => `<span class="theme-pill">${esc(t.sector)}<b>${t.count}</b></span>`).join('')}</div>
+      <div class="ladder-groups">${ladder || '<div class="empty">暂无梯队</div>'}</div>
+    </div>
+    <div class="card" id="rv-theme" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">主线题材</div><div class="card-sub">按涨停数取前 12 个板块 · 每板块前 6 只 · 标注板块龙头</div></div></div>
+      <div class="theme-list">${themes || '<div class="empty">暂无题材</div>'}</div>
+    </div>
+
+    <div class="card" id="rv-dragon" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">龙虎榜</div><div class="card-sub">东财龙虎榜 · 净买入为真实值（今日未发布时取最近一日）</div></div></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">涨幅</th><th class="num">成交额</th><th class="num">净买入</th><th>上榜原因</th></tr></thead>
+        <tbody>${dragon}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card" id="rv-note" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">复盘笔记</div><div class="card-sub">${d.date} · 自动保存到本地</div></div><button class="btn btn-primary" id="rv-save-note">保存笔记</button></div>
+      <div style="padding:14px 16px"><textarea class="textarea" id="rv-note-text" rows="6" placeholder="今天的主线、龙头、明日计划…">${esc(d.note || '')}</textarea></div>
+    </div>
+
+    <div class="card" id="rv-trade" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">交易统计</div><div class="card-sub">来自当前持仓</div></div></div>
+      <div class="stat-row" style="padding:14px 16px 0">
+        <div class="stat"><div class="stat-label">持仓数</div><div class="stat-value">${d.trade.positions}</div></div>
+        <div class="stat"><div class="stat-label">持仓市值</div><div class="stat-value">${money(d.trade.total_pv)}</div></div>
+        <div class="stat"><div class="stat-label">总盈亏</div><div class="stat-value ${clsPct(d.trade.total_pnl)}">${money(d.trade.total_pnl)}</div></div>
+        <div class="stat"><div class="stat-label">胜率</div><div class="stat-value">${d.trade.win_rate}%</div></div>
+      </div>
+    </div>`;
+};
+
+pages['doji'] = async () => {
+  const [pending, verified] = await Promise.all([api('/api/doji/pending'), api('/api/doji/scan')]);
+  const p = pending.list;
+  const v = verified.list;
+  state.dojiPending = p;
+  state.dojiVerified = v;
+  state.dojiList = [...v, ...p];
+  const p2 = p.filter((r) => r.down_days === 2).length;
+  const p3 = p.filter((r) => r.down_days === 3).length;
+  const avgGap = v.length ? v.reduce((a, r) => a + r.gap, 0) / v.length : 0;
+  const pendingBody = p.map((r) => `
+    <tr>
+      <td class="code">${r.code}</td>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.sector)}</td>
+      <td class="num">${r.down_days} 天</td>
+      <td>${r.doji_date}</td>
+      <td class="num">${r.days_since === 0 ? '今天' : r.days_since + ' 天前'}</td>
+      <td class="num">${r.window_left} 天</td>
+      <td class="num">${num(r.price)}</td>
+      <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
+      <td><button class="btn btn-sm" data-kline="${r.code}" data-kind="pending">查看K线</button></td>
+    </tr>`).join('');
+  const verifiedBody = v.map((r) => `
+    <tr>
+      <td class="code">${r.code}</td>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.sector)}</td>
+      <td class="num">${r.down_days} 天</td>
+      <td>${r.doji_date}</td>
+      <td>${r.board_date}</td>
+      <td class="num">${r.gap} 天</td>
+      <td class="num ${clsPct(r.board_pct)}">${pct(r.board_pct)}</td>
+      <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
+      <td><button class="btn btn-sm" data-kline="${r.code}" data-kind="verified">查看K线</button></td>
+    </tr>`).join('');
+  return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">待启动</div><div class="stat-value">${p.length}</div><div class="stat-sub">十字星已出，等首板</div></div>
+      <div class="stat"><div class="stat-label">已验证</div><div class="stat-value">${v.length}</div><div class="stat-sub">十字星后已首板</div></div>
+      <div class="stat"><div class="stat-label">待启动连跌</div><div class="stat-value sm">2天 ${p2} · 3天 ${p3}</div><div class="stat-sub">连跌天数分布</div></div>
+      <div class="stat"><div class="stat-label">平均间隔</div><div class="stat-value">${num(avgGap, 1)} 天</div><div class="stat-sub">十字星 → 首板</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">十字星首板待启动股池</div><div class="card-sub">连续跌 2/3 天 → 红色十字星（最近 1~2 根内）→ 等 1~2 日内首板</div></div>
+        <button class="btn btn-ghost" id="doji-refresh">重新扫描</button>
+      </div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">连跌</th><th>十字星</th><th class="num">距今天数</th><th class="num">剩余窗口</th><th class="num">现价</th><th class="num">涨幅</th><th>K线</th></tr></thead>
+        <tbody>${pendingBody || '<tr><td colspan="10" class="empty">暂未命中</td></tr>'}</tbody>
+      </table></div>
+      <div class="table-foot">红色十字星：收盘 &gt; 开盘、实体 ≤ 0.6%、上下影线明显；剩余窗口 = 还能等首板的天数</div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head">
+        <div><div class="card-title">十字星首板验证</div><div class="card-sub">十字星后 1~2 日内已出现首板（已验证形态）</div></div>
+      </div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">连跌</th><th>十字星</th><th>首板</th><th class="num">间隔</th><th class="num">首板涨幅</th><th class="num">现价涨幅</th><th>K线</th></tr></thead>
+        <tbody>${verifiedBody || '<tr><td colspan="10" class="empty">暂未命中</td></tr>'}</tbody>
+      </table></div>
+      <div class="table-foot">首板：涨停且前 30 日无涨停；验证池用于回看形态是否有效</div>
+    </div>`;
+};
+
+pages['first-board'] = async () => {
+  const all = await api('/api/pool/first-board');
+  const rows = all.slice(0, 500);
+  const avgDd = all.length ? all.reduce((a, r) => a + (r.pullback || 0), 0) / all.length : 0;
+  const t1 = all.filter((r) => (r.trigger || '').includes('①')).length;
+  const t2 = all.filter((r) => (r.trigger || '').includes('②')).length;
+  const body = rows.map((r) => `
+    <tr data-code="${r.code}" data-name="${esc(r.name)}">
+      <td class="num">${r.rank}</td>
+      <td class="code">${r.code}</td>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.sector)}</td>
+      <td class="num">${num(r.price)}</td>
+      <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
+      <td class="num">${num(r.turnover)}%</td>
+      <td class="num">${num((r.pullback || 0) * 100, 1)}%</td>
+      <td class="num">${num((r.box30 || 0) * 100, 1)}%</td>
+      <td class="num">${num((r.box60 || 0) * 100, 1)}%</td>
+      <td><span class="badge badge-line">${esc(r.trigger)}</span></td>
+    </tr>`).join('');
+  return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">候选数量</div><div class="stat-value">${all.length}</div><div class="stat-sub">scan_pool1 · 池1</div></div>
+      <div class="stat"><div class="stat-label">平均回撤</div><div class="stat-value">${num(avgDd * 100, 1)}%</div><div class="stat-sub">距 120 日高点</div></div>
+      <div class="stat"><div class="stat-label">触发分布</div><div class="stat-value sm">① ${t1} · ② ${t2}</div><div class="stat-sub">下跌后 / 横盘</div></div>
+      <div class="stat"><div class="stat-label">说明</div><div class="stat-value sm">T+1 观察</div><div class="stat-sub">按涨幅降序</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">首板候选</div><div class="card-sub">scan_pool1：未涨停 + ①下跌后 / ②横盘（共 ${all.length} 只，显示前 ${rows.length}）</div></div>
+        <div class="row-gap">
+          <input class="input search" id="fb-search" placeholder="搜索代码 / 名称">
+          <button class="btn btn-primary" id="fb-scan">重新扫描</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="table" id="fb-table">
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th class="num">现价</th><th class="num">涨幅</th><th class="num">换手</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>
+      <div class="table-foot">回撤 = 距 120 日高点；箱30/箱60 = 箱体振幅；数据由 scan_pool1 逻辑扫描生成</div>
+    </div>`;
+};
+
+pages['rank'] = async () => {
+  const data = await api('/api/rank/live');
+  const rows = data.list.slice(0, 200);
+  const body = rows.map((r) => `
+    <tr class="${r.near_limit ? 'row-hot' : ''}">
+      <td class="num">${r.rank}</td>
+      <td class="code">${r.code}</td>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.sector)}</td>
+      <td><span class="badge ${r.pool === 'yijiner' ? 'badge-amber' : 'badge-blue'}">${r.pool_label}</span></td>
+      <td class="num">${num(r.price)}</td>
+      <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
+      <td class="num ${clsPct(r.eff_pct)}"><b>${pct(r.eff_pct)}</b></td>
+      <td class="num">${num(r.dist_limit)}%</td>
+      <td>${r.sealed ? '<span class="badge badge-buy">涨停</span>' : r.near_limit ? '<span class="badge badge-amber">临近</span>' : '<span class="badge">观察</span>'}</td>
+      <td>${r.buyable ? '<span class="badge badge-buy">可买</span>' : '<span class="badge">—</span>'}</td>
+      <td class="num">${num(r.turnover)}%</td>
+    </tr>`).join('');
+  return `
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">盘中实时排行</div><div class="card-sub">一进二与首板一起按有效涨幅排序（一进二 +0.5%，同值优先）</div></div>
+        <div class="row-gap">
+          <label class="check"><input type="checkbox" id="rank-auto" ${state.rankAuto ? 'checked' : ''}> 自动刷新 10s</label>
+          <button class="btn btn-ghost" id="rank-refresh">刷新</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">实际涨幅</th><th class="num">有效涨幅</th><th class="num">距涨停</th><th>状态</th><th>买入</th><th class="num">换手</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>
+      <div class="table-foot">更新 ${data.updated_at} · 共 ${data.list.length} 只，显示前 ${rows.length} · 有效涨幅 = 实际涨幅 + 一进二 0.5% · 买入：实际涨幅 ≥ 9.5% 且 卖一~卖三 ≤ 2×可买手数</div>
+    </div>`;
+};
+
+pages['yijiner'] = async () => {
+  const rows = await api('/api/pool/yijiner');
+  const body = rows.map((r) => `
+    <tr>
+      <td class="num">${r.rank}</td>
+      <td class="code">${r.code}</td>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.sector)}</td>
+      <td class="num">${num(r.price)}</td>
+      <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
+      <td class="num">${num(r.turnover)}%</td>
+      <td>${esc(r.seal_time || '--')}</td>
+      <td class="num">${r.open_times || 0}</td>
+      <td class="num">${num(r.vol_ratio, 2)}</td>
+    </tr>`).join('');
+  return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">一进二候选</div><div class="stat-value">${rows.length}</div><div class="stat-sub">昨日首板</div></div>
+      <div class="stat"><div class="stat-label">首封 10:00 前</div><div class="stat-value">${rows.filter((r) => (r.seal_time || '99:99') <= '10:00').length}</div><div class="stat-sub">越早越强</div></div>
+      <div class="stat"><div class="stat-label">无炸板</div><div class="stat-value">${rows.filter((r) => !r.open_times).length}</div><div class="stat-sub">封得死</div></div>
+      <div class="stat"><div class="stat-label">平均量能</div><div class="stat-value">${num(rows.reduce((a, r) => a + (r.vol_ratio || 0), 0) / (rows.length || 1), 2)}</div><div class="stat-sub">今量 / 5 日均量</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">一进二候选</div><div class="card-sub">scan_pool1 · 池2：首封时间越早、炸板越少、量能越大越强</div></div>
+        <button class="btn btn-primary" id="yj-scan">重新扫描</button>
+      </div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th class="num">现价</th><th class="num">涨幅</th><th class="num">换手</th><th>首封时间</th><th class="num">炸板</th><th class="num">量能比</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>
+    </div>`;
+};
+
+pages['positions'] = async () => {
+  const data = await api('/api/positions');
+  const s = data.summary;
+  const body = data.list.map((r) => `
+    <tr>
+      <td class="code">${r.code}</td>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.sector)}</td>
+      <td class="num">${r.volume}</td>
+      <td class="num">${r.available}</td>
+      <td class="num">${num(r.cost)}</td>
+      <td class="num">${num(r.price)}</td>
+      <td class="num">${money(r.market_value)}</td>
+      <td class="num ${clsPct(r.pnl)}">${money(r.pnl)}</td>
+      <td class="num ${clsPct(r.pnl_pct)}">${pct(r.pnl_pct)}</td>
+      <td class="num">${num(r.weight, 1)}%</td>
+      <td>${r.sell_decision === '卖出' ? '<span class="badge badge-buy">卖出</span>' : r.sell_decision ? '<span class="badge">持有</span>' : '—'}</td>
+      <td class="num">${num(r.turnover)}%</td>
+      <td class="num">${num(r.available_pct, 1)}%</td>
+    </tr>`).join('');
+  return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">总资产</div><div class="stat-value">${money(s.total_asset)}</div><div class="stat-sub">持仓 + 现金</div></div>
+      <div class="stat"><div class="stat-label">持仓市值</div><div class="stat-value">${money(s.total_mv)}</div><div class="stat-sub">仓位 ${s.position_pct}%</div></div>
+      <div class="stat"><div class="stat-label">总盈亏</div><div class="stat-value ${clsPct(s.total_pnl)}">${money(s.total_pnl)}</div><div class="stat-sub">${pct(s.total_pnl_pct)}</div></div>
+      <div class="stat"><div class="stat-label">可用现金</div><div class="stat-value">${money(s.cash)}</div><div class="stat-sub">T+1 规则</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">持仓明细</div><div class="card-sub">成本 / 市值 / 盈亏 / 仓位 / 可用</div></div></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">持仓</th><th class="num">可用</th><th class="num">成本</th><th class="num">现价</th><th class="num">市值</th><th class="num">盈亏</th><th class="num">盈亏%</th><th class="num">仓位</th><th>卖出信号</th><th class="num">换手</th><th class="num">可用%</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>
+      <div class="table-foot">盈亏 = 市值 - 成本；仓位 = 个股市值 / 总持仓市值</div>
+    </div>`;
+};
+
+pages['strategies'] = async () => {
+  const list = await api('/api/strategies');
+  const buy = list.filter((s) => s.side === 'buy');
+  const sell = list.filter((s) => s.side === 'sell');
+  return `
+    <div class="strategy-toolbar">
+      <button class="btn btn-primary" data-new="buy">+ 新增买入策略</button>
+      <button class="btn" data-new="sell">+ 新增卖出策略</button>
+    </div>
+    ${strategySection('买入策略', 'buy', buy)}
+    ${strategySection('卖出策略', 'sell', sell)}`;
+};
+
+function strategySection(title, side, list) {
+  const cards = list.map((s) => `
+    <details class="strategy-card" data-id="${s.id}">
+      <summary>
+        <div class="sc-left"><span class="side-dot ${s.side}"></span><span class="sc-name">${esc(s.name)}</span><span class="badge badge-${s.side}">${s.side === 'buy' ? '买' : '卖'}</span></div>
+        <div class="sc-right"><span class="sc-enabled ${s.enabled ? 'on' : ''}">${s.enabled ? '启用' : '停用'}</span><span class="chev">›</span></div>
+      </summary>
+      <div class="sc-body">
+        <div class="field"><label>名称</label><input class="input" data-f="name" value="${esc(s.name)}"></div>
+        <div class="field"><label>说明</label><input class="input" data-f="description" value="${esc(s.description || '')}"></div>
+        <div class="field"><label>启用</label><label class="check"><input type="checkbox" data-f="enabled" ${s.enabled ? 'checked' : ''}> 启用该策略</label></div>
+        <div class="field"><label>策略内容</label><textarea class="textarea" data-f="content" rows="10">${esc(s.content || '')}</textarea></div>
+        <div class="sc-actions"><button class="btn btn-primary" data-save>保存</button><button class="btn btn-danger" data-del>删除</button></div>
+      </div>
+    </details>`).join('');
+  return `
+    <div class="card strategy-section">
+      <div class="card-head"><div><div class="card-title">${title}</div><div class="card-sub">隐藏卡片，点击展开编辑</div></div><span class="badge badge-${side}">${list.length} 个</span></div>
+      <div class="strategy-list">${cards || '<div class="empty">暂无策略，点上方按钮新增</div>'}</div>
+    </div>`;
+}
+
+pages['ladder'] = async () => {
+  const d = await api('/api/ladder');
+  const max = d.sectors.length ? d.sectors[0].count : 1;
+  const totalLadder = d.groups.reduce((a, g) => a + g.stocks.length, 0) || 1;
+  const groups = d.groups.map((g) => `
+    <div class="card ladder-group">
+      <div class="ladder-head">
+        <span class="board-num">${g.board_count === 1 ? '首板' : g.board_count + ' 板'}</span>
+        <span class="badge">${g.stocks.length} 家</span>
+        <span class="ladder-share">占 ${(g.stocks.length / totalLadder * 100).toFixed(1)}%</span>
+      </div>
+      <div class="ladder-cards">
+        ${g.stocks.map((s) => `
+          <div class="ladder-card ${s.is_leader ? 'is-leader' : ''}">
+            <div class="lc-top"><span class="lc-time">${esc(s.seal_time || '--')}</span><span class="lc-pct ${clsPct(s.gain * 100)}">${pct(s.gain * 100)}</span></div>
+            <div class="lc-name" title="${esc(s.name)}">${esc(s.name)}</div>
+            <div class="lc-bottom"><span class="lc-sector">${esc(s.sector)}</span>${s.is_leader ? '<span class="lc-king">龙头</span>' : `<span class="lc-tag">${ladderTag(s)}</span>`}</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+  const sectors = d.sectors.map((s) => `
+    <tr><td>${esc(s.sector)}</td><td class="num">${s.count}</td><td><div class="bar"><span style="width:${Math.round((s.count / max) * 100)}%"></span></div></td></tr>`).join('');
+  return `
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">涨停梯队</div><div class="card-sub">${d.date} · 实时涨停池 · 按连板数分组</div></div>
+        <button class="btn btn-primary" id="ladder-refresh">更新梯队</button>
+      </div>
+    </div>
+    <div class="ladder-groups" style="margin-top:16px">${groups || '<div class="empty">暂无梯队</div>'}</div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">板块涨停汇总</div><div class="card-sub">按涨停数降序</div></div></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>板块</th><th class="num">涨停数</th><th>占比</th></tr></thead><tbody>${sectors}</tbody></table></div>
+    </div>`;
+};
+
+pages['history'] = async () => {
+  const stocks = await api('/api/stocks');
+  state.historyStocks = stocks;
+  if (!stocks.some((s) => s.code === state.historyCode)) {
+    state.historyCode = stocks[0] ? stocks[0].code : null;
+  }
+  const cur = state.historyCode;
+  let profile = null;
+  if (cur) profile = await api('/api/stock/' + cur);
+  const items = stocks.map((s) => `
+    <div class="stock-item ${s.code === cur ? 'active' : ''}" data-code="${s.code}">
+      <span class="si-name">${esc(s.name)}</span>
+      <span class="si-pct ${clsPct(s.pct)}">${pct(s.pct)}</span>
+      <span class="si-code">${s.code}</span>
+    </div>`).join('');
+  const tabs = ['1d', '1w', '1M', '1m', '5m', '15m', '30m', 'tick'].map((p) => `
+    <button class="tab ${state.historyPeriod === p ? 'active' : ''}" data-period="${p}">${periodLabel(p)}</button>`).join('');
+  return `
+    <div class="history-layout">
+      <div class="card history-side">
+        <div class="card-title">股票列表</div>
+        <input class="input" id="hist-search" placeholder="搜索代码 / 名称">
+        <div class="stock-list" id="stock-list">${items}</div>
+      </div>
+      <div class="history-main">
+        ${profile ? profileCard(profile) : '<div class="card empty">请选择股票</div>'}
+        <div class="card" style="margin-top:16px">
+          <div class="card-head">
+            <div class="tabs" id="period-tabs">${tabs}</div>
+            <div class="row-gap">
+              <a class="btn btn-ghost" id="btn-export" href="/api/export/kline?code=${encodeURIComponent(cur || '')}&period=${state.historyPeriod}">导出 CSV</a>
+              <label class="btn btn-ghost">导入 CSV<input type="file" id="file-import" accept=".csv" hidden></label>
+            </div>
+          </div>
+          <div id="kline-chart" class="chart"></div>
+          <div id="tick-table"></div>
+        </div>
+      </div>
+    </div>`;
+};
+
+function profileCard(p) {
+  return `
+    <div class="card profile-card">
+      <div>
+        <div class="profile-name">${esc(p.name)} ${p.is_st ? '<span class="badge badge-amber">ST</span>' : ''}</div>
+        <div class="profile-code">${p.code} · ${esc(p.sector)}</div>
+      </div>
+      <div class="profile-metrics">
+        <div class="metric"><div class="metric-label">现价</div><div class="metric-value ${clsPct(p.pct)}">${num(p.price)}</div></div>
+        <div class="metric"><div class="metric-label">涨跌幅</div><div class="metric-value ${clsPct(p.pct)}">${pct(p.pct)}</div></div>
+        <div class="metric"><div class="metric-label">换手率</div><div class="metric-value">${num(p.turnover)}%</div></div>
+        <div class="metric"><div class="metric-label">PE</div><div class="metric-value">${num(p.pe)}</div></div>
+        <div class="metric"><div class="metric-label">PB</div><div class="metric-value">${num(p.pb)}</div></div>
+        <div class="metric"><div class="metric-label">总市值</div><div class="metric-value">${num(p.market_cap)} 亿</div></div>
+        <div class="metric"><div class="metric-label">流通市值</div><div class="metric-value">${num(p.float_cap)} 亿</div></div>
+      </div>
+    </div>`;
+}
+
+// ============================== 事件绑定 ==============================
+function bindPage(route) {
+  clearTimeout(state.rankTimer);
+
+  if (route === 'review') {
+    $$('.review-tabs .tab').forEach((t) => t.addEventListener('click', () => {
+      $$('.review-tabs .tab').forEach((x) => x.classList.remove('active'));
+      t.classList.add('active');
+      const el = document.getElementById(t.dataset.anchor);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    const rf = $('#rv-refresh');
+    if (rf) rf.addEventListener('click', () => render());
+    const sv = $('#rv-save-note');
+    if (sv) sv.addEventListener('click', async () => {
+      await api('/api/review/note', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: state.reviewDate || '', content: $('#rv-note-text').value }),
+      });
+      toast('复盘笔记已保存');
+    });
+    const ex = $('#rv-export');
+    if (ex) ex.addEventListener('click', async () => {
+      const data = await api('/api/review/overview');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `复盘总览_${data.date}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  }
+
+  if (route === 'doji') {
+    $$('[data-kline]').forEach((b) => b.addEventListener('click', () => {
+      const list = b.dataset.kind === 'pending' ? state.dojiPending : state.dojiVerified;
+      const item = (list || []).find((x) => x.code === b.dataset.kline);
+      if (item) openDojiChart(item);
+    }));
+    const rf = $('#doji-refresh');
+    if (rf) rf.addEventListener('click', () => render());
+  }
+
+  if (route === 'first-board') {
+    const s = $('#fb-search');
+    if (s) s.addEventListener('input', () => {
+      const q = s.value.trim();
+      $$('#fb-table tbody tr').forEach((tr) => {
+        tr.style.display = !q || tr.dataset.code.includes(q) || tr.dataset.name.includes(q) ? '' : 'none';
+      });
+    });
+    const scan = $('#fb-scan');
+    if (scan) scan.addEventListener('click', async () => {
+      const r = await api('/api/strategy/scan', { method: 'POST' });
+      toast(`扫描完成：池1 ${r.first_board} 只 / 池2 ${r.yijiner} 只`);
+      render();
+    });
+  }
+
+  if (route === 'yijiner') {
+    const scan = $('#yj-scan');
+    if (scan) scan.addEventListener('click', async () => {
+      const r = await api('/api/strategy/scan', { method: 'POST' });
+      toast(`扫描完成：池1 ${r.first_board} 只 / 池2 ${r.yijiner} 只`);
+      render();
+    });
+  }
+
+  if (route === 'rank') {
+    const auto = $('#rank-auto');
+    if (auto) {
+      auto.checked = state.rankAuto;
+      auto.addEventListener('change', () => { state.rankAuto = auto.checked; });
+    }
+    const btn = $('#rank-refresh');
+    if (btn) btn.addEventListener('click', () => render());
+    scheduleRank();
+  }
+
+  if (route === 'strategies') {
+    $$('[data-new]').forEach((b) => b.addEventListener('click', () => openStrategyModal(b.dataset.new)));
+    $$('.strategy-card').forEach((card) => {
+      const id = Number(card.dataset.id);
+      const save = $('[data-save]', card);
+      const del = $('[data-del]', card);
+      if (save) save.addEventListener('click', async () => {
+        const item = {
+          name: $('[data-f="name"]', card).value.trim(),
+          description: $('[data-f="description"]', card).value.trim(),
+          content: $('[data-f="content"]', card).value,
+          enabled: $('[data-f="enabled"]', card).checked ? 1 : 0,
+          side: card.querySelector('.side-dot').classList.contains('buy') ? 'buy' : 'sell',
+        };
+        if (!item.name) return toast('名称不能为空');
+        await api('/api/strategies/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
+        toast('已保存');
+        render();
+      });
+      if (del) del.addEventListener('click', async () => {
+        if (!confirm('删除该策略？')) return;
+        await api('/api/strategies/' + id, { method: 'DELETE' });
+        toast('已删除');
+        render();
+      });
+    });
+  }
+
+  if (route === 'ladder') {
+    const btn = $('#ladder-refresh');
+    if (btn) btn.addEventListener('click', async () => {
+      const r = await api('/api/ladder/refresh', { method: 'POST' });
+      toast(r.message || '已更新');
+      render();
+    });
+  }
+
+  if (route === 'history') {
+    $('#stock-list').addEventListener('click', (e) => {
+      const it = e.target.closest('.stock-item');
+      if (!it) return;
+      state.historyCode = it.dataset.code;
+      render();
+    });
+    const hs = $('#hist-search');
+    if (hs) hs.addEventListener('input', () => {
+      const q = hs.value.trim();
+      $$('.stock-item').forEach((it) => {
+        it.style.display = !q || it.textContent.includes(q) ? '' : 'none';
+      });
+    });
+    $$('#period-tabs .tab').forEach((t) => t.addEventListener('click', () => {
+      state.historyPeriod = t.dataset.period;
+      render();
+    }));
+    const imp = $('#file-import');
+    if (imp) imp.addEventListener('change', async () => {
+      const f = imp.files[0];
+      if (!f) return;
+      const text = await f.text();
+      try {
+        const r = await api('/api/import/kline', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: state.historyCode, period: state.historyPeriod, csv: text }),
+        });
+        toast(`导入完成：${r.inserted} 行`);
+        render();
+      } catch (e) { toast('导入失败：' + e.message); }
+    });
+    loadHistoryData();
+  }
+}
+
+function scheduleRank() {
+  clearTimeout(state.rankTimer);
+  state.rankTimer = setTimeout(async () => {
+    if (state.route !== 'rank' || !state.rankAuto) return;
+    const html = await pages.rank();
+    $('#view').innerHTML = html;
+    bindPage('rank');
+  }, 10000);
+}
+
+// ============================== 历史数据 ==============================
+async function loadHistoryData() {
+  const code = state.historyCode;
+  if (!code) return;
+  const period = state.historyPeriod;
+  if (period === 'tick') {
+    const chartEl = $('#kline-chart');
+    chartEl.style.display = 'none';
+    chartEl.innerHTML = '';
+    const d = await api(`/api/ticks?code=${encodeURIComponent(code)}`);
+    const rows = d.list.map((r) => `<tr><td>${r.time}</td><td class="num">${num(r.price)}</td><td class="num">${num(r.volume, 0)}</td><td class="num">${money(r.amount)}</td></tr>`).join('');
+    $('#tick-table').innerHTML = `
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>时间</th><th class="num">价格</th><th class="num">成交量（手）</th><th class="num">成交额</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="4" class="empty">暂无 Tick 数据</td></tr>'}</tbody>
+      </table></div>`;
+    return;
+  }
+  $('#tick-table').innerHTML = '';
+  const chartEl = $('#kline-chart');
+  chartEl.style.display = '';
+  const d = await api(`/api/kline?code=${encodeURIComponent(code)}&period=${period}`);
+  renderKlineChart(d.bars);
+  const last = d.bars.slice(-30).reverse();
+  const rows = last.map((b) => `<tr><td>${b.time}</td><td class="num">${num(b.open)}</td><td class="num">${num(b.high)}</td><td class="num">${num(b.low)}</td><td class="num">${num(b.close)}</td><td class="num">${num(b.volume, 0)}</td><td class="num">${money(b.amount)}</td></tr>`).join('');
+  $('#tick-table').innerHTML = `
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>时间</th><th class="num">开</th><th class="num">高</th><th class="num">低</th><th class="num">收</th><th class="num">成交量</th><th class="num">成交额</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+function renderKlineChart(bars) {
+  const el = $('#kline-chart');
+  if (!el) return;
+  if (!bars || !bars.length) { el.innerHTML = '<div class="empty">暂无 K 线数据</div>'; return; }
+  if (!window.echarts) { el.innerHTML = '<div class="empty">图表库未加载（需要联网加载 ECharts）</div>'; return; }
+  const old = echarts.getInstanceByDom(el);
+  if (old) old.dispose();
+  const chart = echarts.init(el);
+  const times = bars.map((b) => b.time);
+  const data = bars.map((b) => [b.open, b.close, b.low, b.high]);
+  const vols = bars.map((b) => b.volume);
+  chart.setOption({
+    animation: false,
+    grid: [{ left: 52, right: 16, top: 16, height: '62%' }, { left: 52, right: 16, top: '76%', height: '16%' }],
+    xAxis: [
+      { type: 'category', data: times, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisLabel: { color: '#8b94a6', fontSize: 10 }, axisTick: { show: false } },
+      { type: 'category', gridIndex: 1, data: times, axisLabel: { show: false }, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false } },
+    ],
+    yAxis: [
+      { scale: true, splitLine: { lineStyle: { color: '#f0f2f5' } }, axisLabel: { color: '#8b94a6', fontSize: 10 } },
+      { gridIndex: 1, splitLine: { show: false }, axisLabel: { show: false } },
+    ],
+    series: [
+      { type: 'candlestick', data, itemStyle: { color: '#d92d20', color0: '#12805c', borderColor: '#d92d20', borderColor0: '#12805c' } },
+      { type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: vols, itemStyle: { color: '#cfd8e5' }, barWidth: '60%' },
+    ],
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+  });
+  window.addEventListener('resize', () => chart.resize(), { once: true });
+}
+
+// ============================== 十字星 K 线 ==============================
+function calcMA(arr, n) {
+  const out = [];
+  for (let i = 0; i < arr.length; i++) {
+    if (i < n - 1) { out.push('-'); continue; }
+    let s = 0;
+    for (let j = i - n + 1; j <= i; j++) s += arr[j];
+    out.push(+(s / n).toFixed(2));
+  }
+  return out;
+}
+
+function renderDojiKline(el, bars, item) {
+  if (!el) return;
+  if (!bars || !bars.length) { el.innerHTML = '<div class="empty">暂无 K 线</div>'; return; }
+  if (!window.echarts) { el.innerHTML = '<div class="empty">图表库未加载（需要联网加载 ECharts）</div>'; return; }
+  const old = echarts.getInstanceByDom(el);
+  if (old) old.dispose();
+  const chart = echarts.init(el);
+  const dates = bars.map((b) => b.time);
+  const kdata = bars.map((b) => [b.open, b.close, b.low, b.high]);
+  const closes = bars.map((b) => b.close);
+  const vols = bars.map((b) => ({
+    value: b.volume,
+    itemStyle: { color: b.close >= b.open ? '#e23a3a' : '#1a9c6b' },
+  }));
+  const dojiIdx = dates.indexOf(item.doji_date);
+  const boardIdx = item.board_date ? dates.indexOf(item.board_date) : -1;
+  const startIdx = Math.max(0, dojiIdx - (item.down_days || 2));
+  const endIdx = boardIdx >= 0 ? boardIdx : dojiIdx;
+  const markArea = dojiIdx >= 0 ? {
+    silent: true,
+    itemStyle: { color: 'rgba(37,99,235,0.06)' },
+    label: { show: true, position: 'top', color: '#2563eb', fontSize: 10, formatter: boardIdx >= 0 ? '十字星首板' : '待启动' },
+    data: [[{ xAxis: dates[startIdx] }, { xAxis: dates[endIdx] }]],
+  } : undefined;
+  const markPoint = dojiIdx >= 0 ? {
+    symbolSize: 44,
+    label: { fontSize: 10, color: '#fff' },
+    data: [
+      { name: '十字星', coord: [dates[dojiIdx], bars[dojiIdx].high * 1.012], value: '十字星', itemStyle: { color: '#e6a23c' } },
+      ...(boardIdx >= 0 ? [{ name: '首板', coord: [dates[boardIdx], bars[boardIdx].high * 1.012], value: '首板', itemStyle: { color: '#e23a3a' } }] : []),
+    ],
+  } : undefined;
+  chart.setOption({
+    animation: false,
+    backgroundColor: '#fff',
+    legend: { top: 4, left: 8, itemWidth: 12, itemHeight: 8, textStyle: { fontSize: 10, color: '#6b7280' }, data: ['MA5', 'MA10', 'MA20', 'MA60'] },
+    grid: [{ left: 56, right: 18, top: 34, height: '58%' }, { left: 56, right: 18, top: '74%', height: '14%' }],
+    xAxis: [
+      { type: 'category', data: dates, boundaryGap: true, axisLine: { lineStyle: { color: '#e5e8ec' } }, axisLabel: { color: '#8b94a6', fontSize: 10 }, axisTick: { show: false } },
+      { type: 'category', gridIndex: 1, data: dates, axisLabel: { show: false }, axisLine: { lineStyle: { color: '#e5e8ec' } }, axisTick: { show: false } },
+    ],
+    yAxis: [
+      { scale: true, splitLine: { lineStyle: { color: '#f0f2f5' } }, axisLabel: { color: '#8b94a6', fontSize: 10 }, axisLine: { show: false }, axisTick: { show: false } },
+      { gridIndex: 1, splitLine: { show: false }, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false } },
+    ],
+    dataZoom: [
+      { type: 'inside', xAxisIndex: [0, 1], start: Math.max(0, 100 - 46), end: 100 },
+      { type: 'slider', xAxisIndex: [0, 1], start: Math.max(0, 100 - 46), end: 100, height: 18, bottom: 4, borderColor: '#e5e8ec', fillerColor: 'rgba(37,99,235,0.08)', handleStyle: { color: '#c7d2e0' }, textStyle: { color: '#8b94a6', fontSize: 9 } },
+    ],
+    tooltip: {
+      trigger: 'axis', axisPointer: { type: 'cross', lineStyle: { color: '#c7d2e0', type: 'dashed' } },
+      backgroundColor: 'rgba(17,24,39,0.92)', borderWidth: 0, textStyle: { color: '#fff', fontSize: 11 },
+      formatter: (ps) => {
+        const i = ps[0].dataIndex;
+        const b = bars[i];
+        const prev = i > 0 ? bars[i - 1].close : b.open;
+        const chg = ((b.close / prev - 1) * 100).toFixed(2);
+        return `<b>${b.time}</b><br/>开 ${b.open}　高 ${b.high}<br/>低 ${b.low}　收 ${b.close}<br/>涨跌 ${chg}%　量 ${Math.round(b.volume)}`;
+      },
+    },
+    series: [
+      { name: 'K线', type: 'candlestick', data: kdata, markArea, markPoint, barMaxWidth: 12,
+        itemStyle: { color: '#e23a3a', color0: '#1a9c6b', borderColor: '#e23a3a', borderColor0: '#1a9c6b' } },
+      { name: 'MA5', type: 'line', data: calcMA(closes, 5), smooth: true, showSymbol: false, lineStyle: { width: 1, color: '#e6a23c' } },
+      { name: 'MA10', type: 'line', data: calcMA(closes, 10), smooth: true, showSymbol: false, lineStyle: { width: 1, color: '#9b59b6' } },
+      { name: 'MA20', type: 'line', data: calcMA(closes, 20), smooth: true, showSymbol: false, lineStyle: { width: 1, color: '#3b82f6' } },
+      { name: 'MA60', type: 'line', data: calcMA(closes, 60), smooth: true, showSymbol: false, lineStyle: { width: 1, color: '#16a34a' } },
+      { name: '成交量', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: vols, barMaxWidth: 12 },
+    ],
+  });
+  setTimeout(() => chart.resize(), 60);
+  window.addEventListener('resize', () => chart.resize());
+}
+
+function openDojiChart(item) {
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.innerHTML = `<div class="modal chart-modal">
+    <div class="modal-head">
+      <div><b>${esc(item.name)}</b> <span class="code">${item.code}</span> <span class="badge ${item.board_date ? 'badge-blue' : 'badge-amber'}">${item.board_date ? '十字星首板验证' : '待启动'}</span></div>
+      <button class="icon-btn" data-close>×</button>
+    </div>
+    <div class="modal-body" style="padding:6px 12px 12px">
+      <div class="chart-meta">${item.board_date
+        ? `连跌 <b>${item.down_days}</b> 天（${esc(item.sector)}）· 十字星 <b>${item.doji_date}</b> · 首板 <b>${item.board_date}</b>（间隔 ${item.gap} 天）· 首板涨幅 <b class="up">${pct(item.board_pct)}</b>`
+        : `连跌 <b>${item.down_days}</b> 天（${esc(item.sector)}）· 十字星 <b>${item.doji_date}</b> · 待启动（剩 <b>${item.window_left}</b> 天等首板）`}</div>
+      <div id="doji-chart" style="height:560px"></div>
+    </div>
+  </div>`;
+  document.body.appendChild(mask);
+  $$('[data-close]', mask).forEach((b) => b.addEventListener('click', () => mask.remove()));
+  mask.addEventListener('click', (e) => { if (e.target === mask) mask.remove(); });
+  api(`/api/kline?code=${encodeURIComponent(item.code)}&period=1d`).then((d) => {
+    renderDojiKline($('#doji-chart', mask), d.bars, item);
+  });
+}
+
+// ============================== 策略弹窗 ==============================
+function openStrategyModal(side) {
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><span>新增${side === 'buy' ? '买入' : '卖出'}策略</span><button class="icon-btn" data-close>×</button></div>
+      <div class="modal-body">
+        <div class="field"><label>名称</label><input class="input" id="m-name" placeholder="如：首板打板买入"></div>
+        <div class="field"><label>说明</label><input class="input" id="m-desc" placeholder="一句话说明"></div>
+        <div class="field"><label>策略内容</label><textarea class="textarea" id="m-content" rows="10" placeholder="写入你的买卖规则"></textarea></div>
+      </div>
+      <div class="modal-foot"><button class="btn" data-close>取消</button><button class="btn btn-primary" id="m-save">创建</button></div>
+    </div>`;
+  document.body.appendChild(mask);
+  const close = () => mask.remove();
+  $$('[data-close]', mask).forEach((b) => b.addEventListener('click', close));
+  mask.addEventListener('click', (e) => { if (e.target === mask) close(); });
+  $('#m-save', mask).addEventListener('click', async () => {
+    const name = $('#m-name', mask).value.trim();
+    if (!name) return toast('名称不能为空');
+    await api('/api/strategies', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, side, description: $('#m-desc', mask).value.trim(), content: $('#m-content', mask).value, enabled: 1 }),
+    });
+    close();
+    toast('已创建');
+    render();
+  });
+}
+
+// ============================== 路由 ==============================
+function currentRoute() {
+  const h = (location.hash || '').replace(/^#\/?/, '');
+  return NAV.some((n) => n.key === h) ? h : 'review';
+}
+
+async function render() {
+  const route = currentRoute();
+  state.route = route;
+  clearTimeout(state.rankTimer);
+  renderNav();
+  const meta = NAV.find((n) => n.key === route);
+  $('#page-title').textContent = meta.label;
+  $('#page-sub').textContent = meta.sub;
+  try {
+    const html = await pages[route]();
+    $('#view').innerHTML = html;
+    bindPage(route);
+  } catch (e) {
+    $('#view').innerHTML = `<div class="card empty">加载失败：${esc(e.message)}</div>`;
+  }
+}
+
+async function init() {
+  renderNav();
+  try {
+    state.overview = await api('/api/overview');
+    const o = state.overview;
+    $('#trade-date').textContent = `交易日 ${o.trade_date}`;
+    $('#market-text').textContent = o.market_status;
+    const dot = $('#market-dot');
+    dot.className = 'dot' + (o.market_status === '交易中' ? ' live' : '');
+  } catch (e) { console.error(e); }
+
+  $('#btn-sync').addEventListener('click', async () => {
+    const r = await api('/api/data/sync', { method: 'POST' });
+    toast(r.message || '开始同步');
+    if (!r.ok) return;
+    const timer = setInterval(async () => {
+      try {
+        const s = await api('/api/data/sync/status');
+        if (s.error) { clearInterval(timer); toast('同步失败：' + s.error); return; }
+        if (s.running) { toast(`${s.message} ${s.progress}%`); }
+        else { clearInterval(timer); toast(s.message || '同步完成'); render(); }
+      } catch (e) { clearInterval(timer); }
+    }, 2000);
+  });
+
+  $('#btn-refresh').addEventListener('click', async () => {
+    try {
+      const r = await api('/api/refresh', { method: 'POST' });
+      toast(r.message || '已刷新');
+      render();
+    } catch (e) { toast('刷新失败'); }
+  });
+
+  window.addEventListener('hashchange', render);
+  render();
+}
+
+document.addEventListener('DOMContentLoaded', init);
