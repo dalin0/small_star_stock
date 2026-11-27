@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market
+from . import db, seed, strategy, review, tushare_source, market, news as news_source
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -205,6 +205,11 @@ def doji_scan():
 @app.get("/api/doji/pending")
 def doji_pending():
     return strategy.scan_doji_pending()
+
+
+@app.get("/api/news")
+def news_list(limit: int = 60, force: int = 0):
+    return news_source.fetch_news(limit, force=bool(force))
 
 
 @app.post("/api/data/sync")

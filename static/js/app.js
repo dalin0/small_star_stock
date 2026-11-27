@@ -17,6 +17,7 @@ const state = {
   dojiList: [],
   dojiPending: [],
   dojiVerified: [],
+  newsStockFilter: '',
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,6 +33,7 @@ const money = (v) => {
 };
 const periodLabel = (p) => ({ '1d': '日线', '1w': '周线', '1M': '月线', '1m': '1 分', '5m': '5 分', '15m': '15 分', '30m': '30 分', tick: 'Tick' }[p] || p);
 const ladderTag = (s) => (s.open_times > 0 ? 'T字板' : (s.seal_time && s.seal_time <= '09:25' ? '一字板' : '换手板'));
+const hlCountry = (s) => esc(s).replace(/国家/g, '<mark class="hl-country">国家</mark>');
 
 async function api(path, opts = {}) {
   const res = await fetch(path, opts);
@@ -50,6 +52,7 @@ function toast(msg) {
 // ============================== 图标 / 导航 ==============================
 const ICONS = {
   review: '<path d="M4 5h16v14H4z"/><path d="M8 9h8"/><path d="M8 13h5"/>',
+  news: '<path d="M4 5h16v14H4z"/><path d="M7 9h10"/><path d="M7 13h6"/>',
   doji: '<path d="M12 3v18"/><path d="M8 8h8"/><path d="M8 16h8"/>',
   'first-board': '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-4 3 2 5-6"/>',
   rank: '<path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/>',
@@ -69,6 +72,7 @@ const NAV = [
   { key: 'positions', label: '持仓', sub: '成本 / 市值 / 盈亏 / 仓位' },
   { key: 'strategies', label: '策略', sub: '买入 / 卖出模板，可编辑、可新增' },
   { key: 'ladder', label: '涨停梯队', sub: '连板分组 + 板块涨停汇总' },
+  { key: 'news', label: '新闻', sub: '财经快讯 · 含国家关键词 · 关联股票' },
   { key: 'history', label: '历史数据', sub: '日/周/月/分钟/Tick · CSV 导入导出' },
 ];
 
@@ -519,6 +523,63 @@ pages['ladder'] = async () => {
     </div>`;
 };
 
+pages['news'] = async () => {
+  const data = await api('/api/news?limit=60');
+  const list = data.list || [];
+  const filterStock = state.newsStockFilter || '';
+  const filtered = filterStock ? list.filter((n) => (n.stocks || []).some((s) => s.code === filterStock)) : list;
+  const countryCount = list.filter((n) => n.has_country).length;
+  const importantCount = list.filter((n) => n.important).length;
+  const aggMap = {};
+  list.forEach((n) => (n.stocks || []).forEach((s) => {
+    if (!aggMap[s.code]) aggMap[s.code] = { code: s.code, name: s.name, sector: s.sector, count: 0 };
+    aggMap[s.code].count += 1;
+  }));
+  const agg = Object.values(aggMap).sort((a, b) => b.count - a.count).slice(0, 24);
+  const stockCloud = agg.map((s) => `<button class="news-stock-pill ${filterStock === s.code ? 'active' : ''}" data-stock="${esc(s.code)}">${esc(s.name)}<i>${esc(s.code)}</i><b>${s.count}</b></button>`).join('');
+  const cards = filtered.map((n) => `
+    <div class="news-card ${n.has_country ? 'is-country' : ''} ${n.important ? 'is-important' : ''}">
+      <div class="news-top">
+        <span class="news-time">${esc(n.time)}</span>
+        ${(n.tags || []).map((t) => `<span class="news-tag">${esc(t)}</span>`).join('')}
+        ${n.important ? `<span class="news-important">重要 · ${esc(n.important_reason || '')}</span>` : ''}
+        ${n.has_country ? '<span class="news-country">含国家</span>' : ''}
+      </div>
+      <div class="news-stocks">
+        ${n.stocks && n.stocks.length
+          ? n.stocks.map((s) => `<span class="news-stock" data-code="${esc(s.code)}" title="${esc(s.sector || '')}">${esc(s.name)}<i>${esc(s.code)}</i></span>`).join('')
+          : '<span class="muted">未匹配到个股</span>'}
+      </div>
+      <div class="news-title">${hlCountry(n.title)}</div>
+      <div class="news-digest">${hlCountry(n.digest)}</div>
+      ${n.url ? `<a class="news-link" href="${esc(n.url)}" target="_blank" rel="noopener">原文 ↗</a>` : ''}
+    </div>`).join('');
+  return `
+    <div class="review-top">
+      <div class="news-heading">财经快讯</div>
+      <div class="row-gap">
+        <span class="trade-date">${data.updated_at ? '更新 ' + data.updated_at : ''}</span>
+        <label class="check"><input type="checkbox" id="news-country-only"> 只看含「国家」</label>
+        <button class="btn btn-ghost" id="news-refresh">刷新</button>
+      </div>
+    </div>
+    ${data.error ? `<div class="card empty">${esc(data.error)}</div>` : ''}
+    <div class="card news-topcard">
+      <div class="card-head">
+        <div><div class="card-title">关联个股</div><div class="card-sub">来自最近 ${list.length} 条快讯 · 点击股票筛选相关新闻</div></div>
+        ${filterStock ? `<button class="btn btn-sm" id="news-clear-stock">清除筛选</button>` : ''}
+      </div>
+      <div class="news-stock-cloud">${stockCloud || '<span class="muted" style="padding:12px">暂未匹配到个股</span>'}</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">快讯条数</div><div class="stat-value">${list.length}</div><div class="stat-sub">${filterStock ? `筛选出 ${filtered.length} 条` : '最近 60 条'}</div></div>
+      <div class="stat"><div class="stat-label">含「国家」</div><div class="stat-value">${countryCount}</div><div class="stat-sub">红色高亮</div></div>
+      <div class="stat"><div class="stat-label">重要新闻</div><div class="stat-value">${importantCount}</div><div class="stat-sub">右上角弹窗</div></div>
+      <div class="stat"><div class="stat-label">关联个股</div><div class="stat-value">${agg.length}</div><div class="stat-sub">自动匹配</div></div>
+    </div>
+    <div class="news-list">${cards || '<div class="card empty">没有匹配的新闻</div>'}</div>`;
+};
+
 pages['history'] = async () => {
   const stocks = await api('/api/stocks');
   state.historyStocks = stocks;
@@ -610,6 +671,31 @@ function bindPage(route) {
       a.click();
       URL.revokeObjectURL(a.href);
     });
+  }
+
+  if (route === 'news') {
+    const filter = $('#news-country-only');
+    if (filter) filter.addEventListener('change', () => {
+      $$('.news-card').forEach((c) => {
+        c.style.display = !filter.checked || c.classList.contains('is-country') ? '' : 'none';
+      });
+    });
+    const rf = $('#news-refresh');
+    if (rf) rf.addEventListener('click', async () => {
+      await api('/api/news?limit=60&force=1');
+      render();
+    });
+    $$('.news-stock-pill').forEach((el) => el.addEventListener('click', () => {
+      const code = el.dataset.stock;
+      state.newsStockFilter = state.newsStockFilter === code ? '' : code;
+      render();
+    }));
+    const clear = $('#news-clear-stock');
+    if (clear) clear.addEventListener('click', () => { state.newsStockFilter = ''; render(); });
+    $$('.news-stock').forEach((el) => el.addEventListener('click', () => {
+      state.historyCode = el.dataset.code;
+      navigate('history');
+    }));
   }
 
   if (route === 'doji') {
@@ -958,6 +1044,7 @@ async function render() {
   const meta = NAV.find((n) => n.key === route);
   $('#page-title').textContent = meta.label;
   $('#page-sub').textContent = meta.sub;
+  window.scrollTo(0, 0);
   try {
     const html = await pages[route]();
     $('#view').innerHTML = html;
@@ -965,6 +1052,45 @@ async function render() {
   } catch (e) {
     $('#view').innerHTML = `<div class="card empty">加载失败：${esc(e.message)}</div>`;
   }
+}
+
+function showNewsPopup(n) {
+  const wrap = $('#news-popups');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'news-popup';
+  el.innerHTML = `
+    <div class="np-head"><span class="np-badge">重要</span><span class="np-reason">${esc(n.important_reason || '')}</span><span class="np-time">${esc(n.time)}</span><button class="np-close">×</button></div>
+    <div class="np-title">${hlCountry(n.title)}</div>
+    ${n.stocks && n.stocks.length ? `<div class="np-stocks">${n.stocks.slice(0, 4).map((s) => `<span class="np-stock">${esc(s.name)}</span>`).join('')}</div>` : ''}
+    <a class="np-link" href="#/news">查看新闻 →</a>`;
+  wrap.appendChild(el);
+  el.querySelector('.np-close').addEventListener('click', () => el.remove());
+  el.querySelector('.np-link').addEventListener('click', () => el.remove());
+  setTimeout(() => el.remove(), 20000);
+}
+
+function startNewsAlerts() {
+  let seen = new Set();
+  try { seen = new Set(JSON.parse(localStorage.getItem('ss_seen_news') || '[]')); } catch (e) {}
+  const check = async () => {
+    try {
+      const d = await api('/api/news?limit=20');
+      let changed = false;
+      let shown = 0;
+      for (const n of (d.list || [])) {
+        if (!n.important || seen.has(n.id)) continue;
+        seen.add(n.id);
+        changed = true;
+        if (shown < 3) { showNewsPopup(n); shown++; }
+      }
+      if (changed) {
+        try { localStorage.setItem('ss_seen_news', JSON.stringify([...seen].slice(-300))); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+  check();
+  setInterval(check, 60000);
 }
 
 async function init() {
@@ -1000,6 +1126,7 @@ async function init() {
     } catch (e) { toast('刷新失败'); }
   });
 
+  startNewsAlerts();
   window.addEventListener('hashchange', render);
   render();
 }
