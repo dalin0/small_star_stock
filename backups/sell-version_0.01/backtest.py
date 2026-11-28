@@ -1,0 +1,536 @@
+"""QMT 式回测：日线选池（①/② + 首板/连板）+ 1 分钟线撮合买卖。
+
+流程与 QMT首板 一致：
+  1. 扫描日 D：池1 = 未涨停 + ①②；池2 = 涨停 + ①② + 近 30 日无涨停
+  2. 次日 B：池内候选盘中涨幅 ≥ 9.7% 时买入（已封死的不追）
+  3. 次日起：一字板封死持有（开板才卖），非一字竞价直接卖出；
+     当天卖出后可按买入策略继续买（竞价卖出的当天即可再买，炸板卖出的要等卖出时点之后）；
+     开盘前（竞价）涨幅已 ≥ 9.7% 的票排除，当天不买；
+     每月最后一个交易日收盘清仓、当月不再开新仓，下月第一个交易日恢复
+  4. 全仓、100 股整数倍、双边万 0.8 手续费
+
+数据：StockDB 历史库（日线 / 1 分钟），本地缓存到 bt_daily、bt_min 两张表。
+"""
+import datetime
+import json
+import os
+import threading
+import time
+
+import numpy as np
+
+from . import db, stockdb_source
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RESULT_PATH = os.path.join(BASE, "data", "backtest.json")
+
+FEE_RATE = 0.00008          # 万 0.8 单边
+TRIGGER_PCT = 9.7           # 买入触发涨幅
+YIJINER_BONUS = 0.005
+YIJINER_MIN_AUCTION_HAND = 90000.0   # 一进二要拿 +0.5%，9:25 竞价量需 > 9 万手
+LIMIT_RATIO = 0.10
+LIMIT_EPS = 0.005
+MIN_PRICE = 3.0
+DD_WINDOW, DD_MIN, MA_LINE = 120, 0.15, 60
+BOX_N1, BOX_AMP1, BOX_CHG1 = 30, 0.12, 0.10
+BOX_N2, BOX_AMP2 = 60, 0.18
+MIN_BARS = 61
+FIRST_BOARD_LOOKBACK = 30
+
+BT_START = "20260101"
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS bt_daily (
+  code TEXT, trade_date TEXT, open REAL, high REAL, low REAL, close REAL, volume REAL,
+  PRIMARY KEY (code, trade_date)
+);
+CREATE TABLE IF NOT EXISTS bt_min (
+  code TEXT, time TEXT, open REAL, high REAL, low REAL, close REAL, volume REAL,
+  PRIMARY KEY (code, time)
+);
+"""
+STATUS = {"running": False, "progress": 0, "msg": "空闲", "error": None, "result": None}
+_LOCK = threading.Lock()
+
+
+def init():
+    conn = db.connect()
+    try:
+        conn.executescript(SCHEMA)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------- 数据缓存
+def daily_ready():
+    r = db.one("SELECT COUNT(*) n, COUNT(DISTINCT code) c FROM bt_daily")
+    return (r or {}).get("c", 0) >= 3000
+
+
+def sync_daily(force=False, limit_codes=0):
+    """把全部股票的日线灌进 bt_daily（约 3 分钟，首次必跑）。"""
+    codes = [x["code"] for x in db.rows("SELECT code FROM stocks ORDER BY code")]
+    if limit_codes:
+        codes = codes[:limit_codes]
+    have = {x["code"] for x in db.rows("SELECT DISTINCT code FROM bt_daily")} if not force else set()
+    todo = [c for c in codes if c not in have]
+    conn = db.connect()
+    done = 0
+    try:
+        for i, code in enumerate(todo):
+            bars = stockdb_source.fetch_kline(code, "1d", 500, "qfq", BT_START)
+            if bars:
+                conn.execute("DELETE FROM bt_daily WHERE code=?", (code,))
+                conn.executemany(
+                    "INSERT OR REPLACE INTO bt_daily(code,trade_date,open,high,low,close,volume)"
+                    " VALUES(?,?,?,?,?,?,?)",
+                    [(code, b["time"], b["open"], b["high"], b["low"], b["close"], b["volume"] or 0)
+                     for b in bars if b.get("close") and b.get("time")])
+                done += 1
+            if (i + 1) % 200 == 0:
+                conn.commit()
+                STATUS["msg"] = "同步日线 %d/%d" % (i + 1, len(todo))
+        # 股票名称/ST 用 stocks 表
+        conn.commit()
+    finally:
+        conn.close()
+    return {"codes": done, "total": len(todo)}
+
+
+def _load_daily():
+    """{code: {"dates":[...], "o":np, "h":np, "l":np, "c":np, "v":np}}"""
+    conn = db.connect()
+    try:
+        cur = conn.execute("SELECT code,trade_date,open,high,low,close,volume "
+                           "FROM bt_daily ORDER BY code,trade_date")
+        out = {}
+        cur_code, rows = None, []
+        for code, d, o, h, l, c, v in cur:
+            if code != cur_code:
+                if cur_code and rows:
+                    out[cur_code] = _pack(rows)
+                cur_code, rows = code, []
+            rows.append((d, o, h, l, c, v))
+        if cur_code and rows:
+            out[cur_code] = _pack(rows)
+        return out
+    finally:
+        conn.close()
+
+
+def _pack(rows):
+    dates = [r[0] for r in rows]
+    return {"dates": dates, "idx": {d: i for i, d in enumerate(dates)},
+            "o": np.array([r[1] or 0 for r in rows], float),
+            "h": np.array([r[2] or 0 for r in rows], float),
+            "l": np.array([r[3] or 0 for r in rows], float),
+            "c": np.array([r[4] or 0 for r in rows], float),
+            "v": np.array([r[5] or 0 for r in rows], float)}
+
+
+def load_min(code, d0, d1):
+    """读 1 分钟线；缓存没有就从 StockDB 抓一次。返回 [(time,open,high,low,close)]"""
+    lo, hi = d0 + " 00:00", d1 + " 23:59"
+    rows = db.rows("SELECT time,open,high,low,close FROM bt_min WHERE code=? AND time>=? "
+                   "AND time<=? ORDER BY time", (code, lo, hi))
+    if rows:
+        return [(r["time"], r["open"], r["high"], r["low"], r["close"]) for r in rows]
+    bars = stockdb_source.fetch_kline(code, "1m", 6000, "qfq", d0.replace("-", ""), d1.replace("-", ""))
+    bars = [b for b in bars if b.get("close")]
+    if not bars:
+        return []
+    conn = db.connect()
+    try:
+        conn.executemany(
+            "INSERT OR REPLACE INTO bt_min(code,time,open,high,low,close,volume) VALUES(?,?,?,?,?,?,?)",
+            [(code, b["time"], b["open"], b["high"], b["low"], b["close"], b["volume"] or 0) for b in bars])
+        conn.commit()
+    finally:
+        conn.close()
+    return [(b["time"], b["open"], b["high"], b["low"], b["close"])
+            for b in bars if lo <= b["time"] <= hi]
+
+
+# ---------------------------------------------------------------- 选池
+def _types(daily):
+    """每只股票逐日的 ①/②/涨停/近30日涨停 布尔数组。"""
+    out = {}
+    w = np.lib.stride_tricks.sliding_window_view
+    for code, d in daily.items():
+        c, h, l = d["c"], d["h"], d["l"]
+        n = len(c)
+        t1 = np.zeros(n, bool)
+        t2 = np.zeros(n, bool)
+        lim = np.zeros(n, bool)
+        had = np.zeros(n, bool)
+        if n > 1:
+            prev = np.roll(c, 1)
+            prev[0] = np.nan
+            up = np.round(prev * (1 + LIMIT_RATIO), 2)
+            lim = c >= up - 0.004
+            lim[0] = False
+        if n >= DD_WINDOW + 1:
+            hi = w(h, DD_WINDOW).max(axis=1)          # i>=119
+            ma = w(c, MA_LINE).mean(axis=1)           # i>=59
+            dd = 1 - c[DD_WINDOW - 1:] / np.maximum(hi, 1e-9)
+            t1[DD_WINDOW - 1:] = (dd >= DD_MIN) & (c[DD_WINDOW - 1:] < ma[DD_WINDOW - MA_LINE:])
+        if n >= BOX_N1 + 1:
+            hh = w(h, BOX_N1).max(axis=1)
+            ll = np.maximum(w(l, BOX_N1).min(axis=1), 1e-9)
+            amp30 = (hh - ll) / ll                     # i>=29
+            chg30 = c[BOX_N1:] / np.maximum(c[:-BOX_N1], 1e-9) - 1
+            t2[BOX_N1:] |= (amp30[1:] <= BOX_AMP1) & (np.abs(chg30) <= BOX_CHG1)
+        if n >= BOX_N2 + 1:
+            hh6 = w(h, BOX_N2).max(axis=1)
+            ll6 = np.maximum(w(l, BOX_N2).min(axis=1), 1e-9)
+            amp60 = (hh6 - ll6) / ll6                  # i>=59
+            t2[BOX_N2 - 1:] |= amp60 <= BOX_AMP2
+        if lim.any():
+            cs = np.concatenate([[0], np.cumsum(lim)])
+            for i in np.nonzero(lim)[0]:
+                lo = max(0, i - FIRST_BOARD_LOOKBACK)
+                had[i] = (cs[i] - cs[lo]) > 0
+        out[code] = {"t1": t1, "t2": t2, "lim": lim, "had": had}
+    return out
+
+
+def _pools(day_idx, daily, types, stocks):
+    """扫描日 day 的池1 / 池2。"""
+    p1, p2 = [], []
+    for code, d in daily.items():
+        i = d["idx"].get(day_idx)
+        if i is None:
+            continue
+        info = stocks.get(code)
+        if not info or info["is_st"] or "ST" in (info["name"] or "").upper():
+            continue
+        if float(d["c"][i] or 0) < MIN_PRICE:
+            continue
+        t = types.get(code)
+        if not t:
+            continue
+        if t["lim"][i]:
+            j = i - 1
+            if j < 0:
+                continue
+            if not (t["t1"][j] or t["t2"][j]):
+                continue
+            if t["had"][i]:
+                continue
+            p2.append(code)
+        else:
+            if t["t1"][i] or t["t2"][i]:
+                p1.append(code)
+    return p1, p2
+
+
+# ---------------------------------------------------------------- 撮合
+def auction_hand(code, day):
+    """9:25 集合竞价成交量（手）。数据源为 1 分钟线首根（09:30）的量，单位换算成手。"""
+    r = db.one("SELECT volume FROM bt_min WHERE code=? AND time LIKE ? ORDER BY time LIMIT 1",
+               (code, day + "%"))
+    return float((r or {}).get("volume") or 0) / 100.0
+
+
+def _limit_price(bars, prev_close):
+    """涨停价。复权后前收可能被四舍五入，导致按 1.1 算出的涨停价高 1 分钱；
+    当日若长时间贴在比它低 1~2 分、且涨幅≥9.5% 的价位，则以该价位为真实涨停价。"""
+    p1 = round(prev_close * (1 + LIMIT_RATIO), 2) if prev_close else 0
+    if not bars or not prev_close or p1 <= 0:
+        return p1
+    mx = max((b[4] or 0) for b in bars)
+    if mx <= 0:
+        return p1
+    gap = p1 - mx
+    if 0.005 < gap <= 0.02 and mx / prev_close - 1 >= 0.095:
+        hold = sum(1 for b in bars if b[4] and abs(b[4] - mx) < 0.005)
+        if hold / float(len(bars)) >= 0.2:
+            return round(mx, 2)
+    return p1
+
+
+def _trigger(bars, prev_close, up, not_before=None):
+    """盘中涨幅首次达到 9.7% 的分钟；已封死（=涨停价）不追；not_before 之后才可买。
+    开盘前（集合竞价）就已达到买入标准的票排除，当天不买。"""
+    if not bars or not prev_close:
+        return None
+    open_px = bars[0][1] or bars[0][4]
+    if open_px and open_px / prev_close - 1 >= TRIGGER_PCT / 100.0:
+        return None
+    for tm, o, h, l, c in bars:
+        if not c or not prev_close:
+            continue
+        if not_before and tm <= not_before:
+            continue
+        if c >= up - LIMIT_EPS:
+            if o >= up - LIMIT_EPS:
+                continue                     # 一字/封死，不挂单
+            price = min(up, max(o, round(prev_close * (1 + TRIGGER_PCT / 100.0), 2)))
+            hit = {"time": tm, "price": round(price, 2)}
+        elif c / prev_close - 1 >= TRIGGER_PCT / 100.0:
+            hit = {"time": tm, "price": round(c, 2)}
+        else:
+            continue
+        return hit
+    return None
+
+
+def _gain_at(bars, prev, hm, upto=None):
+    """取某个时点（hm 分钟数，自 9:30 起）及之前最后一根 bar。"""
+    target = 9 * 60 + 30 + hm
+    last = None
+    for b in bars:
+        hh, mm = int(b[0][11:13]), int(b[0][14:16])
+        if hh * 60 + mm <= target:
+            last = b
+        else:
+            break
+    return last
+
+
+def _minute(b):
+    return int(b[0][11:13]) * 60 + int(b[0][14:16]) - (9 * 60 + 30)
+
+
+def _sim_sell(bars, prev_close, up):
+    """卖出规则（T+1）。
+
+    - 一字板（开盘即涨停）：封死持有，炸板（跌破涨停价-0.005）全卖；
+    - 非一字：集合竞价直接卖出（按开盘价成交）。
+    """
+    if not bars or not prev_close:
+        return {"sold": False, "reason": "无分钟数据"}
+    open_px = bars[0][1] or bars[0][4]
+    if not open_px:
+        return {"sold": False, "reason": "无开盘价"}
+    if open_px >= up - LIMIT_EPS:            # 一字板：持有，开板才卖
+        for b in bars:
+            if b[4] and b[4] < up - LIMIT_EPS:
+                return {"sold": True, "time": b[0], "price": round(b[4], 2),
+                        "reason": "一字板开板卖出"}
+        return {"sold": False, "reason": "一字板封死持有"}
+    # 非一字：竞价直接卖出，成交价取开盘价
+    return {"sold": True, "time": bars[0][0], "price": round(open_px, 2),
+            "reason": "竞价卖出（非一字）", "at_open": True}
+
+
+# ---------------------------------------------------------------- 主流程
+def run(start=None, end=None, capital=100000.0):
+    global STATUS
+    with _LOCK:
+        if STATUS["running"]:
+            return {"ok": False, "error": "回测正在运行"}
+        STATUS.update(running=True, progress=0, msg="加载日线", error=None, result=None)
+    try:
+        res = _run(start, end, capital)
+        STATUS.update(result=res, msg="完成", progress=100)
+        try:
+            with open(RESULT_PATH, "w", encoding="utf-8") as f:
+                json.dump(res, f, ensure_ascii=False)
+        except Exception:
+            pass
+        return {"ok": True}
+    except Exception as e:
+        STATUS.update(error=str(e), msg="失败")
+        return {"ok": False, "error": str(e)}
+    finally:
+        STATUS.update(running=False)
+
+
+def _trading_days(daily):
+    s = set()
+    for d in daily.values():
+        s.update(d["dates"])
+    return sorted(x for x in s if len(x) == 10)
+
+
+def _run(start, end, capital):
+    init()
+    if not daily_ready():
+        STATUS["msg"] = "首次同步日线（约 3 分钟）"
+        sync_daily()
+    STATUS["msg"] = "计算特征"
+    daily = _load_daily()
+    types = _types(daily)
+    stocks = {r["code"]: r for r in db.rows("SELECT code,name,is_st FROM stocks")}
+    all_days = _trading_days(daily)
+    if not all_days:
+        raise RuntimeError("没有日线数据")
+    month_end_all = {all_days[k] for k in range(len(all_days))
+                     if k == len(all_days) - 1 or all_days[k][:7] != all_days[k + 1][:7]}
+    start = start or all_days[0]
+    end = end or all_days[-1]
+    # start 作为“第一个买入日”：多带上前一个交易日做扫描日
+    i0 = next((k for k, d in enumerate(all_days) if d >= start), 0)
+    i1 = max(k for k, d in enumerate(all_days) if d <= end)
+    days = all_days[max(0, i0 - 1):i1 + 1]
+    if len(days) < 2:
+        raise RuntimeError("回测区间太短")
+
+    cash = float(capital)
+    shares = 0
+    cost = 0.0
+    pos = None
+    orders = []
+    curve = []
+    total = len(days) - 1
+    # 每月最后一个交易日：清仓，且当天不开新仓，等下月第一个交易日再做
+    month_end = month_end_all
+    for i in range(total):
+        D, B = days[i], days[i + 1]
+        STATUS.update(progress=int(i / total * 100), msg="回测 %s → %s" % (D, B))
+
+        # 1) 持仓：走卖出决策树；封死则继续持有（过夜），次日重判
+        sold_time = None
+        if pos:
+            pb = daily.get(pos["code"])
+            j = pb["idx"].get(B) if pb else None
+            if j is not None and j >= 1 and pb["c"][j]:
+                prev_close = pb["c"][j - 1]
+                bars = load_min(pos["code"], B, B)
+                up = _limit_price(bars, prev_close)
+                res = _sim_sell(bars, prev_close, up)
+                if res.get("sold"):
+                    amount = res["price"] * shares
+                    fee = amount * FEE_RATE
+                    cash += amount - fee
+                    pnl = (res["price"] - cost) * shares - fee - pos["fee"]
+                    orders.append({**pos, "sell_date": B, "sell_time": res["time"][11:16],
+                                   "sell_price": res["price"], "shares": shares,
+                                   "pnl": round(pnl, 2),
+                                   "ret": round(pnl / (cost * shares) * 100, 2),
+                                   "reason": res["reason"]})
+                    # 竞价卖出（开盘价成交）当天就可以再买；炸板卖出则要等卖出之后
+                    sold_time = None if res.get("at_open") else res["time"]
+                    shares, cost, pos = 0, 0.0, None
+
+        # 1.5) 月末最后一个交易日：未卖掉的一律收盘清仓
+        if pos and B in month_end:
+            pb = daily.get(pos["code"])
+            j = pb["idx"].get(B) if pb else None
+            if j is not None and j >= 1 and pb["c"][j]:
+                price = round(pb["c"][j], 2)
+                amount = price * shares
+                fee = amount * FEE_RATE
+                cash += amount - fee
+                pnl = (price - cost) * shares - fee - pos["fee"]
+                orders.append({**pos, "sell_date": B, "sell_time": "15:00",
+                               "sell_price": price, "shares": shares,
+                               "pnl": round(pnl, 2),
+                               "ret": round(pnl / (cost * shares) * 100, 2),
+                               "reason": "月末清仓"})
+                shares, cost, pos = 0, 0.0, None
+
+        # 2) 买入：空仓即找买点（卖出后当天可继续买）；月末不买
+        can_buy = (pos is None and B not in month_end)
+        p1, p2 = (_pools(D, daily, types, stocks) if can_buy else ([], []))
+        cand = {}
+        for code in p1:
+            cand[code] = {"pool": "首板候选", "bonus": 0.0}
+        for code in p2:
+            cand[code] = {"pool": "一进二", "bonus": 0.0}
+        if cand:
+            picks = []
+            for code, meta in cand.items():
+                b = daily.get(code)
+                j = b["idx"].get(B) if b else None
+                if j is None or j <= 0:
+                    continue
+                prev_close = b["c"][j - 1]
+                high = b["h"][j]
+                if not prev_close or not high:
+                    continue
+                # 当日最高涨幅不到 9.5% 的，不可能触发，直接跳过
+                if high / prev_close - 1 < TRIGGER_PCT / 100.0:
+                    continue
+                bars = load_min(code, B, B)
+                if not bars:
+                    continue
+                up = _limit_price(bars, prev_close)
+                t = _trigger(bars, prev_close, up, not_before=sold_time)
+                if not t:
+                    continue
+                pct = b["c"][j] / prev_close - 1
+                bonus = meta["bonus"]
+                if meta["pool"] == "一进二" and auction_hand(code, B) > YIJINER_MIN_AUCTION_HAND:
+                    bonus = YIJINER_BONUS      # 一进二且竞价量过 9 万手才加 0.5%
+                seal = ""
+                for x in bars:
+                    if x[4] and x[4] >= up - LIMIT_EPS:
+                        seal = x[0][11:16]
+                        break
+                picks.append({"code": code, **meta, **t, "prev_close": prev_close, "seal_time": seal,
+                              "bonus": bonus,
+                              "eff": round((pct + bonus) * 100, 2)})
+            if picks:
+                picks.sort(key=lambda x: (x["time"], -x["eff"]))
+                best = picks[0]
+                price = best["price"]
+                lots = int(cash / (price * 100)) if price > 0 else 0
+                if lots > 0:
+                    vol = lots * 100
+                    amount = price * vol
+                    fee = amount * FEE_RATE
+                    if amount + fee <= cash:
+                        cash -= amount + fee
+                        shares, cost = vol, price
+                        info = stocks.get(best["code"]) or {}
+                        pos = {"buy_date": B, "buy_time": best["time"][11:16] + ":00",
+                               "code": best["code"],
+                               "name": info.get("name") or best["code"], "pool": best["pool"],
+                               "buy_price": price, "fee": round(fee, 2),
+                               "seal_time": best.get("seal_time") or "",
+                               "trigger_pct": round((price / best["prev_close"] - 1) * 100, 2)}
+
+        # 3) 收盘净值
+        mv = 0.0
+        if pos:
+            b = daily.get(pos["code"])
+            j = b["idx"].get(B) if b else None
+            if j is None and b:
+                le = [i for i, d0 in enumerate(b["dates"]) if d0 <= B]
+                j = le[-1] if le else None
+            if j is not None and b["c"][j]:
+                mv = b["c"][j] * shares
+        equity = cash + mv
+        curve.append({"date": B, "equity": round(equity, 2),
+                      "pnl": round(equity - capital, 2),
+                      "ret": round((equity / capital - 1) * 100, 2)})
+
+    open_pos = None
+    if pos:
+        b = daily.get(pos["code"])
+        j = None
+        if b:
+            le = [i for i, d0 in enumerate(b["dates"]) if d0 <= days[-1]]
+            j = le[-1] if le else None
+        last_px = b["c"][j] if (b is not None and j is not None) else cost
+        pnl = (last_px - cost) * shares - pos["fee"]
+        open_pos = {**pos, "sell_date": "", "sell_time": "", "sell_price": round(last_px, 2),
+                    "shares": shares, "pnl": round(pnl, 2),
+                    "ret": round(pnl / (cost * shares) * 100, 2) if cost else 0,
+                    "reason": "回测结束仍持有（按收盘价计）"}
+        orders.append(open_pos)
+
+    wins = [o for o in orders if o["pnl"] > 0]
+    losses = [o for o in orders if o["pnl"] <= 0]
+    peak, mdd = capital, 0.0
+    for p in curve:
+        peak = max(peak, p["equity"])
+        mdd = max(mdd, (peak - p["equity"]) / peak * 100)
+    final = curve[-1]["equity"] if curve else capital
+    return {
+        "start": curve[0]["date"] if curve else days[0], "end": days[-1], "capital": round(capital, 2),
+        "final": round(final, 2), "total_return": round((final / capital - 1) * 100, 2),
+        "total_pnl": round(final - capital, 2),
+        "trades": len(orders),
+        "win_rate": round(len(wins) / len(orders) * 100, 1) if orders else 0.0,
+        "avg_return": round(sum(o["ret"] for o in orders) / len(orders), 2) if orders else 0.0,
+        "max_drawdown": round(mdd, 2),
+        "max_win": round(max((o["pnl"] for o in orders), default=0), 2),
+        "max_loss": round(min((o["pnl"] for o in orders), default=0), 2),
+        "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "holding": bool(open_pos),
+        "yijiner_bonus": YIJINER_BONUS, "yijiner_min_hand": YIJINER_MIN_AUCTION_HAND,
+        "curve": curve, "orders": orders,
+        "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
