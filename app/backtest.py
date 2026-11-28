@@ -3,9 +3,8 @@
 流程与 QMT首板 一致：
   1. 扫描日 D：池1 = 未涨停 + ①②；池2 = 涨停 + ①② + 近 30 日无涨停
   2. 次日 B：池内候选盘中涨幅 ≥ 9.7% 时买入（已封死的不追）
-  3. 次日起：按 sell_pool1.py 决策树卖出（一字板/低开/高开/冲高 7%/开板）；
-     当日封死不卖，持仓过夜，次日用新的昨收/涨停价重新判断，可连续持有多日；
-     当天卖出后，可在卖出时间之后继续按买入策略买入；
+  3. 次日起：一字板封死持有（开板才卖），非一字竞价直接卖出；
+     当天卖出后可按买入策略继续买（竞价卖出的当天即可再买，炸板卖出的要等卖出时点之后）；
      开盘前（竞价）涨幅已 ≥ 9.7% 的票排除，当天不买；
      每月最后一个交易日收盘清仓、当月不再开新仓，下月第一个交易日恢复
   4. 全仓、100 股整数倍、双边万 0.8 手续费
@@ -294,54 +293,25 @@ def _minute(b):
 
 
 def _sim_sell(bars, prev_close, up):
-    """sell_pool1.py 决策树。
+    """卖出规则（T+1）。
 
-    返回 {sold: bool, time, price, reason}；封死在涨停价上不卖（sold=False），
-    持仓过夜，次日用新的昨收/涨停价重新判断。
+    - 一字板（开盘即涨停）：封死持有，炸板（跌破涨停价-0.005）全卖；
+    - 非一字：集合竞价直接卖出（按开盘价成交）。
     """
     if not bars or not prev_close:
         return {"sold": False, "reason": "无分钟数据"}
     open_px = bars[0][1] or bars[0][4]
     if not open_px:
         return {"sold": False, "reason": "无开盘价"}
-    g25 = open_px / prev_close - 1
-
-    def sell(b, reason):
-        return {"sold": True, "time": b[0], "price": round(b[4], 2), "reason": reason}
-
-    # A. 竞价一字板：无盘口，按“封单≥1000万”处理 → 持有，炸板才卖
-    if open_px >= up - LIMIT_EPS:
+    if open_px >= up - LIMIT_EPS:            # 一字板：持有，开板才卖
         for b in bars:
             if b[4] and b[4] < up - LIMIT_EPS:
-                return sell(b, "一字板开板卖出")
+                return {"sold": True, "time": b[0], "price": round(b[4], 2),
+                        "reason": "一字板开板卖出"}
         return {"sold": False, "reason": "一字板封死持有"}
-
-    vol_wait = g25 < 0.01
-    sealed = False
-    checked_2m = False
-    for b in bars:
-        px = b[4]
-        if not px:
-            continue
-        m = _minute(b)
-        if sealed:
-            if px < up - LIMIT_EPS:
-                return sell(b, "涨停后开板卖出")
-            continue
-        if px >= up - LIMIT_EPS:
-            sealed = True
-            continue
-        if vol_wait and m < 2 and px <= prev_close * (1 - 0.01):
-            return sell(b, "低开跌破-1%止损")
-        if vol_wait and m >= 2 and not checked_2m:
-            checked_2m = True
-            if px <= prev_close * 1.01:
-                return sell(b, "9:32涨幅≤1%卖出")
-        if m >= 5 and px / prev_close - 1 < 0.07:
-            return sell(b, "9:35未涨停且涨幅<7%")
-        if m >= 9:
-            return sell(b, "9:39未涨停卖出")
-    return {"sold": False, "reason": "封板持有"}
+    # 非一字：竞价直接卖出，成交价取开盘价
+    return {"sold": True, "time": bars[0][0], "price": round(open_px, 2),
+            "reason": "竞价卖出（非一字）", "at_open": True}
 
 
 # ---------------------------------------------------------------- 主流程
@@ -430,7 +400,8 @@ def _run(start, end, capital):
                                    "pnl": round(pnl, 2),
                                    "ret": round(pnl / (cost * shares) * 100, 2),
                                    "reason": res["reason"]})
-                    sold_time = res["time"]
+                    # 竞价卖出（开盘价成交）当天就可以再买；炸板卖出则要等卖出之后
+                    sold_time = None if res.get("at_open") else res["time"]
                     shares, cost, pos = 0, 0.0, None
 
         # 1.5) 月末最后一个交易日：未卖掉的一律收盘清仓
@@ -450,9 +421,8 @@ def _run(start, end, capital):
                                "reason": "月末清仓"})
                 shares, cost, pos = 0, 0.0, None
 
-        # 2) 买入：当天开盘空仓才买；月末不买；全仓卖出当天不再买
-        flat_open = (sold_time is None)
-        can_buy = (pos is None and flat_open and B not in month_end)
+        # 2) 买入：空仓即找买点（卖出后当天可继续买）；月末不买
+        can_buy = (pos is None and B not in month_end)
         p1, p2 = (_pools(D, daily, types, stocks) if can_buy else ([], []))
         cand = {}
         for code in p1:

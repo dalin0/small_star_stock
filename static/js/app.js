@@ -547,7 +547,7 @@ pages['strategies'] = async () => {
   const sell = list.filter((s) => s.side === 'sell');
   return `
     <div class="card" id="bt-card">
-      <div class="card-head"><div><div class="card-title">策略回测</div><div class="card-sub">日线选池 + 1 分钟撮合 · 9.7% 触发 · 开盘达标不买 · 一进二竞价量>9万手才+0.5% · 封板过夜 · 卖出次日再买 · 月末清仓</div></div>
+      <div class="card-head"><div><div class="card-title">策略回测</div><div class="card-sub">日线选池 + 1 分钟撮合 · 9.7% 触发 · 开盘达标不买 · 一进二竞价量>9万手才+0.5% · 非一字竞价卖 · 卖出后可再买 · 月末清仓</div></div>
         <span class="badge">可回测 ${win.min || '—'} ~ ${win.max || '—'}</span></div>
       <div class="bt-form">
         <div class="field"><label>初始资金</label><input class="input" id="bt-capital" value="100000"></div>
