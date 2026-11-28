@@ -5,6 +5,8 @@ from collections import defaultdict
 
 import requests
 
+from . import db
+
 _UT = "7eea3edcaed734bea9cbfc24409ed989"
 _URL = "https://push2.eastmoney.com/api/qt/ulist.np/get"
 _PARAMS = {
@@ -18,10 +20,17 @@ _HEADERS = {"Referer": "https://quote.eastmoney.com/", "User-Agent": "Mozilla/5.
 _CACHE = {"t": 0.0, "data": None}
 _TTL = 20.0
 
+# 涨停梯队独立缓存：15:01 的任务只刷新它，不动 _CACHE（实时排行用的行情）
+_LADDER = {"t": 0.0, "data": None}
+
 
 def clear_cache():
     _CACHE["data"] = None
     _CACHE["t"] = 0.0
+
+
+def clear_ladder_cache():
+    _LADDER["t"] = 0.0
 
 
 def _fetch_pool(kind, date, pagesize=1):
@@ -59,33 +68,112 @@ def _fetch_dragon(date_iso):
         return []
 
 
-def fetch_market():
-    now = time.time()
-    if _CACHE["data"] is not None and now - _CACHE["t"] < _TTL:
-        return _CACHE["data"]
-    try:
-        r = requests.get(_URL, params=_PARAMS, timeout=4, headers=_HEADERS)
-        r.raise_for_status()
-        diff = r.json()["data"]["diff"]
-    except Exception:
-        return _CACHE["data"]
+_SINA_DOWN_UNTIL = 0.0
 
-    idx = []
-    for d in diff:
-        idx.append({
-            "name": d.get("f14"), "code": d.get("f12"),
-            "value": d.get("f2"), "change": d.get("f4"), "pct": d.get("f3"),
-            "amount": d.get("f6"),
-            "up": d.get("f104") or 0, "down": d.get("f105") or 0, "flat": d.get("f106") or 0,
-        })
-    by_code = {x["code"]: x for x in idx}
-    sh, sz = by_code.get("000001"), by_code.get("399001")
+
+def _sina_quotes(codes):
+    global _SINA_DOWN_UNTIL
+    if time.time() < _SINA_DOWN_UNTIL:
+        return {}
+    out = {}
+    for i in range(0, len(codes), 100):
+        batch = codes[i:i + 100]
+        q = ",".join(("sh" if c.endswith(".SH") else ("sz" if c.endswith(".SZ") else "bj")) + c[:6] for c in batch)
+        try:
+            r = requests.get("https://hq.sinajs.cn/list=" + q, headers={
+                "Referer": "https://finance.sina.com.cn/", "User-Agent": "Mozilla/5.0"}, timeout=4)
+            r.encoding = "gbk"
+            for line in r.text.splitlines():
+                if '="' not in line:
+                    continue
+                head, val = line.split('="', 1)
+                sym = head.split("hq_str_")[-1]
+                parts = val.rstrip('";').split(",")
+                if len(parts) < 3:
+                    continue
+                try:
+                    op, prev = float(parts[1]), float(parts[2])
+                except Exception:
+                    continue
+                if prev > 0:
+                    market = sym[:2]
+                    full = sym[2:] + (".SH" if market == "sh" else (".SZ" if market == "sz" else ".BJ"))
+                    price = float(parts[3]) if len(parts) > 3 and parts[3] else op
+                    out[full] = {
+                        "open_pct": round((op - prev) / prev * 100.0, 2),
+                        "pct": round((price - prev) / prev * 100.0, 2),
+                    }
+        except Exception:
+            _SINA_DOWN_UNTIL = time.time() + 60
+            break
+    return out
+
+
+def save_ladder_db(lad):
+    """把涨停梯队快照写入 ladder 表（15:01 / 手动刷新用）。"""
+    d = (lad.get("date") or "").replace("-", "")
+    if not d or not lad.get("items"):
+        return
+    try:
+        db.run("DELETE FROM ladder WHERE trade_date=?", (d,))
+        for x in lad["items"]:
+            db.run("INSERT INTO ladder(code,trade_date,name,sector,board_count,seal_time,open_times,gain,"
+                   "fund,amount,is_leader,turnover,price) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (x["code"], d, x["name"], x["sector"], x["board_count"],
+                    x.get("seal_time", ""), x.get("open_times", 0), x.get("gain", 0),
+                    x.get("fund", 0), x.get("amount", 0), 1 if x.get("is_leader") else 0,
+                    x.get("turnover", 0), x.get("price", 0)))
+    except Exception:
+        pass
+
+
+def db_ladder():
+    """从 ladder 表读最近一天的梯队（不联网）。"""
+    try:
+        d = (db.one("SELECT MAX(trade_date) d FROM ladder") or {}).get("d")
+        if not d:
+            return None
+        rows = db.rows("SELECT code,name,sector,board_count,seal_time,open_times,gain,"
+                       "fund,amount,is_leader,turnover,price FROM ladder WHERE trade_date=?", (d,))
+        if not rows:
+            return None
+        items = [dict(r) for r in rows]
+        lbs = [int(x.get("board_count") or 1) for x in items]
+        return {
+            "date": ("%s-%s-%s" % (d[:4], d[4:6], d[6:8])) if len(d) == 8 else d,
+            "updated_at": "",
+            "items": items,
+            "leaders": [],
+            "sector_map": {x["code"]: x["sector"] for x in items},
+            "limit_up": len(items),
+            "max_board": max(lbs) if lbs else None,
+            "first_board": sum(1 for x in lbs if x == 1) if lbs else None,
+            "two_plus": sum(1 for x in lbs if x >= 2) if lbs else None,
+        }
+    except Exception:
+        return None
+
+
+def peek_ladder():
+    data = _LADDER.get("data")
+    if data and data.get("items") and data.get("date") == datetime.date.today().isoformat():
+        return data
+    return None
+
+
+def current_ladder():
+    return peek_ladder() or db_ladder()
+
+
+def fetch_ladder(force=False):
+    """联网抓真实涨停池，构建梯队 + 板块龙头，并落库。"""
+    now = time.time()
+    if not force and _LADDER["data"] is not None and now - _LADDER["t"] < _TTL:
+        return _LADDER["data"]
 
     today = datetime.date.today()
     date_str = today.strftime("%Y%m%d")
     zt = _fetch_pool("ZT", date_str, 500)
-    dt = _fetch_pool("DT", date_str, 1)
-    zb = _fetch_pool("ZB", date_str, 1)
     pool = zt.get("pool") or []
     lbs = [int(x.get("lbc") or 1) for x in pool]
 
@@ -98,7 +186,7 @@ def fetch_market():
         suffix = ".SH" if x.get("m") == 1 else ".SZ"
         fbt = x.get("fbt")
         s = str(fbt).zfill(6) if fbt is not None else ""
-        seal = (s[:2] + ":" + s[2:4]) if len(s) >= 4 else ""
+        seal = (s[:2] + ":" + s[2:4] + ":" + s[4:6]) if len(s) >= 6 else ""
         item = {
             "code": code + suffix, "name": x.get("n") or "",
             "sector": x.get("hybk") or "其他",
@@ -110,11 +198,12 @@ def fetch_market():
             "amount": round(float(x.get("amount") or 0) / 1e8, 2),
             "fund": round(float(x.get("fund") or 0) / 1e8, 2),
             "fbt_sec": _fbt_sec(fbt),
+            "turnover": round(float(x.get("hs") or 0), 2),
         }
         ladder.append(item)
         sector_map[code] = item["sector"]
 
-    # 板块龙头评分：封板时间 + 封单强度 + 连板数 + 同板块跟随涨停
+    # 板块龙头：封板时间 + 封单强度 + 连板数 + 同板块跟随涨停
     by_sector = defaultdict(list)
     for it in ladder:
         by_sector[it["sector"]].append(it)
@@ -150,8 +239,60 @@ def fetch_market():
                 "fund": best[1]["fund"],
                 "followers": best[1]["followers"],
                 "score": round(best[0], 3),
-                "reason": f"{best[1]['board_count']}板 · {best[1]['seal_time'] or '--'} 首封 · 封单 {best[1]['fund']}亿 · 同板块 {best[1]['followers']} 只跟涨",
             })
+
+    data = {
+        "date": today.isoformat(),
+        "updated_at": datetime.datetime.now().strftime("%H:%M:%S"),
+        "items": ladder,
+        "leaders": leaders,
+        "sector_map": sector_map,
+        "limit_up": zt.get("tc"),
+        "max_board": max(lbs) if lbs else None,
+        "first_board": sum(1 for x in lbs if x == 1) if lbs else None,
+        "two_plus": sum(1 for x in lbs if x >= 2) if lbs else None,
+    }
+    save_ladder_db(data)
+    _LADDER.update(t=now, data=data)
+    return data
+
+
+def fetch_market():
+    now = time.time()
+    if _CACHE["data"] is not None and now - _CACHE["t"] < _TTL:
+        return _CACHE["data"]
+
+    diff = None
+    for _ in range(2):
+        try:
+            r = requests.get(_URL, params=_PARAMS, timeout=3, headers=_HEADERS)
+            r.raise_for_status()
+            diff = r.json()["data"]["diff"]
+            break
+        except Exception:
+            time.sleep(0.3)
+    if diff is None:
+        return _CACHE["data"]
+
+    idx = []
+    for d in diff:
+        idx.append({
+            "name": d.get("f14"), "code": d.get("f12"),
+            "value": d.get("f2"), "change": d.get("f4"), "pct": d.get("f3"),
+            "amount": d.get("f6"),
+            "up": d.get("f104") or 0, "down": d.get("f105") or 0, "flat": d.get("f106") or 0,
+        })
+    by_code = {x["code"]: x for x in idx}
+    sh, sz = by_code.get("000001"), by_code.get("399001")
+
+    today = datetime.date.today()
+    lad = current_ladder()
+    if lad is None:
+        lad = {"date": today.isoformat(), "items": [], "leaders": [], "sector_map": {},
+               "limit_up": None, "max_board": None, "first_board": None, "two_plus": None}
+    ladder = lad["items"]
+    leaders = lad["leaders"]
+    sector_map = lad["sector_map"]
 
     dragon = []
     dragon_date = ""
@@ -188,12 +329,12 @@ def fetch_market():
         "amount": round(((sh["amount"] if sh else 0) + (sz["amount"] if sz else 0)) / 1e8, 0),
         "amount_sh": round((sh["amount"] if sh else 0) / 1e8, 0),
         "amount_sz": round((sz["amount"] if sz else 0) / 1e8, 0),
-        "limit_up": zt.get("tc"),
-        "limit_down": dt.get("tc"),
-        "broken": zb.get("tc"),
-        "max_board": max(lbs) if lbs else None,
-        "first_board": sum(1 for x in lbs if x == 1) if lbs else None,
-        "two_plus": sum(1 for x in lbs if x >= 2) if lbs else None,
+        "limit_up": lad["limit_up"],
+        "limit_down": None,
+        "broken": None,
+        "max_board": lad["max_board"],
+        "first_board": lad["first_board"],
+        "two_plus": lad["two_plus"],
         "ladder": ladder,
         "leaders": leaders,
         "dragon": dragon,

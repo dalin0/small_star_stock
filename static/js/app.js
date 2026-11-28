@@ -18,6 +18,7 @@ const state = {
   dojiPending: [],
   dojiVerified: [],
   newsStockFilter: '',
+  pageCache: {},
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,7 +32,7 @@ const money = (v) => {
   if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(1) + ' 万';
   return n.toFixed(0);
 };
-const periodLabel = (p) => ({ '1d': '日线', '1w': '周线', '1M': '月线', '1m': '1 分', '5m': '5 分', '15m': '15 分', '30m': '30 分', tick: 'Tick' }[p] || p);
+const periodLabel = (p) => ({ '1d': '日线', '1w': '周线', '1M': '月线', '1m': '1 分', '5m': '5 分', '15m': '15 分', '30m': '30 分', '60m': '60 分', tick: 'Tick' }[p] || p);
 const ladderTag = (s) => (s.open_times > 0 ? 'T字板' : (s.seal_time && s.seal_time <= '09:25' ? '一字板' : '换手板'));
 const hlCountry = (s) => esc(s).replace(/国家/g, '<mark class="hl-country">国家</mark>');
 
@@ -62,6 +63,8 @@ const ICONS = {
   ladder: '<path d="M4 20h4v-4H4z"/><path d="M10 16h4v-4h-4z"/><path d="M16 12h4V8h-4z"/><path d="M8 20V9"/><path d="M14 16V8"/>',
   history: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
 };
+
+const isYizi = (r) => !!r.seal_time && (r.open_times || 0) === 0 && (r.open_pct || 0) >= 9.8;
 
 const NAV = [
   { key: 'review', label: '复盘总览', sub: '今日闸门 · 情绪周期 · 连板天梯 · 复盘笔记' },
@@ -282,7 +285,7 @@ pages['doji'] = async () => {
     <div class="card">
       <div class="card-head">
         <div><div class="card-title">十字星首板待启动股池</div><div class="card-sub">连续跌 2/3 天 → 红色十字星（最近 1~2 根内）→ 等 1~2 日内首板</div></div>
-        <button class="btn btn-ghost" id="doji-refresh">重新扫描</button>
+        <button class="btn btn-primary" id="doji-refresh">重新扫描</button>
       </div>
       <div class="table-wrap"><table class="table">
         <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">连跌</th><th>十字星</th><th class="num">距今天数</th><th class="num">剩余窗口</th><th class="num">现价</th><th class="num">涨幅</th><th>K线</th></tr></thead>
@@ -304,8 +307,10 @@ pages['doji'] = async () => {
 };
 
 pages['first-board'] = async () => {
-  const all = await api('/api/pool/first-board');
-  const rows = all.slice(0, 500);
+  const data = await api('/api/pool/first-board?limit=500');
+  const all = data.list || [];
+  const total = data.total || all.length;
+  const rows = all;
   const avgDd = all.length ? all.reduce((a, r) => a + (r.pullback || 0), 0) / all.length : 0;
   const t1 = all.filter((r) => (r.trigger || '').includes('①')).length;
   const t2 = all.filter((r) => (r.trigger || '').includes('②')).length;
@@ -315,8 +320,11 @@ pages['first-board'] = async () => {
       <td class="code">${r.code}</td>
       <td>${esc(r.name)}</td>
       <td>${esc(r.sector)}</td>
+      <td><span class="badge badge-amber">一进二</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
       <td class="num">${num(r.price)}</td>
+      <td class="num ${clsPct(r.open_pct)}">${pct(r.open_pct)}</td>
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
+      <td>${r.seal_time ? `<b>${esc(r.seal_time)}</b>` : '--'}</td>
       <td class="num">${num(r.turnover)}%</td>
       <td class="num">${num((r.pullback || 0) * 100, 1)}%</td>
       <td class="num">${num((r.box30 || 0) * 100, 1)}%</td>
@@ -325,21 +333,21 @@ pages['first-board'] = async () => {
     </tr>`).join('');
   return `
     <div class="stat-row">
-      <div class="stat"><div class="stat-label">候选数量</div><div class="stat-value">${all.length}</div><div class="stat-sub">scan_pool1 · 池1</div></div>
+      <div class="stat"><div class="stat-label">候选数量</div><div class="stat-value">${total}</div><div class="stat-sub">scan_pool1 · 池1</div></div>
       <div class="stat"><div class="stat-label">平均回撤</div><div class="stat-value">${num(avgDd * 100, 1)}%</div><div class="stat-sub">距 120 日高点</div></div>
       <div class="stat"><div class="stat-label">触发分布</div><div class="stat-value sm">① ${t1} · ② ${t2}</div><div class="stat-sub">下跌后 / 横盘</div></div>
       <div class="stat"><div class="stat-label">说明</div><div class="stat-value sm">T+1 观察</div><div class="stat-sub">按涨幅降序</div></div>
     </div>
     <div class="card">
       <div class="card-head">
-        <div><div class="card-title">首板候选</div><div class="card-sub">scan_pool1：未涨停 + ①下跌后 / ②横盘（共 ${all.length} 只，显示前 ${rows.length}）</div></div>
+        <div><div class="card-title">首板候选</div><div class="card-sub">scan_pool1：未涨停 + ①下跌后 / ②横盘（共 ${total} 只，显示前 ${rows.length}）</div></div>
         <div class="row-gap">
           <input class="input search" id="fb-search" placeholder="搜索代码 / 名称">
           <button class="btn btn-primary" id="fb-scan">重新扫描</button>
         </div>
       </div>
       <div class="table-wrap"><table class="table" id="fb-table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th class="num">现价</th><th class="num">涨幅</th><th class="num">换手</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>涨停时间</th><th class="num">换手</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
         <tbody>${body}</tbody>
       </table></div>
       <div class="table-foot">回撤 = 距 120 日高点；箱30/箱60 = 箱体振幅；数据由 scan_pool1 逻辑扫描生成</div>
@@ -347,71 +355,88 @@ pages['first-board'] = async () => {
 };
 
 pages['rank'] = async () => {
-  const data = await api('/api/rank/live');
-  const rows = data.list.slice(0, 200);
-  const body = rows.map((r) => `
-    <tr class="${r.near_limit ? 'row-hot' : ''}">
-      <td class="num">${r.rank}</td>
+  const data = await api('/api/rank/live?limit=50');
+  const rows = data.list || [];
+  const first = data.first != null ? data.first : rows.filter((r) => r.pool_label === '首板').length;
+  const second = data.second != null ? data.second : rows.filter((r) => r.pool_label === '一进二').length;
+  const broken = data.broken != null ? data.broken : rows.filter((r) => (r.open_times || 0) > 0).length;
+  const body = rows.map((r, i) => `
+    <tr>
+      <td class="num">${r.is_buy ? '<span class="buy-mark">买</span>' : ''}${r.rank || (i + 1)}</td>
       <td class="code">${r.code}</td>
       <td>${esc(r.name)}</td>
       <td>${esc(r.sector)}</td>
-      <td><span class="badge ${r.pool === 'yijiner' ? 'badge-amber' : 'badge-blue'}">${r.pool_label}</span></td>
-      <td class="num">${num(r.price)}</td>
+      <td><span class="badge ${r.pool_label === '一进二' ? 'badge-amber' : 'badge-blue'}">${esc(r.pool_label || '首板')}</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
+      <td class="num ${clsPct(r.open_pct)}">${pct(r.open_pct)}</td>
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
-      <td class="num ${clsPct(r.eff_pct)}"><b>${pct(r.eff_pct)}</b></td>
-      <td class="num">${num(r.dist_limit)}%</td>
-      <td>${r.sealed ? '<span class="badge badge-buy">涨停</span>' : r.near_limit ? '<span class="badge badge-amber">临近</span>' : '<span class="badge">观察</span>'}</td>
-      <td>${r.buyable ? '<span class="badge badge-buy">可买</span>' : '<span class="badge">—</span>'}</td>
-      <td class="num">${num(r.turnover)}%</td>
+      <td class="num"><b>${esc(r.seal_time || '--')}</b></td>
+      <td>${(r.open_times || 0) > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
+      <td class="num">${r.fund != null ? num(r.fund, 2) + ' 亿' : '--'}</td>
+      <td class="num">${r.amount != null ? num(r.amount, 2) + ' 亿' : '--'}</td>
+      <td>${r.is_leader ? '<span class="lc-king">龙头</span>' : ''}</td>
     </tr>`).join('');
   return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">合并候选</div><div class="stat-value">${data.total}</div><div class="stat-sub">首板 + 一进二 · 去重</div></div>
+      <div class="stat"><div class="stat-label">首板</div><div class="stat-value">${first}</div><div class="stat-sub">池1</div></div>
+      <div class="stat"><div class="stat-label">一进二</div><div class="stat-value">${second}</div><div class="stat-sub">池2</div></div>
+      <div class="stat"><div class="stat-label">炸板</div><div class="stat-value">${broken}</div><div class="stat-sub">开板过的</div></div>
+    </div>
+    ${data.target ? `<div class="buy-banner">盘中模拟买入：<b>${esc(data.target.name)}</b> ${esc(data.target.code)} · ${esc(data.target.pool_label)} · 首封 ${esc(data.target.seal_time || '--')} · 开盘 ${pct(data.target.open_pct)} / 收盘 ${pct(data.target.pct)}</div>` : ''}
     <div class="card">
       <div class="card-head">
-        <div><div class="card-title">盘中实时排行</div><div class="card-sub">一进二与首板一起按有效涨幅排序（一进二 +0.5%，同值优先）</div></div>
+        <div><div class="card-title">盘中实时排行</div><div class="card-sub">首板 + 一进二 合并去重 · 涨停的按首封时间升序，未涨停的按有效涨幅 · 一进二标签次日 07:00 后生效</div></div>
         <div class="row-gap">
           <label class="check"><input type="checkbox" id="rank-auto" ${state.rankAuto ? 'checked' : ''}> 自动刷新 10s</label>
           <button class="btn btn-ghost" id="rank-refresh">刷新</button>
         </div>
       </div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">实际涨幅</th><th class="num">有效涨幅</th><th class="num">距涨停</th><th>状态</th><th>买入</th><th class="num">换手</th></tr></thead>
-        <tbody>${body}</tbody>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th class="num">涨停时间</th><th>炸板</th><th class="num">封单</th><th class="num">成交额</th><th>龙头</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="12" class="empty">暂无候选</td></tr>'}</tbody>
       </table></div>
-      <div class="table-foot">更新 ${data.updated_at} · 共 ${data.list.length} 只，显示前 ${rows.length} · 有效涨幅 = 实际涨幅 + 一进二 0.5% · 买入：实际涨幅 ≥ 9.5% 且 卖一~卖三 ≤ 2×可买手数</div>
+      <div class="table-foot">更新 ${data.updated_at} · 共 ${data.total} 只 · 显示前 ${rows.length} 只 · 首板 + 一进二 合并去重，不包含 3 板及以上</div>
     </div>`;
 };
 
 pages['yijiner'] = async () => {
   const rows = await api('/api/pool/yijiner');
+  const early = rows.filter((r) => r.seal_time && r.seal_time <= '10:00').length;
+  const noBroken = rows.filter((r) => !r.open_times).length;
+  const avgVol = rows.length ? rows.reduce((a, r) => a + (r.vol_ratio || 0), 0) / rows.length : 0;
   const body = rows.map((r) => `
     <tr>
       <td class="num">${r.rank}</td>
       <td class="code">${r.code}</td>
       <td>${esc(r.name)}</td>
       <td>${esc(r.sector)}</td>
+      <td><span class="badge badge-blue">首板</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
       <td class="num">${num(r.price)}</td>
+      <td class="num ${clsPct(r.open_pct)}">${pct(r.open_pct)}</td>
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
+      <td><b>${esc(r.seal_time || '--')}</b></td>
       <td class="num">${num(r.turnover)}%</td>
-      <td>${esc(r.seal_time || '--')}</td>
-      <td class="num">${r.open_times || 0}</td>
+      <td>${r.open_times > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
       <td class="num">${num(r.vol_ratio, 2)}</td>
+      <td><span class="badge badge-line">${esc(r.trigger || '--')}</span></td>
     </tr>`).join('');
   return `
     <div class="stat-row">
-      <div class="stat"><div class="stat-label">一进二候选</div><div class="stat-value">${rows.length}</div><div class="stat-sub">昨日首板</div></div>
-      <div class="stat"><div class="stat-label">首封 10:00 前</div><div class="stat-value">${rows.filter((r) => (r.seal_time || '99:99') <= '10:00').length}</div><div class="stat-sub">越早越强</div></div>
-      <div class="stat"><div class="stat-label">无炸板</div><div class="stat-value">${rows.filter((r) => !r.open_times).length}</div><div class="stat-sub">封得死</div></div>
-      <div class="stat"><div class="stat-label">平均量能</div><div class="stat-value">${num(rows.reduce((a, r) => a + (r.vol_ratio || 0), 0) / (rows.length || 1), 2)}</div><div class="stat-sub">今量 / 5 日均量</div></div>
+      <div class="stat"><div class="stat-label">一进二候选</div><div class="stat-value">${rows.length}</div><div class="stat-sub">昨日首板 → 今日二板</div></div>
+      <div class="stat"><div class="stat-label">10:00 前首封</div><div class="stat-value">${early}</div><div class="stat-sub">越早越强</div></div>
+      <div class="stat"><div class="stat-label">无炸板</div><div class="stat-value">${noBroken}</div><div class="stat-sub">封得死</div></div>
+      <div class="stat"><div class="stat-label">平均量能</div><div class="stat-value">${num(avgVol, 2)}</div><div class="stat-sub">今量 / 5 日均量</div></div>
     </div>
     <div class="card">
       <div class="card-head">
-        <div><div class="card-title">一进二候选</div><div class="card-sub">scan_pool1 · 池2：首封时间越早、炸板越少、量能越大越强</div></div>
-        <button class="btn btn-primary" id="yj-scan">重新扫描</button>
+        <div><div class="card-title">一进二候选</div><div class="card-sub">昨日首板晋级二板 · 实时涨停池首封时间 · 按首封时间排序</div></div>
+        <button class="btn btn-ghost" id="yj-refresh">刷新</button>
       </div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th class="num">现价</th><th class="num">涨幅</th><th class="num">换手</th><th>首封时间</th><th class="num">炸板</th><th class="num">量能比</th></tr></thead>
-        <tbody>${body}</tbody>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>首封时间</th><th class="num">换手</th><th>炸板</th><th class="num">量能比</th><th>形态</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="13" class="empty">暂无一进二候选</td></tr>'}</tbody>
       </table></div>
+      <div class="table-foot">候选来自昨日首板池（池2），今日盘中晋级二板；按首封时间升序</div>
     </div>`;
 };
 
@@ -580,22 +605,22 @@ pages['news'] = async () => {
     <div class="news-list">${cards || '<div class="card empty">没有匹配的新闻</div>'}</div>`;
 };
 
+const stockItem = (s, cur) => `
+  <div class="stock-item ${s.code === cur ? 'active' : ''}" data-code="${s.code}">
+    <span class="si-name">${esc(s.name)}</span>
+    <span class="si-pct ${clsPct(s.pct)}">${pct(s.pct)}</span>
+    <span class="si-code">${s.code}</span>
+  </div>`;
+
 pages['history'] = async () => {
-  const stocks = await api('/api/stocks');
+  const stocks = await api('/api/stocks?pool=1');
   state.historyStocks = stocks;
-  if (!stocks.some((s) => s.code === state.historyCode)) {
-    state.historyCode = stocks[0] ? stocks[0].code : null;
-  }
+  if (!state.historyCode && stocks[0]) state.historyCode = stocks[0].code;
   const cur = state.historyCode;
   let profile = null;
   if (cur) profile = await api('/api/stock/' + cur);
-  const items = stocks.map((s) => `
-    <div class="stock-item ${s.code === cur ? 'active' : ''}" data-code="${s.code}">
-      <span class="si-name">${esc(s.name)}</span>
-      <span class="si-pct ${clsPct(s.pct)}">${pct(s.pct)}</span>
-      <span class="si-code">${s.code}</span>
-    </div>`).join('');
-  const tabs = ['1d', '1w', '1M', '1m', '5m', '15m', '30m', 'tick'].map((p) => `
+  const items = stocks.map((s) => stockItem(s, cur)).join('');
+  const tabs = ['1d', '1w', '1M', '1m', '5m', '15m', '30m', '60m', 'tick'].map((p) => `
     <button class="tab ${state.historyPeriod === p ? 'active' : ''}" data-period="${p}">${periodLabel(p)}</button>`).join('');
   return `
     <div class="history-layout">
@@ -652,7 +677,7 @@ function bindPage(route) {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
     const rf = $('#rv-refresh');
-    if (rf) rf.addEventListener('click', () => render());
+    if (rf) rf.addEventListener('click', () => refreshPage());
     const sv = $('#rv-save-note');
     if (sv) sv.addEventListener('click', async () => {
       await api('/api/review/note', {
@@ -660,6 +685,7 @@ function bindPage(route) {
         body: JSON.stringify({ date: state.reviewDate || '', content: $('#rv-note-text').value }),
       });
       toast('复盘笔记已保存');
+      delete state.pageCache['review'];
     });
     const ex = $('#rv-export');
     if (ex) ex.addEventListener('click', async () => {
@@ -683,17 +709,18 @@ function bindPage(route) {
     const rf = $('#news-refresh');
     if (rf) rf.addEventListener('click', async () => {
       await api('/api/news?limit=60&force=1');
-      render();
+      refreshPage();
     });
     $$('.news-stock-pill').forEach((el) => el.addEventListener('click', () => {
       const code = el.dataset.stock;
       state.newsStockFilter = state.newsStockFilter === code ? '' : code;
-      render();
+      refreshPage();
     }));
     const clear = $('#news-clear-stock');
-    if (clear) clear.addEventListener('click', () => { state.newsStockFilter = ''; render(); });
+    if (clear) clear.addEventListener('click', () => { state.newsStockFilter = ''; refreshPage(); });
     $$('.news-stock').forEach((el) => el.addEventListener('click', () => {
       state.historyCode = el.dataset.code;
+      delete state.pageCache['history'];
       navigate('history');
     }));
   }
@@ -705,7 +732,7 @@ function bindPage(route) {
       if (item) openDojiChart(item);
     }));
     const rf = $('#doji-refresh');
-    if (rf) rf.addEventListener('click', () => render());
+    if (rf) rf.addEventListener('click', () => refreshPage());
   }
 
   if (route === 'first-board') {
@@ -720,16 +747,15 @@ function bindPage(route) {
     if (scan) scan.addEventListener('click', async () => {
       const r = await api('/api/strategy/scan', { method: 'POST' });
       toast(`扫描完成：池1 ${r.first_board} 只 / 池2 ${r.yijiner} 只`);
-      render();
+      refreshPage();
     });
   }
 
   if (route === 'yijiner') {
-    const scan = $('#yj-scan');
-    if (scan) scan.addEventListener('click', async () => {
-      const r = await api('/api/strategy/scan', { method: 'POST' });
-      toast(`扫描完成：池1 ${r.first_board} 只 / 池2 ${r.yijiner} 只`);
-      render();
+    const btn = $('#yj-refresh');
+    if (btn) btn.addEventListener('click', async () => {
+      await api('/api/ladder/refresh', { method: 'POST' });
+      refreshPage();
     });
   }
 
@@ -740,7 +766,10 @@ function bindPage(route) {
       auto.addEventListener('change', () => { state.rankAuto = auto.checked; });
     }
     const btn = $('#rank-refresh');
-    if (btn) btn.addEventListener('click', () => render());
+    if (btn) btn.addEventListener('click', async () => {
+      await api('/api/ladder/refresh', { method: 'POST' });
+      refreshPage();
+    });
     scheduleRank();
   }
 
@@ -761,13 +790,13 @@ function bindPage(route) {
         if (!item.name) return toast('名称不能为空');
         await api('/api/strategies/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
         toast('已保存');
-        render();
+        refreshPage();
       });
       if (del) del.addEventListener('click', async () => {
         if (!confirm('删除该策略？')) return;
         await api('/api/strategies/' + id, { method: 'DELETE' });
         toast('已删除');
-        render();
+        refreshPage();
       });
     });
   }
@@ -777,7 +806,7 @@ function bindPage(route) {
     if (btn) btn.addEventListener('click', async () => {
       const r = await api('/api/ladder/refresh', { method: 'POST' });
       toast(r.message || '已更新');
-      render();
+      refreshPage();
     });
   }
 
@@ -786,18 +815,25 @@ function bindPage(route) {
       const it = e.target.closest('.stock-item');
       if (!it) return;
       state.historyCode = it.dataset.code;
-      render();
+      refreshPage();
     });
     const hs = $('#hist-search');
-    if (hs) hs.addEventListener('input', () => {
-      const q = hs.value.trim();
-      $$('.stock-item').forEach((it) => {
-        it.style.display = !q || it.textContent.includes(q) ? '' : 'none';
+    if (hs) {
+      let histTimer;
+      hs.addEventListener('input', () => {
+        clearTimeout(histTimer);
+        histTimer = setTimeout(async () => {
+          const q = hs.value.trim();
+          try {
+            const list = await api('/api/stocks' + (q ? '?q=' + encodeURIComponent(q) : '?limit=240'));
+            $('#stock-list').innerHTML = list.map((s) => stockItem(s, state.historyCode)).join('');
+          } catch (e) {}
+        }, 250);
       });
-    });
+    }
     $$('#period-tabs .tab').forEach((t) => t.addEventListener('click', () => {
       state.historyPeriod = t.dataset.period;
-      render();
+      refreshPage();
     }));
     const imp = $('#file-import');
     if (imp) imp.addEventListener('change', async () => {
@@ -810,7 +846,7 @@ function bindPage(route) {
           body: JSON.stringify({ code: state.historyCode, period: state.historyPeriod, csv: text }),
         });
         toast(`导入完成：${r.inserted} 行`);
-        render();
+        refreshPage();
       } catch (e) { toast('导入失败：' + e.message); }
     });
     loadHistoryData();
@@ -819,11 +855,10 @@ function bindPage(route) {
 
 function scheduleRank() {
   clearTimeout(state.rankTimer);
-  state.rankTimer = setTimeout(async () => {
+  state.rankTimer = setTimeout(() => {
     if (state.route !== 'rank' || !state.rankAuto) return;
-    const html = await pages.rank();
-    $('#view').innerHTML = html;
-    bindPage('rank');
+    delete state.pageCache['rank'];
+    render();
   }, 10000);
 }
 
@@ -859,6 +894,40 @@ async function loadHistoryData() {
     </table></div>`;
 }
 
+function calcMACD(closes) {
+  const ema = (arr, n) => {
+    const out = []; const k = 2 / (n + 1);
+    for (let i = 0; i < arr.length; i++) out.push(i === 0 ? arr[i] : arr[i] * k + out[i - 1] * (1 - k));
+    return out;
+  };
+  const e12 = ema(closes, 12), e26 = ema(closes, 26);
+  const dif = e12.map((v, i) => +(v - e26[i]).toFixed(3));
+  const dea = ema(dif, 9).map((v) => +v.toFixed(3));
+  const macd = dif.map((v, i) => +((v - dea[i]) * 2).toFixed(3));
+  return { dif, dea, macd };
+}
+
+function limitMarkers(bars, code) {
+  if (state.historyPeriod !== '1d') return [];
+  const st = (state.historyStocks || []).find((s) => s.code === code);
+  const isST = st ? !!st.is_st : false;
+  const c = String(code || '');
+  const board = c.startsWith('300') || c.startsWith('301') || c.startsWith('688') ? 20
+              : (c.startsWith('8') || c.startsWith('4')) ? 30 : 10;
+  const th = isST ? 5 : board;
+  const out = [];
+  for (let i = 0; i < bars.length; i++) {
+    const b = bars[i];
+    let pct = b.pct_chg;
+    if (pct == null && b.pre_close) pct = (b.close / b.pre_close - 1) * 100;
+    if (pct == null) continue;
+    pct = Number(pct);
+    if (pct >= th - 0.2) out.push({ coord: [i, b.high], lineStyle: { color: '#ff4fa3', width: 3 } });
+    else if (pct <= -th + 0.2) out.push({ coord: [i, b.low], lineStyle: { color: '#39ff14', width: 3 } });
+  }
+  return out;
+}
+
 function renderKlineChart(bars) {
   const el = $('#kline-chart');
   if (!el) return;
@@ -869,23 +938,67 @@ function renderKlineChart(bars) {
   const chart = echarts.init(el);
   const times = bars.map((b) => b.time);
   const data = bars.map((b) => [b.open, b.close, b.low, b.high]);
-  const vols = bars.map((b) => b.volume);
+  const closes = bars.map((b) => b.close);
+  const vols = bars.map((b) => ({ value: b.volume, itemStyle: { color: b.close >= b.open ? '#e23a3a' : '#1a9c6b' } }));
+  const ma5 = calcMA(closes, 5), ma10 = calcMA(closes, 10), ma20 = calcMA(closes, 20), ma60 = calcMA(closes, 60);
+  const { dif, dea, macd } = calcMACD(closes);
+  const marks = limitMarkers(bars, state.historyCode);
+  const up = '#e23a3a', down = '#1a9c6b', gridColor = '#eef1f5', textColor = '#8b94a6', axisColor = '#e6e9ee';
+  const fmtMA = (v) => (v === '-' || v == null ? '-' : num(v));
   chart.setOption({
     animation: false,
-    grid: [{ left: 52, right: 16, top: 16, height: '62%' }, { left: 52, right: 16, top: '76%', height: '16%' }],
+    backgroundColor: '#fff',
+    legend: { data: ['MA5', 'MA10', 'MA20', 'MA60'], top: 2, left: 8, itemWidth: 14, itemHeight: 8, textStyle: { fontSize: 10, color: '#666' } },
+    tooltip: {
+      trigger: 'axis', axisPointer: { type: 'cross' },
+      backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e6e9ee', padding: 8,
+      textStyle: { color: '#333', fontSize: 11 },
+      formatter: (ps) => {
+        if (!ps || !ps.length) return '';
+        const i = ps[0].dataIndex, b = bars[i];
+        if (!b) return '';
+        const chg = b.open ? ((b.close - b.open) / b.open * 100) : 0;
+        const c = b.close >= b.open ? up : down;
+        return `<div style="line-height:1.75">`
+          + `<div style="font-weight:600;margin-bottom:2px">${b.time}</div>`
+          + `<div>开 ${num(b.open)}　高 ${num(b.high)}　低 ${num(b.low)}　收 <b style="color:${c}">${num(b.close)}</b></div>`
+          + `<div>涨跌 <b style="color:${c}">${num(chg, 2)}%</b>　量 ${num(b.volume, 0)}　额 ${money(b.amount)}</div>`
+          + `<div>MA5 ${fmtMA(ma5[i])}　MA10 ${fmtMA(ma10[i])}　MA20 ${fmtMA(ma20[i])}　MA60 ${fmtMA(ma60[i])}</div>`
+          + `</div>`;
+      },
+    },
+    axisPointer: { link: [{ xAxisIndex: 'all' }] },
+    grid: [
+      { left: 56, right: 56, top: 28, height: '46%' },
+      { left: 56, right: 56, top: '57%', height: '13%' },
+      { left: 56, right: 56, top: '76%', height: '13%' },
+    ],
     xAxis: [
-      { type: 'category', data: times, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisLabel: { color: '#8b94a6', fontSize: 10 }, axisTick: { show: false } },
-      { type: 'category', gridIndex: 1, data: times, axisLabel: { show: false }, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false } },
+      { type: 'category', data: times, gridIndex: 0, boundaryGap: true, axisLine: { lineStyle: { color: axisColor } }, axisTick: { show: false }, axisLabel: { show: false }, splitLine: { show: false } },
+      { type: 'category', data: times, gridIndex: 1, boundaryGap: true, axisLine: { lineStyle: { color: axisColor } }, axisTick: { show: false }, axisLabel: { show: false }, splitLine: { show: false } },
+      { type: 'category', data: times, gridIndex: 2, boundaryGap: true, axisLine: { lineStyle: { color: axisColor } }, axisTick: { show: false }, axisLabel: { color: textColor, fontSize: 10 }, splitLine: { show: false } },
     ],
     yAxis: [
-      { scale: true, splitLine: { lineStyle: { color: '#f0f2f5' } }, axisLabel: { color: '#8b94a6', fontSize: 10 } },
-      { gridIndex: 1, splitLine: { show: false }, axisLabel: { show: false } },
+      { scale: true, gridIndex: 0, position: 'right', splitLine: { lineStyle: { color: gridColor } }, axisLabel: { color: textColor, fontSize: 10 }, axisLine: { show: false }, axisTick: { show: false } },
+      { scale: true, gridIndex: 1, position: 'right', splitLine: { show: false }, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false } },
+      { scale: true, gridIndex: 2, position: 'right', splitLine: { show: false }, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false } },
+    ],
+    dataZoom: [
+      { type: 'inside', xAxisIndex: [0, 1, 2], start: 55, end: 100 },
+      { type: 'slider', xAxisIndex: [0, 1, 2], start: 55, end: 100, bottom: 2, height: 18, borderColor: '#eef1f5', fillerColor: 'rgba(64,128,255,.08)', handleStyle: { color: '#8fa8d8' }, textStyle: { color: textColor, fontSize: 9 } },
     ],
     series: [
-      { type: 'candlestick', data, itemStyle: { color: '#d92d20', color0: '#12805c', borderColor: '#d92d20', borderColor0: '#12805c' } },
-      { type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: vols, itemStyle: { color: '#cfd8e5' }, barWidth: '60%' },
+      { name: 'K', type: 'candlestick', data, itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down },
+        markLine: { symbol: 'none', silent: true, label: { show: false }, data: marks } },
+      { name: 'MA5', type: 'line', data: ma5, showSymbol: false, smooth: true, lineStyle: { width: 1, color: '#f0a020' } },
+      { name: 'MA10', type: 'line', data: ma10, showSymbol: false, smooth: true, lineStyle: { width: 1, color: '#2f80ed' } },
+      { name: 'MA20', type: 'line', data: ma20, showSymbol: false, smooth: true, lineStyle: { width: 1, color: '#9b51e0' } },
+      { name: 'MA60', type: 'line', data: ma60, showSymbol: false, smooth: true, lineStyle: { width: 1, color: '#27ae60' } },
+      { name: 'VOL', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: vols, barWidth: '60%' },
+      { name: 'DIF', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: dif, showSymbol: false, lineStyle: { width: 1, color: '#f0a020' } },
+      { name: 'DEA', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: dea, showSymbol: false, lineStyle: { width: 1, color: '#2f80ed' } },
+      { name: 'MACD', type: 'bar', xAxisIndex: 2, yAxisIndex: 2, data: macd.map((v) => ({ value: v, itemStyle: { color: v >= 0 ? up : down } })), barWidth: '50%' },
     ],
-    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
   });
   window.addEventListener('resize', () => chart.resize(), { once: true });
 }
@@ -1026,7 +1139,7 @@ function openStrategyModal(side) {
     });
     close();
     toast('已创建');
-    render();
+    refreshPage();
   });
 }
 
@@ -1036,7 +1149,29 @@ function currentRoute() {
   return NAV.some((n) => n.key === h) ? h : 'review';
 }
 
+let renderSeq = 0;
+let progressTimer = null;
+
+function startProgress() {
+  const bar = $('#page-progress');
+  if (!bar) return;
+  bar.classList.remove('active', 'done');
+  bar.style.width = '0';
+  clearTimeout(progressTimer);
+  progressTimer = setTimeout(() => bar.classList.add('active'), 120);
+}
+
+function stopProgress() {
+  const bar = $('#page-progress');
+  if (!bar) return;
+  clearTimeout(progressTimer);
+  bar.classList.remove('active');
+  bar.classList.add('done');
+  setTimeout(() => { bar.classList.remove('done'); bar.style.width = '0'; }, 450);
+}
+
 async function render() {
+  const seq = ++renderSeq;
   const route = currentRoute();
   state.route = route;
   clearTimeout(state.rankTimer);
@@ -1045,13 +1180,35 @@ async function render() {
   $('#page-title').textContent = meta.label;
   $('#page-sub').textContent = meta.sub;
   window.scrollTo(0, 0);
+  startProgress();
+
+  const cached = state.pageCache[route];
+  if (cached && Date.now() - cached.t < 15000) {
+    $('#view').replaceChildren(cached.tpl.content.cloneNode(true));
+    bindPage(route);
+    stopProgress();
+    return;
+  }
+
   try {
     const html = await pages[route]();
-    $('#view').innerHTML = html;
+    if (seq !== renderSeq) return;
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    state.pageCache[route] = { tpl, t: Date.now() };
+    $('#view').replaceChildren(tpl.content.cloneNode(true));
     bindPage(route);
+    stopProgress();
   } catch (e) {
+    if (seq !== renderSeq) return;
     $('#view').innerHTML = `<div class="card empty">加载失败：${esc(e.message)}</div>`;
+    stopProgress();
   }
+}
+
+function refreshPage() {
+  state.pageCache = {};
+  render();
 }
 
 function showNewsPopup(n) {
@@ -1113,7 +1270,7 @@ async function init() {
         const s = await api('/api/data/sync/status');
         if (s.error) { clearInterval(timer); toast('同步失败：' + s.error); return; }
         if (s.running) { toast(`${s.message} ${s.progress}%`); }
-        else { clearInterval(timer); toast(s.message || '同步完成'); render(); }
+        else { clearInterval(timer); toast(s.message || '同步完成'); refreshPage(); }
       } catch (e) { clearInterval(timer); }
     }, 2000);
   });
@@ -1122,12 +1279,12 @@ async function init() {
     try {
       const r = await api('/api/refresh', { method: 'POST' });
       toast(r.message || '已刷新');
-      render();
+      refreshPage();
     } catch (e) { toast('刷新失败'); }
   });
 
   startNewsAlerts();
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => render());
   render();
 }
 

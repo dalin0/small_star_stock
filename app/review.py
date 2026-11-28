@@ -74,8 +74,12 @@ def build_review(date=""):
 
     ladder = db.rows("SELECT code,name,sector,board_count,seal_time,open_times,gain "
                      "FROM ladder WHERE trade_date=? ORDER BY board_count DESC, seal_time", (d,))
-    if mk and mk.get("ladder"):
+    lad = market.current_ladder()
+    if lad and lad.get("items"):
+        ladder = lad["items"]
+    elif mk and mk.get("ladder"):
         ladder = mk["ladder"]
+    theme_ladder = mk["ladder"] if (mk and mk.get("ladder")) else ladder
     height = max([int(x["board_count"]) for x in ladder] or [0])
     first = len([x for x in ladder if int(x["board_count"]) == 1])
     two = len([x for x in ladder if int(x["board_count"]) >= 2])
@@ -101,7 +105,7 @@ def build_review(date=""):
 
     leaders_by_sector = {x["sector"]: x for x in (mk.get("leaders") or [])} if mk else {}
     sec = {}
-    for x in ladder:
+    for x in theme_ladder:
         sec.setdefault(x["sector"], []).append(x)
     themes = [{"sector": k, "count": len(v), "stocks": [s["name"] for s in v[:6]],
                "leader": leaders_by_sector.get(k)}

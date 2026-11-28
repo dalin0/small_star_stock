@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -25,10 +25,21 @@ STATIC = db.os.path.join(BASE, "static")
 async def lifespan(app):
     db.init_db()
     seed.seed()
+    scheduler.start()
     yield
 
 
 app = FastAPI(title="Small Star Stock", lifespan=lifespan)
+
+
+@app.get("/api/scheduler/status")
+def scheduler_status():
+    return scheduler.status()
+
+
+@app.post("/api/scheduler/run")
+def scheduler_run(job: str = "pool"):
+    return scheduler.run_now(job)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -157,49 +168,212 @@ def overview():
 
 # ============================== 选股池 ==============================
 @app.get("/api/pool/first-board")
-def pool_first_board(date: str = ""):
-    d = date or latest_date()
-    return db.rows(
-        "SELECT p.rank,p.code,s.name,s.sector,s.price,s.pct,p.turnover,p.pullback,p.box30,p.box60,"
-        "p.trigger,p.priority FROM pool p JOIN stocks s ON s.code=p.code "
-        "WHERE p.pool_type='first_board' AND p.trade_date=? ORDER BY p.priority DESC, p.rank", (d,))
+def pool_first_board(date: str = "", limit: int = 0):
+    d = date or strategy._prev_pool_date()
+    total = (db.one("SELECT COUNT(*) n FROM pool WHERE pool_type='first_board' AND trade_date=?", (d,)) or {}).get("n", 0)
+    sql = ("SELECT p.rank,p.code,s.name,s.sector,s.price,s.pct,p.turnover,p.pullback,p.box30,p.box60,"
+           "p.trigger,p.priority FROM pool p JOIN stocks s ON s.code=p.code "
+           "WHERE p.pool_type='first_board' AND p.trade_date=? ORDER BY p.priority DESC, p.rank")
+    if limit and limit > 0:
+        rows = db.rows(sql + " LIMIT ?", (d, min(limit, 2000)))
+    else:
+        rows = db.rows(sql, (d,))
+    codes = [r["code"] for r in rows]
+    quotes = market._sina_quotes(codes)
+    mk = market.fetch_market()
+    zt_map = {x["code"]: x for x in ((mk or {}).get("ladder") or [])}
+    out = []
+    for r in rows:
+        dct = dict(r)
+        q = quotes.get(dct["code"])
+        dct["open_pct"] = q["open_pct"] if q else None
+        if q:
+            dct["pct"] = q["pct"]
+        hit = zt_map.get(dct["code"])
+        dct["seal_time"] = hit["seal_time"] if hit else ""
+        dct["open_times"] = int(hit.get("open_times") or 0) if hit else 0
+        out.append(dct)
+    return {"total": total, "list": out}
 
 
 @app.get("/api/pool/yijiner")
 def pool_yijiner(date: str = ""):
+    mk = market.fetch_market()
+    if mk and mk.get("ladder"):
+        out = []
+        for x in mk["ladder"]:
+            if int(x.get("board_count") or 1) != 2:
+                continue
+            code = x.get("code")
+            s = db.one("SELECT name,is_st FROM stocks WHERE code=?", (code,))
+            if not s or s["is_st"] or "ST" in (s["name"] or "").upper() or "退" in (s["name"] or ""):
+                continue
+            if float(x.get("price") or 0) < 3.0:
+                continue
+            bars = strategy._bars(code, 10)
+            vol_ratio = None
+            if len(bars) >= 6:
+                avg = sum(float(b["volume"] or 0) for b in bars[-6:-1]) / 5.0
+                today_vol = float(x.get("amount") or 0) * 1e6 / max(float(x.get("price") or 0), 0.01)
+                if avg > 0:
+                    vol_ratio = round(today_vol / avg, 2)
+            out.append({
+                "code": code, "name": x.get("name") or s["name"],
+                "sector": x.get("sector") or "",
+                "price": x.get("price"),
+                "pct": round(float(x.get("gain") or 0) * 100, 2),
+                "turnover": x.get("turnover", 0),
+                "seal_time": x.get("seal_time", ""),
+                "open_times": int(x.get("open_times") or 0),
+                "vol_ratio": vol_ratio,
+                "trigger": "二板",
+                "fund": x.get("fund", 0),
+                "open_pct": x.get("open_pct"),
+            })
+        qmap = market._sina_quotes([r["code"] for r in out])
+        for r in out:
+            q = qmap.get(r["code"])
+            r["open_pct"] = q["open_pct"] if q else None
+        out.sort(key=lambda r: (r["seal_time"] or "99:99", r["code"]))
+        for i, r in enumerate(out):
+            r["rank"] = i + 1
+        return out
+
     d = date or latest_date()
-    return db.rows(
-        "SELECT p.rank,p.code,s.name,s.sector,s.price,s.pct,p.turnover,p.seal_time,p.open_times,"
-        "p.vol_ratio FROM pool p JOIN stocks s ON s.code=p.code "
-        "WHERE p.pool_type='yijiner' AND p.trade_date=? ORDER BY p.seal_time, p.vol_ratio DESC", (d,))
+    prev = db.one("SELECT MAX(trade_date) d FROM pool WHERE pool_type='yijiner' AND trade_date < ?", (d,))
+    d = (prev or {}).get("d") or d
+    rows = db.rows("SELECT p.rank,p.code,s.name,s.sector,s.price,s.pct,p.turnover,p.vol_ratio,p.trigger "
+                   "FROM pool p JOIN stocks s ON s.code=p.code "
+                   "WHERE p.pool_type='yijiner' AND p.trade_date=? ORDER BY p.rank", (d,))
+    out = []
+    for r in rows:
+        out.append({"rank": r["rank"], "code": r["code"], "name": r["name"], "sector": r["sector"],
+                    "price": r["price"], "pct": r["pct"], "turnover": r["turnover"],
+                    "seal_time": "", "open_times": 0, "vol_ratio": r["vol_ratio"],
+                    "trigger": r["trigger"], "fund": None, "open_pct": None})
+    return out
 
 
 # ============================== 盘中排行 ==============================
 @app.get("/api/rank/live")
-def rank_live():
+def rank_live(limit: int = 0):
     data = strategy.rank_buy(100000.0)
+    by_code = {}
+    for r in data["list"]:
+        if r["code"] not in by_code or r.get("pool") == "yijiner":
+            by_code[r["code"]] = r
+    items = list(by_code.values())
+
+    # 一进二池是“今天首板”，今天只能算首板；次日 07:00 之后才是今天的一进二
+    pool_date = strategy._prev_pool_date()
+    label_date = (datetime.datetime.now() - datetime.timedelta(hours=7)).strftime("%Y%m%d")
+    yj_next = bool(pool_date and pool_date < label_date)
+    yj_label = "一进二" if yj_next else "首板"
+    yj_bonus = 0.5 if yj_next else 0.0
+
+    mk = market.fetch_market()
+    zt = {x["code"]: x for x in ((mk or {}).get("ladder") or [])}
+    for r in items:
+        hit = zt.get(r["code"])
+        r["seal_time"] = hit["seal_time"] if hit else ""
+        r["open_times"] = int(hit.get("open_times") or 0) if hit else 0
+        r["open_pct"] = hit.get("open_pct") if hit else None
+        r["pct"] = float(r.get("pct") or 0)
+        r["pool_label"] = yj_label if r.get("pool") == "yijiner" else "首板"
+        r["eff_pct"] = round(float(r["pct"]) + (yj_bonus if r.get("pool") == "yijiner" else 0), 2)
+        r["is_limit"] = bool(hit)
+        r["fund"] = hit.get("fund") if hit else None
+        r["amount"] = hit.get("amount") if hit else None
+        r["is_leader"] = bool(hit.get("is_leader")) if hit else False
+
+    items.sort(key=lambda r: (0 if r["seal_time"] else 1,
+                              r["seal_time"] or "",
+                              -float(r.get("eff_pct") or 0),
+                              r["code"]))
+    for i, r in enumerate(items):
+        r["rank"] = i + 1
+
+    first = sum(1 for r in items if r.get("pool_label") == "首板")
+    second = sum(1 for r in items if r.get("pool_label") == "一进二")
+    broken = sum(1 for r in items if (r.get("open_times") or 0) > 0)
+    total = len(items)
+
+    shown = items[:min(limit, 1000)] if limit and limit > 0 else items
+
+    # 只给要展示的股票取新浪快照，降低刷新压力
+    quotes = market._sina_quotes([r["code"] for r in shown])
+    for r in shown:
+        q = quotes.get(r["code"])
+        if q:
+            r["pct"] = q["pct"]
+            r["open_pct"] = q["open_pct"]
+            r["eff_pct"] = round(float(r["pct"]) + (yj_bonus if r.get("pool") == "yijiner" else 0), 2)
+
+    zt_items = [r for r in shown if r.get("seal_time")
+                and ((r.get("open_pct") is not None and float(r["open_pct"]) < 9.8)
+                     or (r.get("open_pct") is None and (r["seal_time"] or "") > "09:30:00"))]
+    zt_items.sort(key=lambda r: (r["seal_time"], -float(r.get("eff_pct") or 0), r["code"]))
+    target = zt_items[0] if zt_items else None
+    if target is not None and target not in shown:
+        shown.append(target)
+
+    for r in items:
+        r["is_buy"] = bool(target is not None and r is target)
+
+    data["target"] = ({"code": target["code"], "name": target["name"], "open_pct": target["open_pct"],
+                       "pct": target["pct"], "seal_time": target["seal_time"],
+                       "eff_pct": target["eff_pct"], "pool_label": target["pool_label"]}
+                      if target else None)
     data["updated_at"] = datetime.datetime.now().strftime("%H:%M:%S")
+    data["total"] = total
+    data["first"] = first
+    data["second"] = second
+    data["broken"] = broken
+    data["list"] = shown
+    data["source"] = "strategy"
     return data
 
 
-@app.post("/api/strategy/scan")
-def strategy_scan():
-    return strategy.scan_pools()
+@app.get("/api/ladder")
+def ladder_view(date: str = ""):
+    lad = market.current_ladder()
+    if lad and lad.get("items"):
+        rows = lad["items"]
+        by = {}
+        for x in rows:
+            by.setdefault(int(x.get("board_count") or 1), []).append(x)
+        groups = [{"board_count": k, "stocks": by[k]} for k in sorted(by, reverse=True)]
+        sc = {}
+        for x in rows:
+            sc[x["sector"]] = sc.get(x["sector"], 0) + 1
+        sectors = [{"sector": k, "count": v} for k, v in sorted(sc.items(), key=lambda kv: -kv[1])]
+        return {"date": lad["date"], "groups": groups, "sectors": sectors,
+                "max_board": lad.get("max_board"), "total": len(rows)}
+    d = date or latest_date()
+    rows = db.rows("SELECT code,name,sector,board_count,seal_time,open_times,gain "
+                   "FROM ladder WHERE trade_date=? ORDER BY board_count DESC, seal_time", (d,))
+    by = {}
+    for x in rows:
+        by.setdefault(int(x["board_count"]), []).append(dict(x))
+    groups = [{"board_count": k, "stocks": by[k]} for k in sorted(by, reverse=True)]
+    sc = {}
+    for x in rows:
+        sc[x["sector"]] = sc.get(x["sector"], 0) + 1
+    sectors = [{"sector": k, "count": v} for k, v in sorted(sc.items(), key=lambda kv: -kv[1])]
+    return {"date": d, "groups": groups, "sectors": sectors,
+            "max_board": max([int(x["board_count"]) for x in rows] or [0]), "total": len(rows)}
 
 
-@app.get("/api/strategy/buy-signals")
-def strategy_buy_signals():
-    return strategy.rank_buy(100000.0)
+@app.post("/api/ladder/refresh")
+def ladder_refresh():
+    market.clear_ladder_cache()
+    threading.Thread(target=lambda: market.fetch_ladder(force=True), daemon=True).start()
+    return {"message": "已开始刷新涨停梯队"}
 
 
-@app.get("/api/strategy/sell-signals")
-def strategy_sell_signals():
-    return strategy.sell_signals()
-
-
-@app.get("/api/doji/scan")
-def doji_scan():
-    return strategy.scan_doji()
+@app.get("/api/news")
+def news_list(limit: int = 60, force: int = 0):
+    return news_source.fetch_news(limit=limit, force=bool(force))
 
 
 @app.get("/api/doji/pending")
@@ -207,157 +381,78 @@ def doji_pending():
     return strategy.scan_doji_pending()
 
 
-@app.get("/api/news")
-def news_list(limit: int = 60, force: int = 0):
-    return news_source.fetch_news(limit, force=bool(force))
+@app.get("/api/doji/scan")
+def doji_scan():
+    return strategy.scan_doji()
 
 
-@app.post("/api/data/sync")
-def data_sync(days: int = 130):
-    if tushare_source.STATUS["running"]:
-        return {"ok": False, "message": "同步进行中"}
-    threading.Thread(target=tushare_source.sync, args=(days,), daemon=True).start()
-    return {"ok": True, "message": "已开始同步 Tushare"}
-
-
-@app.get("/api/data/sync/status")
-def data_sync_status():
-    return tushare_source.STATUS
-
-
-# ============================== 持仓 ==============================
-@app.get("/api/positions")
-def positions():
-    rows = db.rows(
-        "SELECT pos.code,s.name,s.sector,s.price,s.prev_close,s.pct,s.turnover,"
-        "pos.volume,pos.available,pos.cost FROM positions pos JOIN stocks s ON s.code=pos.code")
-    total_mv = 0.0
-    total_cost = 0.0
-    out = []
-    for r in rows:
-        mv = float(r["volume"]) * float(r["price"])
-        cost = float(r["volume"]) * float(r["cost"])
-        pnl = mv - cost
-        total_mv += mv
-        total_cost += cost
-        out.append(dict(r, market_value=round(mv, 2), cost_value=round(cost, 2),
-                        pnl=round(pnl, 2),
-                        pnl_pct=round((pnl / cost * 100) if cost else 0, 2)))
-    for r in out:
-        r["weight"] = round((r["market_value"] / total_mv * 100) if total_mv else 0, 2)
-        r["available_pct"] = round((float(r["available"]) / float(r["volume"]) * 100) if float(r["volume"]) else 0, 1)
-    sells = {s["code"]: s for s in strategy.sell_signals()}
-    for r in out:
-        s = sells.get(r["code"], {})
-        r["sell_decision"] = s.get("decision", "")
-        r["sell_reason"] = s.get("reason", "")
-    cash = 50000.0
-    return {
-        "summary": {
-            "total_mv": round(total_mv, 2),
-            "total_cost": round(total_cost, 2),
-            "total_pnl": round(total_mv - total_cost, 2),
-            "total_pnl_pct": round(((total_mv - total_cost) / total_cost * 100) if total_cost else 0, 2),
-            "cash": cash,
-            "total_asset": round(total_mv + cash, 2),
-            "position_pct": round((total_mv / (total_mv + cash) * 100) if (total_mv + cash) else 0, 1),
-        },
-        "list": out,
-    }
-
-
-# ============================== 策略 ==============================
-class StrategyIn(BaseModel):
-    name: str
-    side: str = "buy"
-    description: str = ""
-    content: str = ""
-    enabled: int = 1
-
-
-@app.get("/api/strategies")
-def list_strategies():
-    return db.rows("SELECT * FROM strategies ORDER BY side, id")
-
-
-@app.post("/api/strategies")
-def create_strategy(item: StrategyIn):
-    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    sid = db.run("INSERT INTO strategies(name,side,description,content,enabled,updated_at) "
-                 "VALUES(?,?,?,?,?,?)", (item.name, item.side, item.description, item.content, item.enabled, now))
-    return db.one("SELECT * FROM strategies WHERE id=?", (sid,))
-
-
-@app.put("/api/strategies/{sid}")
-def update_strategy(sid: int, item: StrategyIn):
-    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    db.run("UPDATE strategies SET name=?,side=?,description=?,content=?,enabled=?,updated_at=? WHERE id=?",
-           (item.name, item.side, item.description, item.content, item.enabled, now, sid))
-    return db.one("SELECT * FROM strategies WHERE id=?", (sid,))
-
-
-@app.delete("/api/strategies/{sid}")
-def delete_strategy(sid: int):
-    db.run("DELETE FROM strategies WHERE id=?", (sid,))
-    return {"ok": True}
-
-
-# ============================== 涨停梯队 ==============================
-@app.get("/api/ladder")
-def ladder(date: str = ""):
-    mk = market.fetch_market()
-    if mk and mk.get("ladder"):
-        rows = mk["ladder"]
-        groups = {}
-        for r in rows:
-            groups.setdefault(int(r["board_count"]), []).append(r)
-        ordered = [{"board_count": k, "stocks": groups[k]} for k in sorted(groups, reverse=True)]
-        sec = {}
-        for r in rows:
-            sec[r["sector"]] = sec.get(r["sector"], 0) + 1
-        sectors = [{"sector": k, "count": v} for k, v in sorted(sec.items(), key=lambda kv: -kv[1])]
-        return {"date": mk.get("date", ""), "groups": ordered, "sectors": sectors, "source": "eastmoney"}
-
-    d = date or latest_date()
-    rows = db.rows("SELECT code,name,board_count,sector,seal_time,open_times,gain "
-                   "FROM ladder WHERE trade_date=? ORDER BY board_count DESC, seal_time", (d,))
-    groups = {}
-    for r in rows:
-        groups.setdefault(r["board_count"], []).append(r)
-    ordered = [{"board_count": k, "stocks": groups[k]} for k in sorted(groups, reverse=True)]
-    sec = {}
-    for r in rows:
-        sec[r["sector"]] = sec.get(r["sector"], 0) + 1
-    sectors = [{"sector": k, "count": v} for k, v in sorted(sec.items(), key=lambda kv: -kv[1])]
-    return {"date": d, "groups": ordered, "sectors": sectors, "source": "db"}
-
-
-@app.post("/api/ladder/refresh")
-def ladder_refresh():
-    market.clear_cache()
-    return {"ok": True, "message": "已刷新实时涨停池"}
-
-
-# ============================== 股票 / 历史数据 ==============================
 @app.get("/api/stocks")
-def stocks(q: str = ""):
+def stocks(q: str = "", limit: int = 0, pool: int = 0):
+    if pool:
+        dates = [r["trade_date"] for r in db.rows(
+            "SELECT DISTINCT trade_date FROM pool ORDER BY trade_date DESC LIMIT 2")]
+        if not dates:
+            return []
+        rows = db.rows(
+            "SELECT p.code, COALESCE(s.name,'') AS name, COALESCE(s.sector,'') AS sector, "
+            "COALESCE(s.price,0) AS price, COALESCE(s.pct,0) AS pct, COALESCE(s.is_st,0) AS is_st, "
+            "MAX(p.priority) AS pri FROM pool p LEFT JOIN stocks s ON s.code=p.code "
+            "WHERE p.trade_date IN (" + ",".join("?" * len(dates)) + ") "
+            "GROUP BY p.code ORDER BY pri DESC, p.code", tuple(dates))
+        out = [dict(r) for r in rows]
+        for r in out:
+            if not r["name"]:
+                r["name"] = r["code"]
+        return out
+    app_rows = db.rows("SELECT code,name,sector,price,pct,is_st FROM stocks")
+    by = {}
+    for x in app_rows:
+        by[x["code"]] = x
+        by[x["code"].split(".")[0]] = x
+    try:
+        src = stockdb_source.all_stocks()
+    except Exception:
+        src = []
+    rows = []
+    if src:
+        src_codes = set()
+        for s in src:
+            src_codes.add(s["code"])
+            a = by.get(s["code"])
+            rows.append(dict(a) if a else {"code": s["code"], "name": s["name"],
+                                           "sector": "", "price": 0, "pct": 0, "is_st": 0})
+        for x in app_rows:
+            if x["code"].split(".")[0] not in src_codes:
+                rows.append(dict(x))
+    else:
+        rows = [dict(x) for x in app_rows]
+    rows.sort(key=lambda x: x["code"])
     if q:
-        return db.rows("SELECT code,name,sector,price,pct,is_st FROM stocks "
-                       "WHERE code LIKE ? OR name LIKE ? ORDER BY code LIMIT 60", ("%" + q + "%", "%" + q + "%"))
-    return db.rows("SELECT code,name,sector,price,pct,is_st FROM stocks ORDER BY code")
+        ql = q.upper()
+        rows = [r for r in rows if ql in (r["code"] or "").upper() or ql in (r["name"] or "").upper()]
+    if limit and limit > 0:
+        rows = rows[:min(limit, 2000)]
+    return rows
 
 
 @app.get("/api/stock/{code}")
 def stock_profile(code: str):
     s = _stock(code)
-    s["periods"] = ["1d", "1w", "1M", "1m", "5m", "15m", "30m"]
+    s["periods"] = ["1d", "1w", "1M", "1m", "5m", "15m", "30m", "60m"]
     return s
 
 
 @app.get("/api/kline")
 def kline(code: str, period: str = "1d", limit: int = 240):
-    _stock(code)
-    return {"code": code, "period": period, "bars": _kline(code, period, limit)}
+    bars = []
+    try:
+        bars = stockdb_source.fetch_kline(code, period, limit)
+    except Exception:
+        bars = []
+    if not bars:
+        _stock(code)
+        bars = _kline(code, period, limit)
+    return {"code": code, "period": period, "bars": bars}
 
 
 @app.get("/api/ticks")

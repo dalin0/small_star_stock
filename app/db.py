@@ -72,7 +72,12 @@ CREATE TABLE IF NOT EXISTS ladder (
   sector TEXT,
   seal_time TEXT,
   open_times INTEGER DEFAULT 0,
-  gain REAL
+  gain REAL,
+  fund REAL DEFAULT 0,
+  amount REAL DEFAULT 0,
+  is_leader INTEGER DEFAULT 0,
+  turnover REAL DEFAULT 0,
+  price REAL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS klines (
@@ -122,6 +127,13 @@ def connect():
 def init_db():
     with connect() as c:
         c.executescript(SCHEMA)
+        for col, typ in (("fund", "REAL DEFAULT 0"), ("amount", "REAL DEFAULT 0"),
+                         ("is_leader", "INTEGER DEFAULT 0"), ("turnover", "REAL DEFAULT 0"),
+                         ("price", "REAL DEFAULT 0")):
+            try:
+                c.execute("ALTER TABLE ladder ADD COLUMN %s %s" % (col, typ))
+            except Exception:
+                pass
 
 
 def rows(sql, params=()):

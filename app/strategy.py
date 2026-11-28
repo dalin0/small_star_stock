@@ -2,10 +2,11 @@
 
 数据为本地 SQLite；日线用于 scan 的 ①②/首板/连板，1 分钟/盘口缺失部分用确定性模拟并标注。
 """
+import datetime
 import random
 import zlib
 
-from . import db
+from . import db, market
 
 # scan_pool1.py 参数
 CFG = {
@@ -20,6 +21,14 @@ CFG = {
     "SEAL_AMT_MIN": 1e7, "GAP_MIN": 0.01, "STOP_LOSS": 0.01,
     "WAIT_GAIN": 0.07, "LIMIT_EPS": 0.005,
 }
+
+
+def _prev_pool_date():
+    """今天要用的池 = 今天之前最近一天的扫描结果（池1 首板候选 + 池2 今日一进二候选）。"""
+    today = datetime.date.today().strftime("%Y%m%d")
+    row = db.one("SELECT MAX(trade_date) d FROM pool WHERE trade_date < ?", (today,))
+    d = (row or {}).get("d")
+    return d or _date()
 
 
 def _date():
@@ -177,12 +186,18 @@ def scan_pools():
                 "+".join(f["types"]), None))
 
     # 涨停梯队：所有涨停股（含连板），不只池2
+    # 15:01 抓过真实涨停池时，把封单/成交额/龙头等实时字段带进落库
+    peek = market.peek_ladder()
+    zmap = {x["code"]: x for x in ((peek or {}).get("items") or [])}
     db.run("DELETE FROM ladder WHERE trade_date=?", (date,))
     for f in limits_all:
-        db.run("INSERT INTO ladder(trade_date,code,name,board_count,sector,seal_time,open_times,gain) "
-               "VALUES(?,?,?,?,?,?,?,?)",
+        hit = zmap.get(f["code"]) or {}
+        db.run("INSERT INTO ladder(trade_date,code,name,board_count,sector,seal_time,open_times,gain,"
+               "fund,amount,is_leader,turnover,price) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                (date, f["code"], f["name"], f["board_count"], f["sector"],
-                f["seal_time"], f["open_times"], round(f["pct"] / 100.0, 4)))
+                f["seal_time"], f["open_times"], round(f["pct"] / 100.0, 4),
+                hit.get("fund", 0), hit.get("amount", 0), 1 if hit.get("is_leader") else 0,
+                hit.get("turnover", 0), hit.get("price", 0)))
     return {"ok": True, "date": date, "first_board": len(pool1), "yijiner": len(pool2)}
 
 
@@ -194,7 +209,7 @@ def _ask_sum(code):
 
 def rank_buy(cash=100000.0):
     """按 buy_pool1.py：首板/一进二一起按有效涨幅排序（一进二 +0.5%，同值优先），并判定可否买。"""
-    date = _date()
+    date = _prev_pool_date()
     fb = db.rows("SELECT p.code,s.name,s.sector,s.price,s.prev_close,s.pct,p.turnover,p.trigger "
                  "FROM pool p JOIN stocks s ON s.code=p.code WHERE p.pool_type='first_board' AND p.trade_date=?", (date,))
     yj = db.rows("SELECT p.code,s.name,s.sector,s.price,s.prev_close,s.pct,p.turnover,p.seal_time,p.open_times,p.vol_ratio "
