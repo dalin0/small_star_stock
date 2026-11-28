@@ -480,7 +480,11 @@ def backtest_run(body: dict):
     cap = float(body.get("capital") or 100000)
     start = body.get("start") or None
     end = body.get("end") or None
-    th = threading.Thread(target=backtest.run, kwargs={"start": start, "end": end, "capital": cap}, daemon=True)
+    mode = body.get("mode") or "both"
+    if mode not in backtest.POOL_MODES:
+        mode = "both"
+    th = threading.Thread(target=backtest.run, daemon=True,
+                          kwargs={"start": start, "end": end, "capital": cap, "mode": mode})
     th.start()
     return {"ok": True}
 

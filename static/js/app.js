@@ -553,6 +553,11 @@ pages['strategies'] = async () => {
         <div class="field"><label>初始资金</label><input class="input" id="bt-capital" value="100000"></div>
         <div class="field"><label>开始</label><input class="input" id="bt-start" type="date" value="${win.min || ''}"></div>
         <div class="field"><label>结束</label><input class="input" id="bt-end" type="date" value="${win.max || ''}"></div>
+        <div class="field"><label>选池</label><select class="input" id="bt-mode">
+          <option value="both">两者（首板 + 一进二）</option>
+          <option value="first">只打首板</option>
+          <option value="yijiner">只打一进二</option>
+        </select></div>
         <button class="btn btn-primary" id="bt-run">开始回测</button>
         <span class="bt-status" id="bt-status">${win.daily_ready ? '' : '首次运行需同步日线，约 3 分钟'}</span>
       </div>
@@ -584,6 +589,7 @@ function renderBacktestHtml(r) {
     </tr>`).join('');
   return `
     <div class="stat-row" style="margin-top:14px">
+      <div class="stat"><div class="stat-label">选池</div><div class="stat-value" style="font-size:15px">${({both:'首板 + 一进二',first:'只打首板',yijiner:'只打一进二'})[r.mode || 'both'] || '首板 + 一进二'}</div><div class="stat-sub">${r.start} ~ ${r.end}</div></div>
       <div class="stat"><div class="stat-label">总收益</div><div class="stat-value ${clsPct(r.total_pnl)}">${pct(r.total_return)}</div><div class="stat-sub">${money(r.total_pnl)}</div></div>
       <div class="stat"><div class="stat-label">期末资产</div><div class="stat-value">${money(r.final)}</div><div class="stat-sub">初始 ${money(r.capital)}</div></div>
       <div class="stat"><div class="stat-label">胜率</div><div class="stat-value">${num(r.win_rate, 1)}%</div><div class="stat-sub">${r.trades} 笔 · 均 ${pct(r.avg_return)}</div></div>
@@ -629,12 +635,13 @@ async function runBacktest() {
   const start = ($('#bt-start') || {}).value || '';
   const end = ($('#bt-end') || {}).value || '';
   const capital = Number(($('#bt-capital') || {}).value) || 100000;
+  const mode = ($('#bt-mode') || {}).value || 'both';
   const btn = $('#bt-run');
   const st = $('#bt-status');
   if (btn) btn.disabled = true;
   if (st) st.textContent = '启动中…';
   try {
-    const r = await api('/api/backtest/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start, end, capital }) });
+    const r = await api('/api/backtest/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start, end, capital, mode }) });
     if (!r.ok) { if (st) st.textContent = r.error || '启动失败'; if (btn) btn.disabled = false; return; }
     pollBacktest();
   } catch (e) {

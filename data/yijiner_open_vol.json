@@ -1,0 +1,10802 @@
+[
+ {
+  "date": "2025-12-01",
+  "code": "002413",
+  "name": "雷科防务",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 250042,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-01",
+  "code": "002519",
+  "name": "银河电子",
+  "open_pct": 9.92,
+  "close_pct": 9.92,
+  "open_hand": 695691,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-01",
+  "code": "000547",
+  "name": "航天发展",
+  "open_pct": 9.55,
+  "close_pct": 9.99,
+  "open_hand": 419172,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-01",
+  "code": "600868",
+  "name": "梅雁吉祥",
+  "open_pct": 1.68,
+  "close_pct": 10.06,
+  "open_hand": 147797,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2025-12-01",
+  "code": "002702",
+  "name": "海欣食品",
+  "open_pct": 0.97,
+  "close_pct": 9.94,
+  "open_hand": 132342,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2025-12-01",
+  "code": "002596",
+  "name": "海南瑞泽",
+  "open_pct": 4.1,
+  "close_pct": 5.52,
+  "open_hand": 103197,
+  "seal_time": "09:51"
+ },
+ {
+  "date": "2025-12-01",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 0.0,
+  "close_pct": 10.0,
+  "open_hand": 219571,
+  "seal_time": "13:17"
+ },
+ {
+  "date": "2025-12-01",
+  "code": "000592",
+  "name": "平潭发展",
+  "open_pct": -2.52,
+  "close_pct": 5.96,
+  "open_hand": 136219,
+  "seal_time": "13:25"
+ },
+ {
+  "date": "2025-12-02",
+  "code": "002702",
+  "name": "海欣食品",
+  "open_pct": 6.41,
+  "close_pct": 10.05,
+  "open_hand": 116865,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-02",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 1.6,
+  "close_pct": 9.89,
+  "open_hand": 168805,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2025-12-02",
+  "code": "002519",
+  "name": "银河电子",
+  "open_pct": -1.77,
+  "close_pct": 4.96,
+  "open_hand": 186336,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2025-12-02",
+  "code": "000592",
+  "name": "平潭发展",
+  "open_pct": 0.7,
+  "close_pct": 10.03,
+  "open_hand": 155355,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2025-12-02",
+  "code": "002565",
+  "name": "顺灏股份",
+  "open_pct": 1.59,
+  "close_pct": 9.97,
+  "open_hand": 202257,
+  "seal_time": "09:52"
+ },
+ {
+  "date": "2025-12-02",
+  "code": "000547",
+  "name": "航天发展",
+  "open_pct": 4.37,
+  "close_pct": 10.03,
+  "open_hand": 249767,
+  "seal_time": "09:54"
+ },
+ {
+  "date": "2025-12-02",
+  "code": "600734",
+  "name": "*ST实达",
+  "open_pct": 0.36,
+  "close_pct": 6.08,
+  "open_hand": 195117,
+  "seal_time": "09:56"
+ },
+ {
+  "date": "2025-12-02",
+  "code": "002413",
+  "name": "雷科防务",
+  "open_pct": 3.08,
+  "close_pct": 9.96,
+  "open_hand": 361103,
+  "seal_time": "13:05"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "002713",
+  "name": "东易日盛",
+  "open_pct": 28.49,
+  "close_pct": 37.6,
+  "open_hand": 113582,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "603327",
+  "name": "福蓉科技",
+  "open_pct": 4.01,
+  "close_pct": 11.2,
+  "open_hand": 94461,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "002300",
+  "name": "太阳电缆",
+  "open_pct": 7.84,
+  "close_pct": 10.03,
+  "open_hand": 145534,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "002084",
+  "name": "海鸥住工",
+  "open_pct": 4.26,
+  "close_pct": 10.0,
+  "open_hand": 106530,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "002632",
+  "name": "道明光学",
+  "open_pct": 7.21,
+  "close_pct": 11.66,
+  "open_hand": 184967,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 2.19,
+  "close_pct": 9.98,
+  "open_hand": 420237,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "002565",
+  "name": "顺灏股份",
+  "open_pct": 0.1,
+  "close_pct": 9.99,
+  "open_hand": 163865,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "600408",
+  "name": "安泰集团",
+  "open_pct": 0.0,
+  "close_pct": 10.04,
+  "open_hand": 90071,
+  "seal_time": "09:47"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "002519",
+  "name": "银河电子",
+  "open_pct": -3.2,
+  "close_pct": 9.95,
+  "open_hand": 121588,
+  "seal_time": "10:21"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "002686",
+  "name": "亿利达",
+  "open_pct": 8.28,
+  "close_pct": 10.04,
+  "open_hand": 201756,
+  "seal_time": "10:39"
+ },
+ {
+  "date": "2025-12-03",
+  "code": "000547",
+  "name": "航天发展",
+  "open_pct": 2.75,
+  "close_pct": 5.2,
+  "open_hand": 145014,
+  "seal_time": "11:08"
+ },
+ {
+  "date": "2025-12-04",
+  "code": "002713",
+  "name": "东易日盛",
+  "open_pct": 40.88,
+  "close_pct": 28.31,
+  "open_hand": 100742,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-04",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 9.96,
+  "close_pct": 6.42,
+  "open_hand": 345387,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-04",
+  "code": "002682",
+  "name": "龙洲股份",
+  "open_pct": 5.99,
+  "close_pct": 9.98,
+  "open_hand": 127167,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-04",
+  "code": "002589",
+  "name": "瑞康医药",
+  "open_pct": 7.39,
+  "close_pct": 9.94,
+  "open_hand": 184330,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2025-12-04",
+  "code": "601399",
+  "name": "国机重装",
+  "open_pct": 6.53,
+  "close_pct": 9.92,
+  "open_hand": 201032,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2025-12-04",
+  "code": "000547",
+  "name": "航天发展",
+  "open_pct": -1.16,
+  "close_pct": 8.72,
+  "open_hand": 113515,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2025-12-05",
+  "code": "002713",
+  "name": "东易日盛",
+  "open_pct": 28.4,
+  "close_pct": 28.4,
+  "open_hand": 126419,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-05",
+  "code": "002589",
+  "name": "瑞康医药",
+  "open_pct": 3.1,
+  "close_pct": 10.08,
+  "open_hand": 281986,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-05",
+  "code": "002585",
+  "name": "双星新材",
+  "open_pct": 4.95,
+  "close_pct": 10.19,
+  "open_hand": 140725,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-05",
+  "code": "601399",
+  "name": "国机重装",
+  "open_pct": 3.33,
+  "close_pct": 9.98,
+  "open_hand": 326172,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2025-12-05",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 0.21,
+  "close_pct": 9.98,
+  "open_hand": 275315,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2025-12-05",
+  "code": "600151",
+  "name": "航天机电",
+  "open_pct": 4.75,
+  "close_pct": 9.99,
+  "open_hand": 104621,
+  "seal_time": "09:54"
+ },
+ {
+  "date": "2025-12-05",
+  "code": "002300",
+  "name": "太阳电缆",
+  "open_pct": -0.96,
+  "close_pct": 9.98,
+  "open_hand": 116840,
+  "seal_time": "10:50"
+ },
+ {
+  "date": "2025-12-05",
+  "code": "000547",
+  "name": "航天发展",
+  "open_pct": -3.74,
+  "close_pct": 10.0,
+  "open_hand": 125840,
+  "seal_time": "14:46"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "002589",
+  "name": "瑞康医药",
+  "open_pct": 10.09,
+  "close_pct": 10.09,
+  "open_hand": 177764,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "000547",
+  "name": "航天发展",
+  "open_pct": 6.51,
+  "close_pct": 6.95,
+  "open_hand": 248674,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "002585",
+  "name": "双星新材",
+  "open_pct": 10.15,
+  "close_pct": 10.15,
+  "open_hand": 98446,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "601399",
+  "name": "国机重装",
+  "open_pct": 3.46,
+  "close_pct": 6.26,
+  "open_hand": 363780,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "000901",
+  "name": "航天科技",
+  "open_pct": 7.96,
+  "close_pct": 9.99,
+  "open_hand": 146876,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "601377",
+  "name": "兴业证券",
+  "open_pct": 4.62,
+  "close_pct": 7.69,
+  "open_hand": 207209,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "002702",
+  "name": "海欣食品",
+  "open_pct": 3.66,
+  "close_pct": 6.81,
+  "open_hand": 100509,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "300427",
+  "name": "红相股份",
+  "open_pct": 11.27,
+  "close_pct": 19.98,
+  "open_hand": 98739,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "600734",
+  "name": "*ST实达",
+  "open_pct": 0.66,
+  "close_pct": 10.02,
+  "open_hand": 220798,
+  "seal_time": "11:02"
+ },
+ {
+  "date": "2025-12-08",
+  "code": "000592",
+  "name": "平潭发展",
+  "open_pct": 2.86,
+  "close_pct": 6.99,
+  "open_hand": 90645,
+  "seal_time": "13:20"
+ },
+ {
+  "date": "2025-12-09",
+  "code": "603601",
+  "name": "再升科技",
+  "open_pct": 10.16,
+  "close_pct": 10.16,
+  "open_hand": 322596,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-09",
+  "code": "002149",
+  "name": "西部材料",
+  "open_pct": 10.01,
+  "close_pct": 5.76,
+  "open_hand": 166903,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-09",
+  "code": "002682",
+  "name": "龙洲股份",
+  "open_pct": 9.57,
+  "close_pct": 10.03,
+  "open_hand": 395023,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-09",
+  "code": "002512",
+  "name": "ST达华",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 376448,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2025-12-09",
+  "code": "001330",
+  "name": "博纳影业",
+  "open_pct": 6.4,
+  "close_pct": 10.02,
+  "open_hand": 99804,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2025-12-09",
+  "code": "601933",
+  "name": "永辉超市",
+  "open_pct": 1.39,
+  "close_pct": 9.95,
+  "open_hand": 256918,
+  "seal_time": "10:37"
+ },
+ {
+  "date": "2025-12-10",
+  "code": "603601",
+  "name": "再升科技",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 148521,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-10",
+  "code": "601933",
+  "name": "永辉超市",
+  "open_pct": 10.11,
+  "close_pct": 10.11,
+  "open_hand": 686718,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-10",
+  "code": "002149",
+  "name": "西部材料",
+  "open_pct": 6.83,
+  "close_pct": 10.01,
+  "open_hand": 125216,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-10",
+  "code": "002682",
+  "name": "龙洲股份",
+  "open_pct": 2.73,
+  "close_pct": 9.96,
+  "open_hand": 126579,
+  "seal_time": "13:26"
+ },
+ {
+  "date": "2025-12-11",
+  "code": "603601",
+  "name": "再升科技",
+  "open_pct": 10.14,
+  "close_pct": 10.14,
+  "open_hand": 376222,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-11",
+  "code": "000950",
+  "name": "重药控股",
+  "open_pct": 11.28,
+  "close_pct": 11.28,
+  "open_hand": 155938,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-11",
+  "code": "600678",
+  "name": "ST金顶",
+  "open_pct": 9.93,
+  "close_pct": 10.01,
+  "open_hand": 90327,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-11",
+  "code": "002235",
+  "name": "安妮股份",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 355211,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-11",
+  "code": "600693",
+  "name": "东百集团",
+  "open_pct": 5.31,
+  "close_pct": 10.03,
+  "open_hand": 132423,
+  "seal_time": "09:54"
+ },
+ {
+  "date": "2025-12-11",
+  "code": "601933",
+  "name": "永辉超市",
+  "open_pct": 2.87,
+  "close_pct": 6.12,
+  "open_hand": 989456,
+  "seal_time": "14:22"
+ },
+ {
+  "date": "2025-12-12",
+  "code": "002309",
+  "name": "中利集团",
+  "open_pct": 9.89,
+  "close_pct": 9.89,
+  "open_hand": 117052,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-12",
+  "code": "002471",
+  "name": "中超控股",
+  "open_pct": 4.97,
+  "close_pct": 9.94,
+  "open_hand": 353472,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-12",
+  "code": "002565",
+  "name": "顺灏股份",
+  "open_pct": 3.45,
+  "close_pct": 10.0,
+  "open_hand": 193983,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2025-12-12",
+  "code": "603601",
+  "name": "再升科技",
+  "open_pct": 4.51,
+  "close_pct": 10.12,
+  "open_hand": 189057,
+  "seal_time": "09:39"
+ },
+ {
+  "date": "2025-12-12",
+  "code": "600936",
+  "name": "北投科技",
+  "open_pct": 8.29,
+  "close_pct": 9.89,
+  "open_hand": 171666,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2025-12-12",
+  "code": "002639",
+  "name": "雪人集团",
+  "open_pct": 2.97,
+  "close_pct": 9.99,
+  "open_hand": 115413,
+  "seal_time": "09:55"
+ },
+ {
+  "date": "2025-12-12",
+  "code": "300265",
+  "name": "通光线缆",
+  "open_pct": 2.66,
+  "close_pct": 19.98,
+  "open_hand": 96183,
+  "seal_time": "13:22"
+ },
+ {
+  "date": "2025-12-15",
+  "code": "002639",
+  "name": "雪人集团",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 113332,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-15",
+  "code": "002471",
+  "name": "中超控股",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 118918,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-15",
+  "code": "601179",
+  "name": "中国西电",
+  "open_pct": 4.85,
+  "close_pct": 5.73,
+  "open_hand": 156732,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-15",
+  "code": "603601",
+  "name": "再升科技",
+  "open_pct": 4.94,
+  "close_pct": 10.04,
+  "open_hand": 160313,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-15",
+  "code": "002374",
+  "name": "中锐股份",
+  "open_pct": 2.45,
+  "close_pct": 10.08,
+  "open_hand": 116551,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-15",
+  "code": "600936",
+  "name": "北投科技",
+  "open_pct": 1.7,
+  "close_pct": 9.98,
+  "open_hand": 135573,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-15",
+  "code": "002682",
+  "name": "龙洲股份",
+  "open_pct": -4.33,
+  "close_pct": 9.95,
+  "open_hand": 102436,
+  "seal_time": "14:57"
+ },
+ {
+  "date": "2025-12-16",
+  "code": "002329",
+  "name": "皇氏集团",
+  "open_pct": 10.1,
+  "close_pct": 10.1,
+  "open_hand": 117545,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-16",
+  "code": "002300",
+  "name": "太阳电缆",
+  "open_pct": 6.38,
+  "close_pct": 10.03,
+  "open_hand": 251735,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-16",
+  "code": "001208",
+  "name": "华菱线缆",
+  "open_pct": 8.65,
+  "close_pct": 10.43,
+  "open_hand": 381833,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-16",
+  "code": "002471",
+  "name": "中超控股",
+  "open_pct": -0.17,
+  "close_pct": 5.65,
+  "open_hand": 444709,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-16",
+  "code": "002697",
+  "name": "红旗连锁",
+  "open_pct": 6.27,
+  "close_pct": 12.52,
+  "open_hand": 195412,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2025-12-16",
+  "code": "600879",
+  "name": "航天电子",
+  "open_pct": 4.36,
+  "close_pct": 9.99,
+  "open_hand": 212603,
+  "seal_time": "13:45"
+ },
+ {
+  "date": "2025-12-17",
+  "code": "002697",
+  "name": "红旗连锁",
+  "open_pct": 9.05,
+  "close_pct": 5.02,
+  "open_hand": 291988,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-17",
+  "code": "002703",
+  "name": "浙江世宝",
+  "open_pct": 6.31,
+  "close_pct": 10.04,
+  "open_hand": 126053,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-17",
+  "code": "001208",
+  "name": "华菱线缆",
+  "open_pct": 0.53,
+  "close_pct": 5.61,
+  "open_hand": 118635,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-18",
+  "code": "002536",
+  "name": "飞龙股份",
+  "open_pct": 10.75,
+  "close_pct": 8.19,
+  "open_hand": 155110,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-18",
+  "code": "601366",
+  "name": "利群股份",
+  "open_pct": -2.55,
+  "close_pct": 10.02,
+  "open_hand": 102625,
+  "seal_time": "10:14"
+ },
+ {
+  "date": "2025-12-18",
+  "code": "002044",
+  "name": "美年健康",
+  "open_pct": 5.48,
+  "close_pct": 10.05,
+  "open_hand": 381312,
+  "seal_time": "10:15"
+ },
+ {
+  "date": "2025-12-19",
+  "code": "002361",
+  "name": "神剑股份",
+  "open_pct": 3.63,
+  "close_pct": 9.96,
+  "open_hand": 152133,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "002163",
+  "name": "海南发展",
+  "open_pct": 9.15,
+  "close_pct": 9.97,
+  "open_hand": 211921,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "002361",
+  "name": "神剑股份",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 293230,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "002703",
+  "name": "浙江世宝",
+  "open_pct": 9.99,
+  "close_pct": 5.6,
+  "open_hand": 128235,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "002228",
+  "name": "合兴包装",
+  "open_pct": 9.36,
+  "close_pct": 12.33,
+  "open_hand": 156142,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "002788",
+  "name": "鹭燕医药",
+  "open_pct": 4.51,
+  "close_pct": 10.01,
+  "open_hand": 112545,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "000523",
+  "name": "红棉股份",
+  "open_pct": 4.56,
+  "close_pct": 9.92,
+  "open_hand": 97203,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "000981",
+  "name": "山子高科",
+  "open_pct": 6.93,
+  "close_pct": 9.94,
+  "open_hand": 877071,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "601106",
+  "name": "中国一重",
+  "open_pct": 4.44,
+  "close_pct": 9.92,
+  "open_hand": 144101,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2025-12-22",
+  "code": "002596",
+  "name": "海南瑞泽",
+  "open_pct": 4.86,
+  "close_pct": 10.09,
+  "open_hand": 107457,
+  "seal_time": "09:48"
+ },
+ {
+  "date": "2025-12-23",
+  "code": "600179",
+  "name": "安通控股",
+  "open_pct": 10.07,
+  "close_pct": 10.07,
+  "open_hand": 130385,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-23",
+  "code": "002596",
+  "name": "海南瑞泽",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 245040,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-23",
+  "code": "000566",
+  "name": "海南海药",
+  "open_pct": 6.91,
+  "close_pct": 10.05,
+  "open_hand": 113755,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-23",
+  "code": "002361",
+  "name": "神剑股份",
+  "open_pct": 9.9,
+  "close_pct": 10.01,
+  "open_hand": 455048,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-23",
+  "code": "002228",
+  "name": "合兴包装",
+  "open_pct": 7.05,
+  "close_pct": 12.24,
+  "open_hand": 139316,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-23",
+  "code": "000859",
+  "name": "国风新材",
+  "open_pct": -1.87,
+  "close_pct": 10.0,
+  "open_hand": 90422,
+  "seal_time": "09:51"
+ },
+ {
+  "date": "2025-12-24",
+  "code": "000036",
+  "name": "华联控股",
+  "open_pct": 9.95,
+  "close_pct": 9.95,
+  "open_hand": 138571,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-24",
+  "code": "002228",
+  "name": "合兴包装",
+  "open_pct": 7.36,
+  "close_pct": 12.26,
+  "open_hand": 183356,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-24",
+  "code": "002163",
+  "name": "海南发展",
+  "open_pct": 7.9,
+  "close_pct": 10.01,
+  "open_hand": 219953,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-24",
+  "code": "600179",
+  "name": "安通控股",
+  "open_pct": -2.44,
+  "close_pct": 9.96,
+  "open_hand": 123809,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2025-12-24",
+  "code": "002361",
+  "name": "神剑股份",
+  "open_pct": -3.24,
+  "close_pct": 10.01,
+  "open_hand": 325095,
+  "seal_time": "10:00"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "603601",
+  "name": "再升科技",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 431763,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "002163",
+  "name": "海南发展",
+  "open_pct": 4.13,
+  "close_pct": 6.87,
+  "open_hand": 122529,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "002297",
+  "name": "博云新材",
+  "open_pct": 9.24,
+  "close_pct": 10.04,
+  "open_hand": 106769,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "600755",
+  "name": "厦门国贸",
+  "open_pct": 11.24,
+  "close_pct": 14.12,
+  "open_hand": 150413,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "002361",
+  "name": "神剑股份",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 370678,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "000551",
+  "name": "创元科技",
+  "open_pct": 0.13,
+  "close_pct": 10.03,
+  "open_hand": 122999,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "600179",
+  "name": "安通控股",
+  "open_pct": 9.06,
+  "close_pct": 9.98,
+  "open_hand": 165307,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "002306",
+  "name": "ST云网",
+  "open_pct": 2.46,
+  "close_pct": 4.93,
+  "open_hand": 195341,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "000036",
+  "name": "华联控股",
+  "open_pct": 2.08,
+  "close_pct": 5.34,
+  "open_hand": 135282,
+  "seal_time": "09:45"
+ },
+ {
+  "date": "2025-12-25",
+  "code": "600103",
+  "name": "XD青山纸",
+  "open_pct": 2.09,
+  "close_pct": 4.88,
+  "open_hand": 107990,
+  "seal_time": "11:19"
+ },
+ {
+  "date": "2025-12-26",
+  "code": "002347",
+  "name": "泰尔股份",
+  "open_pct": 9.94,
+  "close_pct": 10.06,
+  "open_hand": 146093,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-26",
+  "code": "000036",
+  "name": "华联控股",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 179834,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-26",
+  "code": "002759",
+  "name": "ST天际",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 153846,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-26",
+  "code": "603601",
+  "name": "再升科技",
+  "open_pct": 7.24,
+  "close_pct": 10.05,
+  "open_hand": 157802,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2025-12-26",
+  "code": "600755",
+  "name": "厦门国贸",
+  "open_pct": 2.04,
+  "close_pct": 14.08,
+  "open_hand": 95525,
+  "seal_time": "13:36"
+ },
+ {
+  "date": "2025-12-26",
+  "code": "600179",
+  "name": "安通控股",
+  "open_pct": 2.02,
+  "close_pct": 10.08,
+  "open_hand": 163040,
+  "seal_time": "14:11"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 6.04,
+  "close_pct": 7.22,
+  "open_hand": 209873,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "002471",
+  "name": "中超控股",
+  "open_pct": 10.06,
+  "close_pct": 10.06,
+  "open_hand": 156733,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "002361",
+  "name": "神剑股份",
+  "open_pct": 9.87,
+  "close_pct": 10.02,
+  "open_hand": 337002,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "002652",
+  "name": "扬子新材",
+  "open_pct": 1.81,
+  "close_pct": 9.95,
+  "open_hand": 110824,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "002347",
+  "name": "泰尔股份",
+  "open_pct": 4.41,
+  "close_pct": 10.0,
+  "open_hand": 187472,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "002163",
+  "name": "海南发展",
+  "open_pct": 0.0,
+  "close_pct": 7.78,
+  "open_hand": 111555,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "002009",
+  "name": "天奇股份",
+  "open_pct": 9.92,
+  "close_pct": 10.02,
+  "open_hand": 149393,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": 2.95,
+  "close_pct": 10.16,
+  "open_hand": 187372,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2025-12-29",
+  "code": "000547",
+  "name": "航天发展",
+  "open_pct": 5.82,
+  "close_pct": 10.01,
+  "open_hand": 130741,
+  "seal_time": "10:09"
+ },
+ {
+  "date": "2025-12-30",
+  "code": "002177",
+  "name": "御银股份",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 296630,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-30",
+  "code": "002471",
+  "name": "中超控股",
+  "open_pct": 7.11,
+  "close_pct": 9.0,
+  "open_hand": 457228,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-30",
+  "code": "002413",
+  "name": "雷科防务",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 107162,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-30",
+  "code": "002347",
+  "name": "泰尔股份",
+  "open_pct": -9.97,
+  "close_pct": 9.97,
+  "open_hand": 122023,
+  "seal_time": "10:21"
+ },
+ {
+  "date": "2025-12-31",
+  "code": "002969",
+  "name": "嘉美包装",
+  "open_pct": 10.04,
+  "close_pct": 6.84,
+  "open_hand": 118832,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2025-12-31",
+  "code": "002347",
+  "name": "泰尔股份",
+  "open_pct": 6.31,
+  "close_pct": 10.04,
+  "open_hand": 101741,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-31",
+  "code": "002413",
+  "name": "雷科防务",
+  "open_pct": 5.26,
+  "close_pct": 9.99,
+  "open_hand": 378272,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2025-12-31",
+  "code": "000559",
+  "name": "万向钱潮",
+  "open_pct": 6.91,
+  "close_pct": 10.85,
+  "open_hand": 132189,
+  "seal_time": "09:55"
+ },
+ {
+  "date": "2025-12-31",
+  "code": "002050",
+  "name": "三花智控",
+  "open_pct": 3.42,
+  "close_pct": 5.57,
+  "open_hand": 173252,
+  "seal_time": "09:56"
+ },
+ {
+  "date": "2025-12-31",
+  "code": "002177",
+  "name": "御银股份",
+  "open_pct": -1.75,
+  "close_pct": 10.06,
+  "open_hand": 136762,
+  "seal_time": "10:28"
+ },
+ {
+  "date": "2025-12-31",
+  "code": "002471",
+  "name": "中超控股",
+  "open_pct": -2.66,
+  "close_pct": 6.79,
+  "open_hand": 233649,
+  "seal_time": "13:32"
+ },
+ {
+  "date": "2026-01-05",
+  "code": "002347",
+  "name": "泰尔股份",
+  "open_pct": 6.54,
+  "close_pct": 6.14,
+  "open_hand": 101516,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-05",
+  "code": "002969",
+  "name": "嘉美包装",
+  "open_pct": 0.55,
+  "close_pct": 8.21,
+  "open_hand": 126518,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-01-05",
+  "code": "002735",
+  "name": "王子新材",
+  "open_pct": 7.04,
+  "close_pct": 9.98,
+  "open_hand": 113362,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-01-05",
+  "code": "002131",
+  "name": "利欧股份",
+  "open_pct": 6.93,
+  "close_pct": 10.5,
+  "open_hand": 1308944,
+  "seal_time": "09:52"
+ },
+ {
+  "date": "2026-01-05",
+  "code": "300058",
+  "name": "蓝色光标",
+  "open_pct": 1.56,
+  "close_pct": 19.97,
+  "open_hand": 536118,
+  "seal_time": "13:43"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "002195",
+  "name": "岩山科技",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 233720,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "000516",
+  "name": "国际医学",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 207897,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "002519",
+  "name": "银河电子",
+  "open_pct": 7.43,
+  "close_pct": 9.96,
+  "open_hand": 191876,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "600556",
+  "name": "天下秀",
+  "open_pct": 0.3,
+  "close_pct": 4.94,
+  "open_hand": 98774,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "002413",
+  "name": "雷科防务",
+  "open_pct": 5.0,
+  "close_pct": 9.99,
+  "open_hand": 446296,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "002131",
+  "name": "利欧股份",
+  "open_pct": 3.1,
+  "close_pct": 7.47,
+  "open_hand": 879844,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "600266",
+  "name": "城建发展",
+  "open_pct": 4.84,
+  "close_pct": 10.04,
+  "open_hand": 112429,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "002766",
+  "name": "索菱股份",
+  "open_pct": 4.2,
+  "close_pct": 10.06,
+  "open_hand": 103646,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 3.94,
+  "close_pct": 5.91,
+  "open_hand": 122100,
+  "seal_time": "10:41"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "002465",
+  "name": "海格通信",
+  "open_pct": 6.12,
+  "close_pct": 10.4,
+  "open_hand": 199796,
+  "seal_time": "10:57"
+ },
+ {
+  "date": "2026-01-06",
+  "code": "002202",
+  "name": "金风科技",
+  "open_pct": -2.8,
+  "close_pct": 9.99,
+  "open_hand": 188260,
+  "seal_time": "13:16"
+ },
+ {
+  "date": "2026-01-07",
+  "code": "002195",
+  "name": "岩山科技",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 279979,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-07",
+  "code": "600266",
+  "name": "城建发展",
+  "open_pct": 9.93,
+  "close_pct": 9.93,
+  "open_hand": 150314,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-07",
+  "code": "000620",
+  "name": "盈新发展",
+  "open_pct": 9.9,
+  "close_pct": 9.9,
+  "open_hand": 143491,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-07",
+  "code": "301363",
+  "name": "美好医疗",
+  "open_pct": 69.27,
+  "close_pct": 69.27,
+  "open_hand": 98002,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-07",
+  "code": "002945",
+  "name": "华林证券",
+  "open_pct": 5.66,
+  "close_pct": 5.38,
+  "open_hand": 108807,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-07",
+  "code": "002413",
+  "name": "雷科防务",
+  "open_pct": 4.02,
+  "close_pct": 10.01,
+  "open_hand": 300867,
+  "seal_time": "14:14"
+ },
+ {
+  "date": "2026-01-07",
+  "code": "002202",
+  "name": "金风科技",
+  "open_pct": 2.08,
+  "close_pct": 10.0,
+  "open_hand": 156027,
+  "seal_time": "14:50"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "002519",
+  "name": "银河电子",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 303691,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "601106",
+  "name": "中国一重",
+  "open_pct": 10.07,
+  "close_pct": 10.07,
+  "open_hand": 216070,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "600869",
+  "name": "远东股份",
+  "open_pct": 5.14,
+  "close_pct": 9.97,
+  "open_hand": 92222,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "600637",
+  "name": "东方明珠",
+  "open_pct": 6.09,
+  "close_pct": 9.99,
+  "open_hand": 209271,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "601399",
+  "name": "国机重装",
+  "open_pct": 4.17,
+  "close_pct": 9.98,
+  "open_hand": 161451,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "002639",
+  "name": "雪人集团",
+  "open_pct": 6.1,
+  "close_pct": 10.02,
+  "open_hand": 104845,
+  "seal_time": "09:45"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "002565",
+  "name": "顺灏股份",
+  "open_pct": 3.8,
+  "close_pct": 10.02,
+  "open_hand": 124663,
+  "seal_time": "09:48"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "600775",
+  "name": "南京熊猫",
+  "open_pct": 4.64,
+  "close_pct": 10.12,
+  "open_hand": 202459,
+  "seal_time": "10:04"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "002195",
+  "name": "岩山科技",
+  "open_pct": 2.44,
+  "close_pct": 9.96,
+  "open_hand": 1423966,
+  "seal_time": "11:09"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "002413",
+  "name": "雷科防务",
+  "open_pct": -1.86,
+  "close_pct": 5.86,
+  "open_hand": 234958,
+  "seal_time": "13:07"
+ },
+ {
+  "date": "2026-01-08",
+  "code": "002202",
+  "name": "金风科技",
+  "open_pct": -1.52,
+  "close_pct": 10.0,
+  "open_hand": 160639,
+  "seal_time": "14:33"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "600215",
+  "name": "派斯林",
+  "open_pct": 10.01,
+  "close_pct": 10.01,
+  "open_hand": 180423,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "600477",
+  "name": "杭萧钢构",
+  "open_pct": 10.94,
+  "close_pct": 10.94,
+  "open_hand": 102855,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "601106",
+  "name": "中国一重",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 349408,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "002519",
+  "name": "银河电子",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 249120,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "600637",
+  "name": "东方明珠",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 345446,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "002202",
+  "name": "金风科技",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 450280,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "002173",
+  "name": "创新医疗",
+  "open_pct": 4.8,
+  "close_pct": 10.0,
+  "open_hand": 240502,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "600879",
+  "name": "航天电子",
+  "open_pct": 5.44,
+  "close_pct": 10.01,
+  "open_hand": 91090,
+  "seal_time": "09:47"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "600589",
+  "name": "大位科技",
+  "open_pct": 4.09,
+  "close_pct": 9.99,
+  "open_hand": 110095,
+  "seal_time": "10:03"
+ },
+ {
+  "date": "2026-01-09",
+  "code": "300102",
+  "name": "乾照光电",
+  "open_pct": 8.86,
+  "close_pct": 20.2,
+  "open_hand": 105663,
+  "seal_time": "14:50"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002342",
+  "name": "巨力索具",
+  "open_pct": 10.12,
+  "close_pct": 10.12,
+  "open_hand": 110052,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002131",
+  "name": "利欧股份",
+  "open_pct": 10.62,
+  "close_pct": 10.62,
+  "open_hand": 114698,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002519",
+  "name": "银河电子",
+  "open_pct": 9.97,
+  "close_pct": 9.97,
+  "open_hand": 212600,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "600637",
+  "name": "东方明珠",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 334126,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "603305",
+  "name": "旭升集团",
+  "open_pct": 11.26,
+  "close_pct": 11.26,
+  "open_hand": 99470,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002512",
+  "name": "ST达华",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 158085,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "601929",
+  "name": "吉视传媒",
+  "open_pct": 8.08,
+  "close_pct": 6.06,
+  "open_hand": 257145,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "000503",
+  "name": "国新健康",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 102413,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002044",
+  "name": "美年健康",
+  "open_pct": 9.95,
+  "close_pct": 9.95,
+  "open_hand": 158316,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002431",
+  "name": "ST棕榈",
+  "open_pct": 10.18,
+  "close_pct": 4.73,
+  "open_hand": 230561,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002316",
+  "name": "亚联发展",
+  "open_pct": 7.88,
+  "close_pct": 9.98,
+  "open_hand": 97093,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "300244",
+  "name": "迪安诊断",
+  "open_pct": 15.1,
+  "close_pct": 19.98,
+  "open_hand": 123868,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "600589",
+  "name": "大位科技",
+  "open_pct": 4.13,
+  "close_pct": 6.5,
+  "open_hand": 119647,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "600986",
+  "name": "浙文互联",
+  "open_pct": 6.97,
+  "close_pct": 10.04,
+  "open_hand": 150752,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "000987",
+  "name": "越秀资本",
+  "open_pct": 5.63,
+  "close_pct": 7.01,
+  "open_hand": 172538,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002115",
+  "name": "三维通信",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 180607,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "601106",
+  "name": "中国一重",
+  "open_pct": 5.36,
+  "close_pct": 9.98,
+  "open_hand": 251618,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002400",
+  "name": "省广集团",
+  "open_pct": 5.21,
+  "close_pct": 10.03,
+  "open_hand": 257584,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "000917",
+  "name": "电广传媒",
+  "open_pct": 6.8,
+  "close_pct": 10.03,
+  "open_hand": 145292,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "002202",
+  "name": "金风科技",
+  "open_pct": 6.42,
+  "close_pct": 9.99,
+  "open_hand": 238928,
+  "seal_time": "09:52"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "600879",
+  "name": "航天电子",
+  "open_pct": 6.31,
+  "close_pct": 10.0,
+  "open_hand": 95111,
+  "seal_time": "10:16"
+ },
+ {
+  "date": "2026-01-12",
+  "code": "300063",
+  "name": "天龙集团",
+  "open_pct": 9.31,
+  "close_pct": 20.0,
+  "open_hand": 131793,
+  "seal_time": "10:34"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "600637",
+  "name": "东方明珠",
+  "open_pct": 10.03,
+  "close_pct": 5.05,
+  "open_hand": 229162,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "002195",
+  "name": "岩山科技",
+  "open_pct": 9.75,
+  "close_pct": 5.27,
+  "open_hand": 569032,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "002465",
+  "name": "海格通信",
+  "open_pct": 10.42,
+  "close_pct": 10.42,
+  "open_hand": 92868,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "002400",
+  "name": "省广集团",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 293958,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "002044",
+  "name": "美年健康",
+  "open_pct": 9.94,
+  "close_pct": 9.94,
+  "open_hand": 115939,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "000593",
+  "name": "德龙汇能",
+  "open_pct": 10.01,
+  "close_pct": 10.01,
+  "open_hand": 132760,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "601992",
+  "name": "金隅集团",
+  "open_pct": 8.25,
+  "close_pct": 9.79,
+  "open_hand": 333948,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "300063",
+  "name": "天龙集团",
+  "open_pct": 19.89,
+  "close_pct": 19.97,
+  "open_hand": 243917,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "002342",
+  "name": "巨力索具",
+  "open_pct": 4.15,
+  "close_pct": 10.12,
+  "open_hand": 261578,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-01-13",
+  "code": "000785",
+  "name": "居然智家",
+  "open_pct": 3.35,
+  "close_pct": 10.06,
+  "open_hand": 179092,
+  "seal_time": "10:21"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "002465",
+  "name": "海格通信",
+  "open_pct": 10.42,
+  "close_pct": 10.42,
+  "open_hand": 982647,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "002044",
+  "name": "美年健康",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 199877,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "601992",
+  "name": "金隅集团",
+  "open_pct": 9.86,
+  "close_pct": 9.86,
+  "open_hand": 357482,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "600676",
+  "name": "久事动娱",
+  "open_pct": 9.98,
+  "close_pct": 9.85,
+  "open_hand": 141015,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "002219",
+  "name": "新里程",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 303383,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "002131",
+  "name": "利欧股份",
+  "open_pct": 5.74,
+  "close_pct": 10.53,
+  "open_hand": 1924697,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "603000",
+  "name": "人民网",
+  "open_pct": 1.57,
+  "close_pct": 10.01,
+  "open_hand": 130958,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "002342",
+  "name": "巨力索具",
+  "open_pct": -2.09,
+  "close_pct": 5.44,
+  "open_hand": 112887,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "000516",
+  "name": "国际医学",
+  "open_pct": 4.09,
+  "close_pct": 9.95,
+  "open_hand": 142600,
+  "seal_time": "09:39"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "002400",
+  "name": "省广集团",
+  "open_pct": -0.4,
+  "close_pct": 10.04,
+  "open_hand": 207011,
+  "seal_time": "09:53"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 3.1,
+  "close_pct": 9.98,
+  "open_hand": 148709,
+  "seal_time": "09:57"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "002195",
+  "name": "岩山科技",
+  "open_pct": -1.75,
+  "close_pct": 10.01,
+  "open_hand": 329503,
+  "seal_time": "09:59"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "600588",
+  "name": "用友网络",
+  "open_pct": 2.14,
+  "close_pct": 10.01,
+  "open_hand": 114515,
+  "seal_time": "10:25"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "600776",
+  "name": "东方通信",
+  "open_pct": 3.82,
+  "close_pct": 5.97,
+  "open_hand": 108716,
+  "seal_time": "10:28"
+ },
+ {
+  "date": "2026-01-14",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 1.72,
+  "close_pct": 10.05,
+  "open_hand": 276334,
+  "seal_time": "13:29"
+ },
+ {
+  "date": "2026-01-15",
+  "code": "002218",
+  "name": "拓日新能",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 331059,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-15",
+  "code": "300758",
+  "name": "七彩化学",
+  "open_pct": 20.55,
+  "close_pct": 20.55,
+  "open_hand": 101552,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-15",
+  "code": "002707",
+  "name": "众信旅游",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 99036,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-15",
+  "code": "600662",
+  "name": "外服控股",
+  "open_pct": 9.12,
+  "close_pct": 10.08,
+  "open_hand": 172001,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-15",
+  "code": "002112",
+  "name": "三变科技",
+  "open_pct": 4.63,
+  "close_pct": 9.98,
+  "open_hand": 117063,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-01-15",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 3.73,
+  "close_pct": 6.25,
+  "open_hand": 151408,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-01-15",
+  "code": "002264",
+  "name": "新 华 都",
+  "open_pct": 3.45,
+  "close_pct": 11.67,
+  "open_hand": 139723,
+  "seal_time": "10:19"
+ },
+ {
+  "date": "2026-01-15",
+  "code": "002131",
+  "name": "利欧股份",
+  "open_pct": 0.51,
+  "close_pct": 5.26,
+  "open_hand": 953592,
+  "seal_time": "14:56"
+ },
+ {
+  "date": "2026-01-16",
+  "code": "002546",
+  "name": "新联电子",
+  "open_pct": 11.53,
+  "close_pct": 6.99,
+  "open_hand": 101824,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-16",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": -0.19,
+  "close_pct": 5.79,
+  "open_hand": 200377,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-19",
+  "code": "002119",
+  "name": "康强电子",
+  "open_pct": 5.59,
+  "close_pct": 7.65,
+  "open_hand": 132029,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-19",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 10.7,
+  "close_pct": 10.7,
+  "open_hand": 108863,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-19",
+  "code": "002617",
+  "name": "露笑科技",
+  "open_pct": 4.5,
+  "close_pct": 7.16,
+  "open_hand": 127097,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-19",
+  "code": "000620",
+  "name": "盈新发展",
+  "open_pct": 2.98,
+  "close_pct": 6.55,
+  "open_hand": 464160,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-19",
+  "code": "601616",
+  "name": "广电电气",
+  "open_pct": 4.8,
+  "close_pct": 10.04,
+  "open_hand": 95039,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-20",
+  "code": "002358",
+  "name": "森源电气",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 97742,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-20",
+  "code": "601616",
+  "name": "广电电气",
+  "open_pct": 6.94,
+  "close_pct": 9.92,
+  "open_hand": 178712,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-20",
+  "code": "002969",
+  "name": "嘉美包装",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 92558,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-20",
+  "code": "601179",
+  "name": "中国西电",
+  "open_pct": 4.46,
+  "close_pct": 8.84,
+  "open_hand": 156522,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-21",
+  "code": "002165",
+  "name": "红 宝 丽",
+  "open_pct": 10.41,
+  "close_pct": 10.41,
+  "open_hand": 120525,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-21",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 9.31,
+  "close_pct": 8.36,
+  "open_hand": 507189,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-21",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 6.29,
+  "close_pct": 10.0,
+  "open_hand": 128911,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2026-01-21",
+  "code": "601616",
+  "name": "广电电气",
+  "open_pct": 2.53,
+  "close_pct": 9.93,
+  "open_hand": 126873,
+  "seal_time": "10:29"
+ },
+ {
+  "date": "2026-01-22",
+  "code": "000066",
+  "name": "中国长城",
+  "open_pct": 9.99,
+  "close_pct": 9.43,
+  "open_hand": 236215,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-22",
+  "code": "600868",
+  "name": "梅雁吉祥",
+  "open_pct": 3.98,
+  "close_pct": 9.96,
+  "open_hand": 182332,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-01-22",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": 0.0,
+  "close_pct": 10.1,
+  "open_hand": 141259,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-01-22",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": -4.58,
+  "close_pct": 6.91,
+  "open_hand": 110048,
+  "seal_time": "11:13"
+ },
+ {
+  "date": "2026-01-22",
+  "code": "601212",
+  "name": "白银有色",
+  "open_pct": -3.73,
+  "close_pct": 10.04,
+  "open_hand": 150084,
+  "seal_time": "11:30"
+ },
+ {
+  "date": "2026-01-22",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": -5.21,
+  "close_pct": 9.97,
+  "open_hand": 186441,
+  "seal_time": "13:53"
+ },
+ {
+  "date": "2026-01-23",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 6.67,
+  "close_pct": 9.6,
+  "open_hand": 186943,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-23",
+  "code": "601106",
+  "name": "中国一重",
+  "open_pct": 6.06,
+  "close_pct": 7.71,
+  "open_hand": 117655,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-23",
+  "code": "002471",
+  "name": "中超控股",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 552025,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-23",
+  "code": "601212",
+  "name": "白银有色",
+  "open_pct": 9.97,
+  "close_pct": 9.97,
+  "open_hand": 174813,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-23",
+  "code": "002342",
+  "name": "巨力索具",
+  "open_pct": 9.77,
+  "close_pct": 10.09,
+  "open_hand": 178526,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-23",
+  "code": "600986",
+  "name": "浙文互联",
+  "open_pct": 5.75,
+  "close_pct": 10.05,
+  "open_hand": 163496,
+  "seal_time": "09:49"
+ },
+ {
+  "date": "2026-01-23",
+  "code": "600879",
+  "name": "航天电子",
+  "open_pct": 1.05,
+  "close_pct": 10.0,
+  "open_hand": 122508,
+  "seal_time": "10:57"
+ },
+ {
+  "date": "2026-01-26",
+  "code": "600986",
+  "name": "浙文互联",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 116795,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-26",
+  "code": "002506",
+  "name": "协鑫集成",
+  "open_pct": 9.87,
+  "close_pct": 9.87,
+  "open_hand": 228001,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-26",
+  "code": "601212",
+  "name": "白银有色",
+  "open_pct": 5.79,
+  "close_pct": 10.03,
+  "open_hand": 146618,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-01-26",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 6.02,
+  "close_pct": 9.98,
+  "open_hand": 131619,
+  "seal_time": "10:11"
+ },
+ {
+  "date": "2026-01-26",
+  "code": "000630",
+  "name": "铜陵有色",
+  "open_pct": 7.24,
+  "close_pct": 10.92,
+  "open_hand": 292779,
+  "seal_time": "10:14"
+ },
+ {
+  "date": "2026-01-27",
+  "code": "002009",
+  "name": "天奇股份",
+  "open_pct": 7.55,
+  "close_pct": 10.0,
+  "open_hand": 123980,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-27",
+  "code": "002030",
+  "name": "达安基因",
+  "open_pct": 6.99,
+  "close_pct": 9.99,
+  "open_hand": 247680,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-27",
+  "code": "002218",
+  "name": "拓日新能",
+  "open_pct": 2.5,
+  "close_pct": 9.98,
+  "open_hand": 349247,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-27",
+  "code": "600531",
+  "name": "豫光金铅",
+  "open_pct": 7.3,
+  "close_pct": 9.98,
+  "open_hand": 118974,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-01-27",
+  "code": "600916",
+  "name": "中国黄金",
+  "open_pct": 6.21,
+  "close_pct": 9.96,
+  "open_hand": 99752,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-01-27",
+  "code": "601212",
+  "name": "白银有色",
+  "open_pct": 0.0,
+  "close_pct": 9.99,
+  "open_hand": 175981,
+  "seal_time": "10:34"
+ },
+ {
+  "date": "2026-01-27",
+  "code": "601615",
+  "name": "明阳智能",
+  "open_pct": -7.64,
+  "close_pct": 5.79,
+  "open_hand": 114496,
+  "seal_time": "13:14"
+ },
+ {
+  "date": "2026-01-27",
+  "code": "002506",
+  "name": "协鑫集成",
+  "open_pct": -2.03,
+  "close_pct": 6.96,
+  "open_hand": 353779,
+  "seal_time": "13:29"
+ },
+ {
+  "date": "2026-01-28",
+  "code": "600916",
+  "name": "中国黄金",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 140231,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-28",
+  "code": "601212",
+  "name": "白银有色",
+  "open_pct": 0.16,
+  "close_pct": 10.04,
+  "open_hand": 133175,
+  "seal_time": "09:59"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 8.25,
+  "close_pct": 9.02,
+  "open_hand": 137558,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "002160",
+  "name": "常铝股份",
+  "open_pct": 9.31,
+  "close_pct": 7.09,
+  "open_hand": 92698,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "002455",
+  "name": "百川股份",
+  "open_pct": 9.84,
+  "close_pct": 9.96,
+  "open_hand": 172671,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "600871",
+  "name": "石化油服",
+  "open_pct": 9.86,
+  "close_pct": 9.86,
+  "open_hand": 374677,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "601212",
+  "name": "白银有色",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 221884,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "600219",
+  "name": "南山铝业",
+  "open_pct": 5.86,
+  "close_pct": 6.78,
+  "open_hand": 186807,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "000711",
+  "name": "京蓝科技",
+  "open_pct": 3.54,
+  "close_pct": 5.05,
+  "open_hand": 182187,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "601600",
+  "name": "中国铝业",
+  "open_pct": 2.81,
+  "close_pct": 7.53,
+  "open_hand": 267175,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "000630",
+  "name": "铜陵有色",
+  "open_pct": 7.65,
+  "close_pct": 10.91,
+  "open_hand": 320979,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "000737",
+  "name": "北方铜业",
+  "open_pct": 4.71,
+  "close_pct": 10.0,
+  "open_hand": 267901,
+  "seal_time": "11:13"
+ },
+ {
+  "date": "2026-01-29",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": 6.0,
+  "close_pct": 10.06,
+  "open_hand": 192419,
+  "seal_time": "13:16"
+ },
+ {
+  "date": "2026-01-30",
+  "code": "002155",
+  "name": "湖南黄金",
+  "open_pct": 11.44,
+  "close_pct": 11.44,
+  "open_hand": 273032,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-01-30",
+  "code": "600871",
+  "name": "石化油服",
+  "open_pct": 3.41,
+  "close_pct": 5.57,
+  "open_hand": 370351,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-01-30",
+  "code": "601388",
+  "name": "怡球资源",
+  "open_pct": -0.37,
+  "close_pct": 6.07,
+  "open_hand": 165227,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-01-30",
+  "code": "600916",
+  "name": "中国黄金",
+  "open_pct": -1.85,
+  "close_pct": 8.74,
+  "open_hand": 244426,
+  "seal_time": "09:39"
+ },
+ {
+  "date": "2026-02-02",
+  "code": "002491",
+  "name": "通鼎互联",
+  "open_pct": 7.26,
+  "close_pct": 10.06,
+  "open_hand": 145116,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-03",
+  "code": "600986",
+  "name": "浙文互联",
+  "open_pct": 6.28,
+  "close_pct": 9.99,
+  "open_hand": 117321,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-03",
+  "code": "002471",
+  "name": "中超控股",
+  "open_pct": 1.28,
+  "close_pct": 9.99,
+  "open_hand": 116287,
+  "seal_time": "11:20"
+ },
+ {
+  "date": "2026-02-04",
+  "code": "000711",
+  "name": "京蓝科技",
+  "open_pct": 5.13,
+  "close_pct": 5.13,
+  "open_hand": 396195,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-04",
+  "code": "603618",
+  "name": "杭电股份",
+  "open_pct": 9.88,
+  "close_pct": 9.97,
+  "open_hand": 152245,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-05",
+  "code": "601015",
+  "name": "陕西黑猫",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 117011,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-05",
+  "code": "000711",
+  "name": "京蓝科技",
+  "open_pct": 3.66,
+  "close_pct": 4.88,
+  "open_hand": 207211,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-05",
+  "code": "002506",
+  "name": "协鑫集成",
+  "open_pct": 6.08,
+  "close_pct": 10.05,
+  "open_hand": 1169753,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-05",
+  "code": "002342",
+  "name": "巨力索具",
+  "open_pct": -0.31,
+  "close_pct": 7.31,
+  "open_hand": 127599,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-02-06",
+  "code": "002506",
+  "name": "协鑫集成",
+  "open_pct": -3.61,
+  "close_pct": 10.1,
+  "open_hand": 659287,
+  "seal_time": "13:53"
+ },
+ {
+  "date": "2026-02-09",
+  "code": "002099",
+  "name": "海翔药业",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 179615,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-09",
+  "code": "002455",
+  "name": "百川股份",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 113612,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-09",
+  "code": "603618",
+  "name": "杭电股份",
+  "open_pct": 7.0,
+  "close_pct": 9.99,
+  "open_hand": 118225,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-09",
+  "code": "002506",
+  "name": "协鑫集成",
+  "open_pct": 9.61,
+  "close_pct": 10.04,
+  "open_hand": 636217,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-02-09",
+  "code": "603616",
+  "name": "韩建河山",
+  "open_pct": 2.53,
+  "close_pct": 10.01,
+  "open_hand": 91959,
+  "seal_time": "14:42"
+ },
+ {
+  "date": "2026-02-10",
+  "code": "002429",
+  "name": "兆驰股份",
+  "open_pct": 10.81,
+  "close_pct": 10.81,
+  "open_hand": 177710,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-10",
+  "code": "600589",
+  "name": "大位科技",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 155552,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-10",
+  "code": "001330",
+  "name": "博纳影业",
+  "open_pct": 8.47,
+  "close_pct": 9.96,
+  "open_hand": 96239,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-02-10",
+  "code": "300182",
+  "name": "捷成股份",
+  "open_pct": 13.64,
+  "close_pct": 20.03,
+  "open_hand": 379489,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-02-10",
+  "code": "002323",
+  "name": "*ST雅博",
+  "open_pct": 3.06,
+  "close_pct": 10.2,
+  "open_hand": 161985,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-02-10",
+  "code": "300364",
+  "name": "中文在线",
+  "open_pct": 19.95,
+  "close_pct": 20.01,
+  "open_hand": 307593,
+  "seal_time": "11:05"
+ },
+ {
+  "date": "2026-02-11",
+  "code": "002723",
+  "name": "小崧股份",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 128192,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-11",
+  "code": "600589",
+  "name": "大位科技",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 91741,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-11",
+  "code": "001330",
+  "name": "博纳影业",
+  "open_pct": 10.02,
+  "close_pct": 7.46,
+  "open_hand": 98750,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-11",
+  "code": "002323",
+  "name": "*ST雅博",
+  "open_pct": 6.02,
+  "close_pct": 10.19,
+  "open_hand": 222135,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-11",
+  "code": "002455",
+  "name": "百川股份",
+  "open_pct": 7.64,
+  "close_pct": 10.01,
+  "open_hand": 122053,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-02-11",
+  "code": "603980",
+  "name": "吉华集团",
+  "open_pct": 8.2,
+  "close_pct": 13.0,
+  "open_hand": 131873,
+  "seal_time": "09:47"
+ },
+ {
+  "date": "2026-02-12",
+  "code": "000070",
+  "name": "特发信息",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 184793,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-12",
+  "code": "000609",
+  "name": "*ST中迪",
+  "open_pct": 5.04,
+  "close_pct": 5.04,
+  "open_hand": 93134,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-12",
+  "code": "600397",
+  "name": "江钨装备",
+  "open_pct": 9.45,
+  "close_pct": 9.99,
+  "open_hand": 138161,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-12",
+  "code": "000711",
+  "name": "京蓝科技",
+  "open_pct": 0.35,
+  "close_pct": 4.91,
+  "open_hand": 124455,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-12",
+  "code": "002323",
+  "name": "*ST雅博",
+  "open_pct": -0.84,
+  "close_pct": 10.08,
+  "open_hand": 430284,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-02-13",
+  "code": "001896",
+  "name": "豫能控股",
+  "open_pct": 10.01,
+  "close_pct": 10.01,
+  "open_hand": 103568,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-13",
+  "code": "603533",
+  "name": "掌阅科技",
+  "open_pct": 5.94,
+  "close_pct": 10.0,
+  "open_hand": 133603,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-13",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 2.68,
+  "close_pct": 10.69,
+  "open_hand": 99735,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-02-24",
+  "code": "603466",
+  "name": "风语筑",
+  "open_pct": 7.2,
+  "close_pct": 10.21,
+  "open_hand": 134719,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-24",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 5.45,
+  "close_pct": 10.65,
+  "open_hand": 219420,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-02-25",
+  "code": "002470",
+  "name": "金正大",
+  "open_pct": 5.15,
+  "close_pct": 9.87,
+  "open_hand": 147868,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-25",
+  "code": "603077",
+  "name": "和邦生物",
+  "open_pct": 6.11,
+  "close_pct": 9.92,
+  "open_hand": 205206,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-02-25",
+  "code": "000636",
+  "name": "风华高科",
+  "open_pct": 7.01,
+  "close_pct": 10.0,
+  "open_hand": 106069,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-02-25",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 5.68,
+  "close_pct": 10.68,
+  "open_hand": 143005,
+  "seal_time": "09:49"
+ },
+ {
+  "date": "2026-02-25",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": 0.74,
+  "close_pct": 9.94,
+  "open_hand": 171932,
+  "seal_time": "09:53"
+ },
+ {
+  "date": "2026-02-25",
+  "code": "001896",
+  "name": "豫能控股",
+  "open_pct": 4.69,
+  "close_pct": 9.97,
+  "open_hand": 245224,
+  "seal_time": "11:00"
+ },
+ {
+  "date": "2026-02-26",
+  "code": "002470",
+  "name": "金正大",
+  "open_pct": 10.16,
+  "close_pct": 10.16,
+  "open_hand": 112998,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-02-26",
+  "code": "001896",
+  "name": "豫能控股",
+  "open_pct": 0.09,
+  "close_pct": 9.97,
+  "open_hand": 153209,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-02-27",
+  "code": "002470",
+  "name": "金正大",
+  "open_pct": 4.96,
+  "close_pct": 9.93,
+  "open_hand": 558332,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-27",
+  "code": "000669",
+  "name": "ST金鸿",
+  "open_pct": 2.53,
+  "close_pct": 5.07,
+  "open_hand": 165144,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-27",
+  "code": "001896",
+  "name": "豫能控股",
+  "open_pct": 5.19,
+  "close_pct": 9.98,
+  "open_hand": 138101,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-02-27",
+  "code": "600744",
+  "name": "华银电力",
+  "open_pct": 3.05,
+  "close_pct": 9.97,
+  "open_hand": 109802,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-02-27",
+  "code": "600410",
+  "name": "华胜天成",
+  "open_pct": 0.0,
+  "close_pct": 6.12,
+  "open_hand": 111504,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-03-02",
+  "code": "600108",
+  "name": "亚盛集团",
+  "open_pct": 10.08,
+  "close_pct": 10.08,
+  "open_hand": 351300,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-02",
+  "code": "000035",
+  "name": "中国天楹",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 156762,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-02",
+  "code": "000731",
+  "name": "四川美丰",
+  "open_pct": 5.58,
+  "close_pct": 9.0,
+  "open_hand": 373286,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-02",
+  "code": "600157",
+  "name": "永泰能源",
+  "open_pct": 0.0,
+  "close_pct": 4.37,
+  "open_hand": 959041,
+  "seal_time": "09:44"
+ },
+ {
+  "date": "2026-03-02",
+  "code": "001896",
+  "name": "豫能控股",
+  "open_pct": 0.07,
+  "close_pct": 6.0,
+  "open_hand": 99897,
+  "seal_time": "10:28"
+ },
+ {
+  "date": "2026-03-02",
+  "code": "000630",
+  "name": "铜陵有色",
+  "open_pct": 3.06,
+  "close_pct": 7.0,
+  "open_hand": 163502,
+  "seal_time": "14:33"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "600227",
+  "name": "赤天化",
+  "open_pct": 8.83,
+  "close_pct": 4.73,
+  "open_hand": 100056,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "601975",
+  "name": "招商南油",
+  "open_pct": 10.59,
+  "close_pct": 10.59,
+  "open_hand": 230443,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "600108",
+  "name": "亚盛集团",
+  "open_pct": 10.07,
+  "close_pct": 10.07,
+  "open_hand": 547618,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "600871",
+  "name": "石化油服",
+  "open_pct": 9.92,
+  "close_pct": 9.92,
+  "open_hand": 102024,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "600339",
+  "name": "中油工程",
+  "open_pct": 9.13,
+  "close_pct": 10.42,
+  "open_hand": 110277,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "600968",
+  "name": "海油发展",
+  "open_pct": 6.35,
+  "close_pct": 9.92,
+  "open_hand": 109723,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "600028",
+  "name": "中国石化",
+  "open_pct": 2.83,
+  "close_pct": 12.47,
+  "open_hand": 266355,
+  "seal_time": "09:55"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "600688",
+  "name": "上海石化",
+  "open_pct": 8.02,
+  "close_pct": 10.03,
+  "open_hand": 95057,
+  "seal_time": "09:58"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "601857",
+  "name": "中国石油",
+  "open_pct": 3.01,
+  "close_pct": 10.04,
+  "open_hand": 319660,
+  "seal_time": "10:37"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "600256",
+  "name": "广汇能源",
+  "open_pct": 6.18,
+  "close_pct": 10.05,
+  "open_hand": 251294,
+  "seal_time": "11:13"
+ },
+ {
+  "date": "2026-03-03",
+  "code": "601872",
+  "name": "招商轮船",
+  "open_pct": 5.82,
+  "close_pct": 10.02,
+  "open_hand": 90190,
+  "seal_time": "11:25"
+ },
+ {
+  "date": "2026-03-04",
+  "code": "600871",
+  "name": "石化油服",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 360548,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-04",
+  "code": "601975",
+  "name": "招商南油",
+  "open_pct": 9.27,
+  "close_pct": 5.63,
+  "open_hand": 1046312,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-04",
+  "code": "600722",
+  "name": "金牛化工",
+  "open_pct": 1.32,
+  "close_pct": 5.55,
+  "open_hand": 131139,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-03-04",
+  "code": "600108",
+  "name": "亚盛集团",
+  "open_pct": 0.21,
+  "close_pct": 9.98,
+  "open_hand": 107682,
+  "seal_time": "09:59"
+ },
+ {
+  "date": "2026-03-05",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 10.33,
+  "close_pct": 10.58,
+  "open_hand": 165652,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-05",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": -0.24,
+  "close_pct": 5.33,
+  "open_hand": 316195,
+  "seal_time": "10:44"
+ },
+ {
+  "date": "2026-03-06",
+  "code": "600703",
+  "name": "三安光电",
+  "open_pct": 5.89,
+  "close_pct": 5.21,
+  "open_hand": 195082,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-06",
+  "code": "600545",
+  "name": "卓郎智能",
+  "open_pct": 6.1,
+  "close_pct": 10.08,
+  "open_hand": 304419,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-06",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 7.3,
+  "close_pct": 10.56,
+  "open_hand": 207055,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-03-06",
+  "code": "601179",
+  "name": "中国西电",
+  "open_pct": 2.71,
+  "close_pct": 6.57,
+  "open_hand": 104012,
+  "seal_time": "09:58"
+ },
+ {
+  "date": "2026-03-06",
+  "code": "000509",
+  "name": "华塑控股",
+  "open_pct": 0.55,
+  "close_pct": 9.92,
+  "open_hand": 92176,
+  "seal_time": "13:11"
+ },
+ {
+  "date": "2026-03-09",
+  "code": "600821",
+  "name": "金开新能",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 170902,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-09",
+  "code": "600227",
+  "name": "赤天化",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 112373,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-09",
+  "code": "002015",
+  "name": "协鑫能科",
+  "open_pct": 10.57,
+  "close_pct": 10.57,
+  "open_hand": 107853,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-09",
+  "code": "601789",
+  "name": "宁波建工",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 158210,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-09",
+  "code": "000533",
+  "name": "顺钠股份",
+  "open_pct": 5.91,
+  "close_pct": 10.01,
+  "open_hand": 172491,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-10",
+  "code": "600227",
+  "name": "赤天化",
+  "open_pct": -3.31,
+  "close_pct": 5.8,
+  "open_hand": 146378,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-03-11",
+  "code": "000839",
+  "name": "国安股份",
+  "open_pct": 9.94,
+  "close_pct": 9.94,
+  "open_hand": 263720,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-11",
+  "code": "601789",
+  "name": "宁波建工",
+  "open_pct": 3.61,
+  "close_pct": 9.94,
+  "open_hand": 644704,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-03-11",
+  "code": "000537",
+  "name": "绿发电力",
+  "open_pct": 6.87,
+  "close_pct": 9.96,
+  "open_hand": 137592,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-03-11",
+  "code": "601868",
+  "name": "中国能建",
+  "open_pct": 0.32,
+  "close_pct": 9.87,
+  "open_hand": 811531,
+  "seal_time": "09:44"
+ },
+ {
+  "date": "2026-03-11",
+  "code": "601778",
+  "name": "晶科科技",
+  "open_pct": 3.03,
+  "close_pct": 5.17,
+  "open_hand": 147643,
+  "seal_time": "09:51"
+ },
+ {
+  "date": "2026-03-11",
+  "code": "600108",
+  "name": "亚盛集团",
+  "open_pct": 3.02,
+  "close_pct": 10.05,
+  "open_hand": 126370,
+  "seal_time": "09:59"
+ },
+ {
+  "date": "2026-03-11",
+  "code": "601016",
+  "name": "节能风电",
+  "open_pct": 0.0,
+  "close_pct": 10.11,
+  "open_hand": 92444,
+  "seal_time": "10:16"
+ },
+ {
+  "date": "2026-03-11",
+  "code": "600227",
+  "name": "赤天化",
+  "open_pct": -2.61,
+  "close_pct": 5.74,
+  "open_hand": 123018,
+  "seal_time": "13:16"
+ },
+ {
+  "date": "2026-03-12",
+  "code": "000537",
+  "name": "绿发电力",
+  "open_pct": 9.06,
+  "close_pct": 10.03,
+  "open_hand": 127695,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-03-12",
+  "code": "601016",
+  "name": "节能风电",
+  "open_pct": 4.96,
+  "close_pct": 9.93,
+  "open_hand": 342607,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-03-12",
+  "code": "600108",
+  "name": "亚盛集团",
+  "open_pct": 1.98,
+  "close_pct": 5.94,
+  "open_hand": 94208,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-03-12",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 2.83,
+  "close_pct": 9.92,
+  "open_hand": 135123,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-03-12",
+  "code": "002015",
+  "name": "协鑫能科",
+  "open_pct": 3.53,
+  "close_pct": 10.57,
+  "open_hand": 102335,
+  "seal_time": "10:04"
+ },
+ {
+  "date": "2026-03-12",
+  "code": "601868",
+  "name": "中国能建",
+  "open_pct": 2.03,
+  "close_pct": 10.14,
+  "open_hand": 1163902,
+  "seal_time": "13:34"
+ },
+ {
+  "date": "2026-03-13",
+  "code": "002445",
+  "name": "中南文化",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 102916,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-13",
+  "code": "600691",
+  "name": "潞化科技",
+  "open_pct": 9.93,
+  "close_pct": 9.93,
+  "open_hand": 205321,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-13",
+  "code": "600121",
+  "name": "郑州煤电",
+  "open_pct": 9.92,
+  "close_pct": 9.92,
+  "open_hand": 186431,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-13",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 8.25,
+  "close_pct": 10.05,
+  "open_hand": 192649,
+  "seal_time": "10:07"
+ },
+ {
+  "date": "2026-03-13",
+  "code": "600370",
+  "name": "*ST三房",
+  "open_pct": 0.0,
+  "close_pct": 10.08,
+  "open_hand": 145093,
+  "seal_time": "14:33"
+ },
+ {
+  "date": "2026-03-16",
+  "code": "600370",
+  "name": "*ST三房",
+  "open_pct": 9.16,
+  "close_pct": 9.89,
+  "open_hand": 125051,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-16",
+  "code": "600227",
+  "name": "赤天化",
+  "open_pct": 2.97,
+  "close_pct": 10.07,
+  "open_hand": 160096,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-03-17",
+  "code": "000488",
+  "name": "ST晨鸣",
+  "open_pct": 5.17,
+  "close_pct": 5.17,
+  "open_hand": 101951,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-17",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 0.94,
+  "close_pct": 10.07,
+  "open_hand": 170198,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-03-17",
+  "code": "600370",
+  "name": "*ST三房",
+  "open_pct": -1.0,
+  "close_pct": 10.0,
+  "open_hand": 140222,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-03-17",
+  "code": "600227",
+  "name": "赤天化",
+  "open_pct": -4.37,
+  "close_pct": 9.98,
+  "open_hand": 192936,
+  "seal_time": "14:22"
+ },
+ {
+  "date": "2026-03-18",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 227703,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-18",
+  "code": "002323",
+  "name": "*ST雅博",
+  "open_pct": 6.55,
+  "close_pct": 10.18,
+  "open_hand": 158781,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-18",
+  "code": "600370",
+  "name": "*ST三房",
+  "open_pct": 1.82,
+  "close_pct": 10.0,
+  "open_hand": 159770,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-03-18",
+  "code": "600307",
+  "name": "酒钢宏兴",
+  "open_pct": 3.18,
+  "close_pct": 10.0,
+  "open_hand": 197571,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-03-19",
+  "code": "000601",
+  "name": "韶能股份",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 125482,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-19",
+  "code": "002565",
+  "name": "顺灏股份",
+  "open_pct": 1.85,
+  "close_pct": 5.86,
+  "open_hand": 102651,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-03-19",
+  "code": "600666",
+  "name": "奥瑞德",
+  "open_pct": 5.41,
+  "close_pct": 9.91,
+  "open_hand": 248324,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-03-19",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 1.35,
+  "close_pct": 10.06,
+  "open_hand": 168757,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-03-19",
+  "code": "600821",
+  "name": "金开新能",
+  "open_pct": -3.83,
+  "close_pct": 6.32,
+  "open_hand": 129012,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-03-19",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": -5.26,
+  "close_pct": 10.09,
+  "open_hand": 95354,
+  "seal_time": "10:40"
+ },
+ {
+  "date": "2026-03-20",
+  "code": "000601",
+  "name": "韶能股份",
+  "open_pct": 9.86,
+  "close_pct": 10.0,
+  "open_hand": 328454,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-20",
+  "code": "002310",
+  "name": "东方新能",
+  "open_pct": 2.85,
+  "close_pct": 10.13,
+  "open_hand": 215222,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-03-20",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 7.21,
+  "close_pct": 10.02,
+  "open_hand": 155736,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-03-20",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 0.6,
+  "close_pct": 9.96,
+  "open_hand": 155818,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-03-20",
+  "code": "600617",
+  "name": "国新能源",
+  "open_pct": 1.38,
+  "close_pct": 9.92,
+  "open_hand": 100661,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-03-23",
+  "code": "000908",
+  "name": "石药景峰",
+  "open_pct": 4.96,
+  "close_pct": 4.96,
+  "open_hand": 119961,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-23",
+  "code": "002309",
+  "name": "中利集团",
+  "open_pct": 9.97,
+  "close_pct": 9.97,
+  "open_hand": 118840,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-23",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 6.23,
+  "close_pct": 10.06,
+  "open_hand": 195201,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-23",
+  "code": "002310",
+  "name": "东方新能",
+  "open_pct": 3.74,
+  "close_pct": 10.06,
+  "open_hand": 270169,
+  "seal_time": "09:49"
+ },
+ {
+  "date": "2026-03-24",
+  "code": "002218",
+  "name": "拓日新能",
+  "open_pct": 6.98,
+  "close_pct": 10.02,
+  "open_hand": 109192,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-24",
+  "code": "600758",
+  "name": "辽宁能源",
+  "open_pct": 9.09,
+  "close_pct": 9.94,
+  "open_hand": 407927,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-03-24",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 0.15,
+  "close_pct": 10.01,
+  "open_hand": 153174,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-03-25",
+  "code": "600758",
+  "name": "辽宁能源",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 244491,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-25",
+  "code": "600666",
+  "name": "奥瑞德",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 323723,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-25",
+  "code": "000601",
+  "name": "韶能股份",
+  "open_pct": 6.7,
+  "close_pct": 10.05,
+  "open_hand": 155301,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-25",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 5.67,
+  "close_pct": 10.03,
+  "open_hand": 153832,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-03-25",
+  "code": "601016",
+  "name": "节能风电",
+  "open_pct": 1.43,
+  "close_pct": 9.98,
+  "open_hand": 344034,
+  "seal_time": "09:51"
+ },
+ {
+  "date": "2026-03-25",
+  "code": "002445",
+  "name": "中南文化",
+  "open_pct": 0.0,
+  "close_pct": 4.66,
+  "open_hand": 122980,
+  "seal_time": "10:14"
+ },
+ {
+  "date": "2026-03-25",
+  "code": "002309",
+  "name": "中利集团",
+  "open_pct": 4.77,
+  "close_pct": 9.98,
+  "open_hand": 891855,
+  "seal_time": "10:44"
+ },
+ {
+  "date": "2026-03-26",
+  "code": "000690",
+  "name": "宝新能源",
+  "open_pct": 7.94,
+  "close_pct": 6.65,
+  "open_hand": 138297,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-26",
+  "code": "603601",
+  "name": "再升科技",
+  "open_pct": 10.06,
+  "close_pct": 10.06,
+  "open_hand": 137100,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-26",
+  "code": "600666",
+  "name": "奥瑞德",
+  "open_pct": 10.04,
+  "close_pct": 4.73,
+  "open_hand": 125868,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-26",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 7.43,
+  "close_pct": 6.47,
+  "open_hand": 129521,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-26",
+  "code": "600758",
+  "name": "辽宁能源",
+  "open_pct": 0.0,
+  "close_pct": 7.34,
+  "open_hand": 208244,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-26",
+  "code": "000767",
+  "name": "晋控电力",
+  "open_pct": 5.94,
+  "close_pct": 9.98,
+  "open_hand": 94568,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-26",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 0.98,
+  "close_pct": 10.08,
+  "open_hand": 162464,
+  "seal_time": "14:56"
+ },
+ {
+  "date": "2026-03-27",
+  "code": "600310",
+  "name": "广西能源",
+  "open_pct": 10.63,
+  "close_pct": 10.63,
+  "open_hand": 141139,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-27",
+  "code": "002620",
+  "name": "*ST瑞和",
+  "open_pct": 4.95,
+  "close_pct": 4.95,
+  "open_hand": 123930,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-03-27",
+  "code": "000720",
+  "name": "新能泰山",
+  "open_pct": 8.38,
+  "close_pct": 9.98,
+  "open_hand": 384715,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-27",
+  "code": "000767",
+  "name": "晋控电力",
+  "open_pct": 5.83,
+  "close_pct": 9.94,
+  "open_hand": 301856,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-03-27",
+  "code": "600666",
+  "name": "奥瑞德",
+  "open_pct": -3.8,
+  "close_pct": 9.95,
+  "open_hand": 268620,
+  "seal_time": "09:51"
+ },
+ {
+  "date": "2026-03-27",
+  "code": "002263",
+  "name": "大东南",
+  "open_pct": 5.68,
+  "close_pct": 10.0,
+  "open_hand": 140558,
+  "seal_time": "10:32"
+ },
+ {
+  "date": "2026-03-31",
+  "code": "002361",
+  "name": "神剑股份",
+  "open_pct": 7.67,
+  "close_pct": 10.0,
+  "open_hand": 91922,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-31",
+  "code": "002578",
+  "name": "闽发铝业",
+  "open_pct": 9.62,
+  "close_pct": 10.09,
+  "open_hand": 146782,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-03-31",
+  "code": "000008",
+  "name": "神州高铁",
+  "open_pct": 9.43,
+  "close_pct": 10.1,
+  "open_hand": 212596,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-03-31",
+  "code": "000592",
+  "name": "平潭发展",
+  "open_pct": 3.79,
+  "close_pct": 9.98,
+  "open_hand": 177589,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-04-01",
+  "code": "600488",
+  "name": "津药药业",
+  "open_pct": 9.92,
+  "close_pct": 9.92,
+  "open_hand": 121840,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-02",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 9.86,
+  "close_pct": 4.64,
+  "open_hand": 148722,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-02",
+  "code": "002560",
+  "name": "通达股份",
+  "open_pct": 53.95,
+  "close_pct": 54.78,
+  "open_hand": 90995,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-03",
+  "code": "600488",
+  "name": "津药药业",
+  "open_pct": 9.78,
+  "close_pct": 9.94,
+  "open_hand": 331069,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-03",
+  "code": "000950",
+  "name": "重药控股",
+  "open_pct": 1.5,
+  "close_pct": 10.65,
+  "open_hand": 102345,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-04-03",
+  "code": "000711",
+  "name": "京蓝科技",
+  "open_pct": 1.27,
+  "close_pct": 5.09,
+  "open_hand": 110926,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-04-03",
+  "code": "600339",
+  "name": "中油工程",
+  "open_pct": 3.44,
+  "close_pct": 5.69,
+  "open_hand": 140516,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-04-03",
+  "code": "000720",
+  "name": "新能泰山",
+  "open_pct": 4.07,
+  "close_pct": 10.0,
+  "open_hand": 97644,
+  "seal_time": "10:02"
+ },
+ {
+  "date": "2026-04-07",
+  "code": "600488",
+  "name": "津药药业",
+  "open_pct": 4.73,
+  "close_pct": 10.04,
+  "open_hand": 122151,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-07",
+  "code": "000720",
+  "name": "新能泰山",
+  "open_pct": 9.43,
+  "close_pct": 9.93,
+  "open_hand": 179206,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-07",
+  "code": "000617",
+  "name": "中油资本",
+  "open_pct": 0.19,
+  "close_pct": 7.76,
+  "open_hand": 185203,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-04-08",
+  "code": "002051",
+  "name": "中工国际",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 146955,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-08",
+  "code": "002491",
+  "name": "通鼎互联",
+  "open_pct": 7.6,
+  "close_pct": 9.99,
+  "open_hand": 106223,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-08",
+  "code": "600654",
+  "name": "中安科",
+  "open_pct": 0.0,
+  "close_pct": 10.0,
+  "open_hand": 158118,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-04-09",
+  "code": "000586",
+  "name": "汇源通信",
+  "open_pct": 9.46,
+  "close_pct": 9.98,
+  "open_hand": 97958,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-09",
+  "code": "002217",
+  "name": "ST合力泰",
+  "open_pct": 0.0,
+  "close_pct": 4.47,
+  "open_hand": 128940,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-04-09",
+  "code": "002491",
+  "name": "通鼎互联",
+  "open_pct": 2.57,
+  "close_pct": 6.18,
+  "open_hand": 105454,
+  "seal_time": "14:14"
+ },
+ {
+  "date": "2026-04-10",
+  "code": "600707",
+  "name": "彩虹股份",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 110861,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-10",
+  "code": "600743",
+  "name": "华远控股",
+  "open_pct": 7.47,
+  "close_pct": 9.96,
+  "open_hand": 163087,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-13",
+  "code": "002328",
+  "name": "新朋股份",
+  "open_pct": 11.36,
+  "close_pct": 7.75,
+  "open_hand": 122230,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-13",
+  "code": "600743",
+  "name": "华远控股",
+  "open_pct": 10.19,
+  "close_pct": 10.19,
+  "open_hand": 269770,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-13",
+  "code": "600864",
+  "name": "哈投股份",
+  "open_pct": -2.56,
+  "close_pct": 5.26,
+  "open_hand": 112557,
+  "seal_time": "10:05"
+ },
+ {
+  "date": "2026-04-13",
+  "code": "600166",
+  "name": "福田汽车",
+  "open_pct": -1.8,
+  "close_pct": 9.88,
+  "open_hand": 134788,
+  "seal_time": "13:07"
+ },
+ {
+  "date": "2026-04-14",
+  "code": "600743",
+  "name": "华远控股",
+  "open_pct": 9.93,
+  "close_pct": 9.93,
+  "open_hand": 248823,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-14",
+  "code": "002364",
+  "name": "中恒电气",
+  "open_pct": 8.92,
+  "close_pct": 10.19,
+  "open_hand": 171619,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-04-15",
+  "code": "002124",
+  "name": "天邦食品",
+  "open_pct": 4.91,
+  "close_pct": 10.18,
+  "open_hand": 181384,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-15",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 5.94,
+  "close_pct": 9.9,
+  "open_hand": 169827,
+  "seal_time": "10:00"
+ },
+ {
+  "date": "2026-04-15",
+  "code": "000889",
+  "name": "中嘉博创",
+  "open_pct": 0.23,
+  "close_pct": 9.98,
+  "open_hand": 112438,
+  "seal_time": "14:44"
+ },
+ {
+  "date": "2026-04-16",
+  "code": "002297",
+  "name": "博云新材",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 238885,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-16",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 0.56,
+  "close_pct": 6.35,
+  "open_hand": 100042,
+  "seal_time": "11:23"
+ },
+ {
+  "date": "2026-04-16",
+  "code": "000889",
+  "name": "中嘉博创",
+  "open_pct": -3.59,
+  "close_pct": 5.49,
+  "open_hand": 106468,
+  "seal_time": "13:06"
+ },
+ {
+  "date": "2026-04-17",
+  "code": "000967",
+  "name": "盈峰环境",
+  "open_pct": 7.19,
+  "close_pct": 7.12,
+  "open_hand": 100507,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-17",
+  "code": "002297",
+  "name": "博云新材",
+  "open_pct": 5.78,
+  "close_pct": 10.01,
+  "open_hand": 144079,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-04-20",
+  "code": "600330",
+  "name": "天通股份",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 115403,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-20",
+  "code": "002418",
+  "name": "康盛股份",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 232162,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-20",
+  "code": "002217",
+  "name": "ST合力泰",
+  "open_pct": 8.58,
+  "close_pct": 10.07,
+  "open_hand": 532709,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-20",
+  "code": "600103",
+  "name": "XD青山纸",
+  "open_pct": -0.23,
+  "close_pct": 10.26,
+  "open_hand": 103133,
+  "seal_time": "13:21"
+ },
+ {
+  "date": "2026-04-21",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 10.42,
+  "close_pct": 12.42,
+  "open_hand": 212747,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-21",
+  "code": "002565",
+  "name": "顺灏股份",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 110061,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-21",
+  "code": "600103",
+  "name": "XD青山纸",
+  "open_pct": -0.19,
+  "close_pct": 10.19,
+  "open_hand": 98465,
+  "seal_time": "10:37"
+ },
+ {
+  "date": "2026-04-22",
+  "code": "600103",
+  "name": "XD青山纸",
+  "open_pct": 6.01,
+  "close_pct": 6.01,
+  "open_hand": 159223,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-22",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 12.37,
+  "close_pct": 12.37,
+  "open_hand": 254315,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-22",
+  "code": "600961",
+  "name": "株冶集团",
+  "open_pct": 3.89,
+  "close_pct": 9.17,
+  "open_hand": 97654,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-22",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 0.0,
+  "close_pct": 9.96,
+  "open_hand": 95086,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-04-23",
+  "code": "300067",
+  "name": "安诺其",
+  "open_pct": 19.97,
+  "close_pct": 19.97,
+  "open_hand": 124193,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-23",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 12.28,
+  "close_pct": 12.28,
+  "open_hand": 431926,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-23",
+  "code": "600736",
+  "name": "苏州高新",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 129896,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-24",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 4.93,
+  "close_pct": 10.06,
+  "open_hand": 124551,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-04-27",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": -2.76,
+  "close_pct": 10.0,
+  "open_hand": 117141,
+  "seal_time": "10:48"
+ },
+ {
+  "date": "2026-04-28",
+  "code": "000838",
+  "name": "*ST发展",
+  "open_pct": 5.0,
+  "close_pct": 5.0,
+  "open_hand": 192361,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-04-28",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": -0.78,
+  "close_pct": 10.03,
+  "open_hand": 115386,
+  "seal_time": "14:11"
+ },
+ {
+  "date": "2026-04-29",
+  "code": "002210",
+  "name": "飞马国际",
+  "open_pct": 9.3,
+  "close_pct": 9.97,
+  "open_hand": 142262,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-04-29",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 0.67,
+  "close_pct": 12.42,
+  "open_hand": 127745,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-04-30",
+  "code": "000402",
+  "name": "金 融 街",
+  "open_pct": 7.99,
+  "close_pct": 10.07,
+  "open_hand": 132469,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-04-30",
+  "code": "600606",
+  "name": "绿地控股",
+  "open_pct": 0.0,
+  "close_pct": 6.8,
+  "open_hand": 101056,
+  "seal_time": "09:51"
+ },
+ {
+  "date": "2026-04-30",
+  "code": "002157",
+  "name": "正邦科技",
+  "open_pct": -0.91,
+  "close_pct": 5.15,
+  "open_hand": 103644,
+  "seal_time": "09:52"
+ },
+ {
+  "date": "2026-04-30",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": -1.47,
+  "close_pct": 12.45,
+  "open_hand": 126899,
+  "seal_time": "10:09"
+ },
+ {
+  "date": "2026-05-06",
+  "code": "000066",
+  "name": "中国长城",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 109309,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-06",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 8.73,
+  "close_pct": 12.36,
+  "open_hand": 239501,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-06",
+  "code": "002640",
+  "name": "跨境通",
+  "open_pct": 8.22,
+  "close_pct": 10.14,
+  "open_hand": 112179,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-05-06",
+  "code": "000783",
+  "name": "长江证券",
+  "open_pct": 5.61,
+  "close_pct": 14.47,
+  "open_hand": 107762,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-05-07",
+  "code": "000889",
+  "name": "中嘉博创",
+  "open_pct": 8.64,
+  "close_pct": 10.08,
+  "open_hand": 91832,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-07",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 9.55,
+  "close_pct": 12.39,
+  "open_hand": 250447,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-05-07",
+  "code": "601991",
+  "name": "大唐发电",
+  "open_pct": 8.73,
+  "close_pct": 10.04,
+  "open_hand": 719872,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-05-07",
+  "code": "601016",
+  "name": "节能风电",
+  "open_pct": 2.77,
+  "close_pct": 6.4,
+  "open_hand": 194342,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-05-07",
+  "code": "002217",
+  "name": "ST合力泰",
+  "open_pct": 6.92,
+  "close_pct": 10.06,
+  "open_hand": 430492,
+  "seal_time": "09:46"
+ },
+ {
+  "date": "2026-05-07",
+  "code": "000066",
+  "name": "中国长城",
+  "open_pct": 6.83,
+  "close_pct": 10.0,
+  "open_hand": 467794,
+  "seal_time": "10:47"
+ },
+ {
+  "date": "2026-05-07",
+  "code": "000060",
+  "name": "中金岭南",
+  "open_pct": 3.77,
+  "close_pct": 8.75,
+  "open_hand": 153314,
+  "seal_time": "13:06"
+ },
+ {
+  "date": "2026-05-08",
+  "code": "600730",
+  "name": "*ST高科",
+  "open_pct": 4.95,
+  "close_pct": 4.95,
+  "open_hand": 142309,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-08",
+  "code": "601991",
+  "name": "大唐发电",
+  "open_pct": 9.92,
+  "close_pct": 9.92,
+  "open_hand": 648468,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-08",
+  "code": "002491",
+  "name": "通鼎互联",
+  "open_pct": 6.71,
+  "close_pct": 10.01,
+  "open_hand": 102897,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-05-08",
+  "code": "002183",
+  "name": "怡 亚 通",
+  "open_pct": 4.46,
+  "close_pct": 5.08,
+  "open_hand": 119055,
+  "seal_time": "13:19"
+ },
+ {
+  "date": "2026-05-11",
+  "code": "600130",
+  "name": "波导股份",
+  "open_pct": 8.94,
+  "close_pct": 5.37,
+  "open_hand": 101799,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-11",
+  "code": "600522",
+  "name": "中天科技",
+  "open_pct": 9.98,
+  "close_pct": 7.24,
+  "open_hand": 177907,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-11",
+  "code": "002491",
+  "name": "通鼎互联",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 114752,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-11",
+  "code": "601991",
+  "name": "大唐发电",
+  "open_pct": 8.3,
+  "close_pct": 9.93,
+  "open_hand": 563726,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-05-12",
+  "code": "603007",
+  "name": "顺景科技",
+  "open_pct": 10.07,
+  "close_pct": 10.07,
+  "open_hand": 164918,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-12",
+  "code": "600076",
+  "name": "康欣新材",
+  "open_pct": 10.1,
+  "close_pct": 10.1,
+  "open_hand": 128197,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-12",
+  "code": "600601",
+  "name": "方正科技",
+  "open_pct": 3.9,
+  "close_pct": 7.35,
+  "open_hand": 126793,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-12",
+  "code": "601991",
+  "name": "大唐发电",
+  "open_pct": 9.69,
+  "close_pct": 10.02,
+  "open_hand": 741176,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-05-12",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 4.69,
+  "close_pct": 12.44,
+  "open_hand": 123531,
+  "seal_time": "13:11"
+ },
+ {
+  "date": "2026-05-12",
+  "code": "600172",
+  "name": "黄河旋风",
+  "open_pct": 5.62,
+  "close_pct": 10.02,
+  "open_hand": 159139,
+  "seal_time": "14:13"
+ },
+ {
+  "date": "2026-05-13",
+  "code": "000601",
+  "name": "韶能股份",
+  "open_pct": 8.65,
+  "close_pct": 10.01,
+  "open_hand": 139659,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-13",
+  "code": "601991",
+  "name": "大唐发电",
+  "open_pct": 6.57,
+  "close_pct": 10.0,
+  "open_hand": 464386,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-05-13",
+  "code": "000591",
+  "name": "太阳能",
+  "open_pct": 2.56,
+  "close_pct": 5.13,
+  "open_hand": 201861,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-05-13",
+  "code": "000767",
+  "name": "晋控电力",
+  "open_pct": 4.95,
+  "close_pct": 10.11,
+  "open_hand": 137187,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-05-13",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 5.68,
+  "close_pct": 10.6,
+  "open_hand": 119931,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-05-13",
+  "code": "002560",
+  "name": "通达股份",
+  "open_pct": 3.32,
+  "close_pct": 9.97,
+  "open_hand": 106098,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-05-13",
+  "code": "000925",
+  "name": "众合科技",
+  "open_pct": 2.7,
+  "close_pct": 10.04,
+  "open_hand": 99603,
+  "seal_time": "10:12"
+ },
+ {
+  "date": "2026-05-14",
+  "code": "600578",
+  "name": "京能电力",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 151492,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-15",
+  "code": "601678",
+  "name": "滨化股份",
+  "open_pct": 10.86,
+  "close_pct": 10.86,
+  "open_hand": 146866,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-15",
+  "code": "600578",
+  "name": "京能电力",
+  "open_pct": 2.04,
+  "close_pct": 10.05,
+  "open_hand": 161512,
+  "seal_time": "11:16"
+ },
+ {
+  "date": "2026-05-18",
+  "code": "002374",
+  "name": "中锐股份",
+  "open_pct": 10.14,
+  "close_pct": 10.14,
+  "open_hand": 119809,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-18",
+  "code": "600578",
+  "name": "京能电力",
+  "open_pct": 3.14,
+  "close_pct": 9.99,
+  "open_hand": 176091,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-05-18",
+  "code": "601678",
+  "name": "滨化股份",
+  "open_pct": 4.04,
+  "close_pct": 10.8,
+  "open_hand": 282338,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2026-05-18",
+  "code": "002421",
+  "name": "达实智能",
+  "open_pct": 0.0,
+  "close_pct": 9.97,
+  "open_hand": 140826,
+  "seal_time": "10:22"
+ },
+ {
+  "date": "2026-05-19",
+  "code": "000417",
+  "name": "合百集团",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 104747,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-19",
+  "code": "002421",
+  "name": "达实智能",
+  "open_pct": 9.92,
+  "close_pct": 9.92,
+  "open_hand": 248752,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-19",
+  "code": "600578",
+  "name": "京能电力",
+  "open_pct": 0.0,
+  "close_pct": 7.26,
+  "open_hand": 189406,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-05-19",
+  "code": "002208",
+  "name": "合肥城建",
+  "open_pct": 2.89,
+  "close_pct": 9.98,
+  "open_hand": 164978,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-05-19",
+  "code": "601728",
+  "name": "中国电信",
+  "open_pct": 0.43,
+  "close_pct": 5.94,
+  "open_hand": 91708,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-05-20",
+  "code": "002421",
+  "name": "达实智能",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 155692,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-20",
+  "code": "000417",
+  "name": "合百集团",
+  "open_pct": 9.12,
+  "close_pct": 10.05,
+  "open_hand": 241859,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-05-21",
+  "code": "600604",
+  "name": "市北高新",
+  "open_pct": 9.81,
+  "close_pct": 7.22,
+  "open_hand": 127666,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-21",
+  "code": "600909",
+  "name": "华安证券",
+  "open_pct": 4.68,
+  "close_pct": 7.55,
+  "open_hand": 93878,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-22",
+  "code": "600611",
+  "name": "大众交通",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 214102,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-22",
+  "code": "000518",
+  "name": "四环生物",
+  "open_pct": 8.53,
+  "close_pct": 10.13,
+  "open_hand": 150210,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-22",
+  "code": "000725",
+  "name": "京东方Ａ",
+  "open_pct": 1.12,
+  "close_pct": 11.02,
+  "open_hand": 2188940,
+  "seal_time": "13:46"
+ },
+ {
+  "date": "2026-05-22",
+  "code": "002036",
+  "name": "联创电子",
+  "open_pct": 7.8,
+  "close_pct": 10.04,
+  "open_hand": 90469,
+  "seal_time": "13:53"
+ },
+ {
+  "date": "2026-05-25",
+  "code": "002585",
+  "name": "双星新材",
+  "open_pct": 9.1,
+  "close_pct": 10.22,
+  "open_hand": 90727,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-25",
+  "code": "000767",
+  "name": "晋控电力",
+  "open_pct": 1.48,
+  "close_pct": 5.93,
+  "open_hand": 96876,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-05-25",
+  "code": "002421",
+  "name": "达实智能",
+  "open_pct": 5.28,
+  "close_pct": 10.09,
+  "open_hand": 265691,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-05-25",
+  "code": "600186",
+  "name": "莲花控股",
+  "open_pct": 2.55,
+  "close_pct": 10.04,
+  "open_hand": 95598,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-05-25",
+  "code": "000564",
+  "name": "供销大集",
+  "open_pct": -2.44,
+  "close_pct": 9.76,
+  "open_hand": 146764,
+  "seal_time": "10:44"
+ },
+ {
+  "date": "2026-05-25",
+  "code": "000518",
+  "name": "四环生物",
+  "open_pct": -6.3,
+  "close_pct": 9.93,
+  "open_hand": 152032,
+  "seal_time": "14:33"
+ },
+ {
+  "date": "2026-05-26",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": 9.95,
+  "close_pct": 9.95,
+  "open_hand": 107365,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-26",
+  "code": "002185",
+  "name": "华天科技",
+  "open_pct": 10.14,
+  "close_pct": 10.14,
+  "open_hand": 146651,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-26",
+  "code": "002156",
+  "name": "通富微电",
+  "open_pct": 4.76,
+  "close_pct": 8.16,
+  "open_hand": 95589,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-26",
+  "code": "600376",
+  "name": "首开股份",
+  "open_pct": 4.4,
+  "close_pct": 5.24,
+  "open_hand": 128245,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-26",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 5.06,
+  "close_pct": 9.97,
+  "open_hand": 98935,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-05-27",
+  "code": "002185",
+  "name": "华天科技",
+  "open_pct": 5.9,
+  "close_pct": 8.05,
+  "open_hand": 390853,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-27",
+  "code": "000056",
+  "name": "*ST皇庭",
+  "open_pct": 5.04,
+  "close_pct": 5.04,
+  "open_hand": 124205,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-27",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": 6.19,
+  "close_pct": 10.0,
+  "open_hand": 207935,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-27",
+  "code": "000509",
+  "name": "华塑控股",
+  "open_pct": 0.0,
+  "close_pct": 9.92,
+  "open_hand": 101766,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-05-28",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 184206,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-28",
+  "code": "000509",
+  "name": "华塑控股",
+  "open_pct": 9.79,
+  "close_pct": 9.98,
+  "open_hand": 206909,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-28",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": 6.93,
+  "close_pct": 9.96,
+  "open_hand": 171858,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-05-28",
+  "code": "002185",
+  "name": "华天科技",
+  "open_pct": 0.11,
+  "close_pct": 6.77,
+  "open_hand": 259370,
+  "seal_time": "09:45"
+ },
+ {
+  "date": "2026-05-28",
+  "code": "002129",
+  "name": "TCL中环",
+  "open_pct": -0.4,
+  "close_pct": 5.14,
+  "open_hand": 96275,
+  "seal_time": "09:52"
+ },
+ {
+  "date": "2026-05-28",
+  "code": "002323",
+  "name": "*ST雅博",
+  "open_pct": 3.76,
+  "close_pct": 5.26,
+  "open_hand": 485415,
+  "seal_time": "10:28"
+ },
+ {
+  "date": "2026-05-29",
+  "code": "000056",
+  "name": "*ST皇庭",
+  "open_pct": 5.23,
+  "close_pct": 4.58,
+  "open_hand": 107961,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-29",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": 4.94,
+  "close_pct": 4.94,
+  "open_hand": 144407,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-05-29",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": 7.09,
+  "close_pct": 9.84,
+  "open_hand": 319977,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-05-29",
+  "code": "000539",
+  "name": "粤电力Ａ",
+  "open_pct": 8.67,
+  "close_pct": 10.04,
+  "open_hand": 132347,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-05-29",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 5.86,
+  "close_pct": 9.99,
+  "open_hand": 119696,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 4.17,
+  "close_pct": 4.76,
+  "open_hand": 109605,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "000767",
+  "name": "晋控电力",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 300668,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "000539",
+  "name": "粤电力Ａ",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 137898,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "600863",
+  "name": "华能蒙电",
+  "open_pct": 4.93,
+  "close_pct": 8.49,
+  "open_hand": 197793,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "002608",
+  "name": "江苏国信",
+  "open_pct": 8.26,
+  "close_pct": 10.0,
+  "open_hand": 96046,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "002323",
+  "name": "*ST雅博",
+  "open_pct": 0.68,
+  "close_pct": 4.76,
+  "open_hand": 135882,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "600187",
+  "name": "*ST国中",
+  "open_pct": -1.5,
+  "close_pct": 5.26,
+  "open_hand": 99523,
+  "seal_time": "09:39"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 4.31,
+  "close_pct": 12.44,
+  "open_hand": 186199,
+  "seal_time": "09:45"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": -1.43,
+  "close_pct": 4.66,
+  "open_hand": 215940,
+  "seal_time": "09:49"
+ },
+ {
+  "date": "2026-06-01",
+  "code": "600011",
+  "name": "华能国际",
+  "open_pct": 1.47,
+  "close_pct": 10.03,
+  "open_hand": 138828,
+  "seal_time": "10:18"
+ },
+ {
+  "date": "2026-06-02",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 5.11,
+  "close_pct": 5.11,
+  "open_hand": 120248,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-02",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": -0.34,
+  "close_pct": 9.93,
+  "open_hand": 121450,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-06-02",
+  "code": "600121",
+  "name": "郑州煤电",
+  "open_pct": 7.87,
+  "close_pct": 10.0,
+  "open_hand": 96266,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-06-02",
+  "code": "300197",
+  "name": "节能铁汉",
+  "open_pct": 8.29,
+  "close_pct": 20.21,
+  "open_hand": 223383,
+  "seal_time": "09:56"
+ },
+ {
+  "date": "2026-06-02",
+  "code": "002421",
+  "name": "达实智能",
+  "open_pct": 3.98,
+  "close_pct": 9.96,
+  "open_hand": 175984,
+  "seal_time": "10:05"
+ },
+ {
+  "date": "2026-06-03",
+  "code": "603890",
+  "name": "春秋电子",
+  "open_pct": 6.08,
+  "close_pct": 5.2,
+  "open_hand": 112540,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-03",
+  "code": "600255",
+  "name": "鑫科材料",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 168436,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-03",
+  "code": "300197",
+  "name": "节能铁汉",
+  "open_pct": 12.5,
+  "close_pct": 19.83,
+  "open_hand": 214614,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-06-03",
+  "code": "600121",
+  "name": "郑州煤电",
+  "open_pct": -1.35,
+  "close_pct": 10.06,
+  "open_hand": 108850,
+  "seal_time": "14:20"
+ },
+ {
+  "date": "2026-06-04",
+  "code": "600688",
+  "name": "上海石化",
+  "open_pct": 10.1,
+  "close_pct": 10.1,
+  "open_hand": 343925,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-04",
+  "code": "600180",
+  "name": "*ST瑞茂",
+  "open_pct": 5.16,
+  "close_pct": 5.16,
+  "open_hand": 148844,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-04",
+  "code": "600255",
+  "name": "鑫科材料",
+  "open_pct": 5.69,
+  "close_pct": 10.02,
+  "open_hand": 730697,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-04",
+  "code": "002630",
+  "name": "*ST华西",
+  "open_pct": 0.0,
+  "close_pct": 5.11,
+  "open_hand": 110968,
+  "seal_time": "09:48"
+ },
+ {
+  "date": "2026-06-04",
+  "code": "000100",
+  "name": "TCL科技",
+  "open_pct": 1.53,
+  "close_pct": 5.83,
+  "open_hand": 460807,
+  "seal_time": "10:03"
+ },
+ {
+  "date": "2026-06-05",
+  "code": "002717",
+  "name": "*ST岭南",
+  "open_pct": 4.72,
+  "close_pct": 4.72,
+  "open_hand": 374233,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-05",
+  "code": "600403",
+  "name": "大有能源",
+  "open_pct": 0.0,
+  "close_pct": 10.0,
+  "open_hand": 90998,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-06-05",
+  "code": "000725",
+  "name": "京东方Ａ",
+  "open_pct": 0.25,
+  "close_pct": 5.5,
+  "open_hand": 1107060,
+  "seal_time": "09:54"
+ },
+ {
+  "date": "2026-06-08",
+  "code": "002613",
+  "name": "北玻股份",
+  "open_pct": 5.24,
+  "close_pct": 10.08,
+  "open_hand": 92031,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-08",
+  "code": "002354",
+  "name": "天娱数科",
+  "open_pct": 6.61,
+  "close_pct": 10.06,
+  "open_hand": 143094,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-08",
+  "code": "002717",
+  "name": "*ST岭南",
+  "open_pct": 0.9,
+  "close_pct": 5.41,
+  "open_hand": 300636,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-06-08",
+  "code": "002421",
+  "name": "达实智能",
+  "open_pct": 0.0,
+  "close_pct": 9.98,
+  "open_hand": 256939,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-06-09",
+  "code": "002354",
+  "name": "天娱数科",
+  "open_pct": 5.73,
+  "close_pct": 9.96,
+  "open_hand": 218048,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-06-10",
+  "code": "600500",
+  "name": "中化国际",
+  "open_pct": 10.08,
+  "close_pct": 10.08,
+  "open_hand": 109947,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-10",
+  "code": "002354",
+  "name": "天娱数科",
+  "open_pct": 2.73,
+  "close_pct": 10.05,
+  "open_hand": 202027,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-06-12",
+  "code": "600500",
+  "name": "中化国际",
+  "open_pct": 9.57,
+  "close_pct": 9.99,
+  "open_hand": 594921,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-06-15",
+  "code": "601899",
+  "name": "紫金矿业",
+  "open_pct": 4.98,
+  "close_pct": 7.63,
+  "open_hand": 113165,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-15",
+  "code": "601975",
+  "name": "招商南油",
+  "open_pct": 10.1,
+  "close_pct": 10.1,
+  "open_hand": 136278,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-15",
+  "code": "600115",
+  "name": "中国东航",
+  "open_pct": 6.15,
+  "close_pct": 5.64,
+  "open_hand": 109945,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-15",
+  "code": "603993",
+  "name": "洛阳钼业",
+  "open_pct": 1.99,
+  "close_pct": 9.47,
+  "open_hand": 147543,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-06-15",
+  "code": "601958",
+  "name": "金钼股份",
+  "open_pct": 6.78,
+  "close_pct": 9.99,
+  "open_hand": 178550,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-06-15",
+  "code": "000630",
+  "name": "铜陵有色",
+  "open_pct": 2.82,
+  "close_pct": 7.89,
+  "open_hand": 278058,
+  "seal_time": "09:44"
+ },
+ {
+  "date": "2026-06-15",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": -4.9,
+  "close_pct": 4.9,
+  "open_hand": 120608,
+  "seal_time": "13:19"
+ },
+ {
+  "date": "2026-06-16",
+  "code": "002426",
+  "name": "胜利精密",
+  "open_pct": 2.07,
+  "close_pct": 6.22,
+  "open_hand": 94431,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-06-16",
+  "code": "601179",
+  "name": "中国西电",
+  "open_pct": 4.66,
+  "close_pct": 9.99,
+  "open_hand": 109143,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2026-06-17",
+  "code": "601636",
+  "name": "旗滨集团",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 222533,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-17",
+  "code": "600353",
+  "name": "旭光电子",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 107407,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-22",
+  "code": "600667",
+  "name": "太极实业",
+  "open_pct": 4.83,
+  "close_pct": 7.89,
+  "open_hand": 91061,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-22",
+  "code": "002354",
+  "name": "天娱数科",
+  "open_pct": 4.79,
+  "close_pct": 9.96,
+  "open_hand": 183117,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-06-23",
+  "code": "000751",
+  "name": "锌业股份",
+  "open_pct": 10.05,
+  "close_pct": 6.35,
+  "open_hand": 219760,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-23",
+  "code": "600172",
+  "name": "黄河旋风",
+  "open_pct": 8.76,
+  "close_pct": 9.99,
+  "open_hand": 157728,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-06-24",
+  "code": "002687",
+  "name": "乔治白",
+  "open_pct": 5.21,
+  "close_pct": 9.98,
+  "open_hand": 91189,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-06-24",
+  "code": "000566",
+  "name": "海南海药",
+  "open_pct": 6.13,
+  "close_pct": 10.05,
+  "open_hand": 273601,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-06-24",
+  "code": "600909",
+  "name": "华安证券",
+  "open_pct": -2.49,
+  "close_pct": 10.04,
+  "open_hand": 329301,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-06-24",
+  "code": "601872",
+  "name": "招商轮船",
+  "open_pct": 3.97,
+  "close_pct": 9.99,
+  "open_hand": 131932,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-06-24",
+  "code": "002580",
+  "name": "圣阳股份",
+  "open_pct": 2.98,
+  "close_pct": 10.0,
+  "open_hand": 186925,
+  "seal_time": "10:40"
+ },
+ {
+  "date": "2026-06-24",
+  "code": "605366",
+  "name": "宏柏新材",
+  "open_pct": 3.98,
+  "close_pct": 10.0,
+  "open_hand": 94212,
+  "seal_time": "10:53"
+ },
+ {
+  "date": "2026-06-24",
+  "code": "002167",
+  "name": "东方锆业",
+  "open_pct": 0.46,
+  "close_pct": 9.99,
+  "open_hand": 514739,
+  "seal_time": "13:01"
+ },
+ {
+  "date": "2026-06-24",
+  "code": "002068",
+  "name": "黑猫股份",
+  "open_pct": -2.69,
+  "close_pct": 6.56,
+  "open_hand": 107852,
+  "seal_time": "13:04"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "000967",
+  "name": "盈峰环境",
+  "open_pct": 2.18,
+  "close_pct": 7.17,
+  "open_hand": 280211,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "000021",
+  "name": "深科技",
+  "open_pct": 5.03,
+  "close_pct": 5.83,
+  "open_hand": 176539,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "600888",
+  "name": "新疆众和",
+  "open_pct": 5.8,
+  "close_pct": 10.03,
+  "open_hand": 169641,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "002068",
+  "name": "黑猫股份",
+  "open_pct": 8.9,
+  "close_pct": 10.01,
+  "open_hand": 170533,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "600176",
+  "name": "中国巨石",
+  "open_pct": 1.97,
+  "close_pct": 9.23,
+  "open_hand": 152161,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "002167",
+  "name": "东方锆业",
+  "open_pct": -0.19,
+  "close_pct": 6.1,
+  "open_hand": 262660,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "000823",
+  "name": "超声电子",
+  "open_pct": 6.25,
+  "close_pct": 9.99,
+  "open_hand": 179340,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "600531",
+  "name": "豫光金铅",
+  "open_pct": 0.0,
+  "close_pct": 7.99,
+  "open_hand": 116709,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "600584",
+  "name": "长电科技",
+  "open_pct": 5.6,
+  "close_pct": 10.0,
+  "open_hand": 203794,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "002452",
+  "name": "长高电气",
+  "open_pct": 1.82,
+  "close_pct": 6.68,
+  "open_hand": 93409,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "002185",
+  "name": "华天科技",
+  "open_pct": 1.91,
+  "close_pct": 6.77,
+  "open_hand": 304533,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "002254",
+  "name": "泰和新材",
+  "open_pct": 4.42,
+  "close_pct": 9.98,
+  "open_hand": 173031,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "002303",
+  "name": "美盈森",
+  "open_pct": 3.37,
+  "close_pct": 10.1,
+  "open_hand": 186055,
+  "seal_time": "09:59"
+ },
+ {
+  "date": "2026-06-25",
+  "code": "000066",
+  "name": "中国长城",
+  "open_pct": -1.05,
+  "close_pct": 7.74,
+  "open_hand": 141869,
+  "seal_time": "13:09"
+ },
+ {
+  "date": "2026-06-26",
+  "code": "605366",
+  "name": "宏柏新材",
+  "open_pct": 3.98,
+  "close_pct": 10.02,
+  "open_hand": 154865,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-26",
+  "code": "000823",
+  "name": "超声电子",
+  "open_pct": 10.01,
+  "close_pct": 10.01,
+  "open_hand": 107333,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-26",
+  "code": "000703",
+  "name": "恒逸石化",
+  "open_pct": 9.98,
+  "close_pct": 7.34,
+  "open_hand": 118693,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-26",
+  "code": "600667",
+  "name": "太极实业",
+  "open_pct": 3.87,
+  "close_pct": 6.2,
+  "open_hand": 272586,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-26",
+  "code": "002141",
+  "name": "贤丰控股",
+  "open_pct": 1.34,
+  "close_pct": 9.92,
+  "open_hand": 121000,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-06-26",
+  "code": "601636",
+  "name": "旗滨集团",
+  "open_pct": 0.24,
+  "close_pct": 6.95,
+  "open_hand": 95010,
+  "seal_time": "09:39"
+ },
+ {
+  "date": "2026-06-26",
+  "code": "002129",
+  "name": "TCL中环",
+  "open_pct": 0.59,
+  "close_pct": 10.03,
+  "open_hand": 117749,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-06-29",
+  "code": "000056",
+  "name": "*ST皇庭",
+  "open_pct": 4.83,
+  "close_pct": 4.83,
+  "open_hand": 214462,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-29",
+  "code": "601636",
+  "name": "旗滨集团",
+  "open_pct": 8.4,
+  "close_pct": 9.97,
+  "open_hand": 464220,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-29",
+  "code": "600552",
+  "name": "凯盛科技",
+  "open_pct": 4.7,
+  "close_pct": 6.35,
+  "open_hand": 174637,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-29",
+  "code": "600545",
+  "name": "卓郎智能",
+  "open_pct": 10.0,
+  "close_pct": 5.49,
+  "open_hand": 222787,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-29",
+  "code": "600667",
+  "name": "太极实业",
+  "open_pct": 3.57,
+  "close_pct": 7.89,
+  "open_hand": 378864,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-06-29",
+  "code": "002559",
+  "name": "亚威股份",
+  "open_pct": 1.54,
+  "close_pct": 5.61,
+  "open_hand": 161654,
+  "seal_time": "09:52"
+ },
+ {
+  "date": "2026-06-29",
+  "code": "600206",
+  "name": "有研新材",
+  "open_pct": -2.93,
+  "close_pct": 9.07,
+  "open_hand": 95001,
+  "seal_time": "10:01"
+ },
+ {
+  "date": "2026-06-29",
+  "code": "002674",
+  "name": "兴业科技",
+  "open_pct": 4.02,
+  "close_pct": 9.95,
+  "open_hand": 157443,
+  "seal_time": "14:06"
+ },
+ {
+  "date": "2026-06-30",
+  "code": "002638",
+  "name": "勤上股份",
+  "open_pct": 6.47,
+  "close_pct": 9.95,
+  "open_hand": 148373,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-06-30",
+  "code": "002407",
+  "name": "多氟多",
+  "open_pct": 9.05,
+  "close_pct": 10.01,
+  "open_hand": 339214,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-06-30",
+  "code": "600707",
+  "name": "彩虹股份",
+  "open_pct": -1.95,
+  "close_pct": 10.03,
+  "open_hand": 151087,
+  "seal_time": "09:47"
+ },
+ {
+  "date": "2026-06-30",
+  "code": "000021",
+  "name": "深科技",
+  "open_pct": 1.0,
+  "close_pct": 9.19,
+  "open_hand": 197742,
+  "seal_time": "10:14"
+ },
+ {
+  "date": "2026-06-30",
+  "code": "600545",
+  "name": "卓郎智能",
+  "open_pct": -2.94,
+  "close_pct": 7.48,
+  "open_hand": 180420,
+  "seal_time": "10:28"
+ },
+ {
+  "date": "2026-06-30",
+  "code": "600378",
+  "name": "昊华科技",
+  "open_pct": 4.73,
+  "close_pct": 10.0,
+  "open_hand": 129879,
+  "seal_time": "10:32"
+ },
+ {
+  "date": "2026-06-30",
+  "code": "002208",
+  "name": "合肥城建",
+  "open_pct": -0.98,
+  "close_pct": 10.01,
+  "open_hand": 91220,
+  "seal_time": "13:01"
+ },
+ {
+  "date": "2026-06-30",
+  "code": "000566",
+  "name": "海南海药",
+  "open_pct": 2.2,
+  "close_pct": 9.91,
+  "open_hand": 174904,
+  "seal_time": "14:41"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "002738",
+  "name": "中矿资源",
+  "open_pct": 9.0,
+  "close_pct": 10.0,
+  "open_hand": 123271,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "600180",
+  "name": "*ST瑞茂",
+  "open_pct": 4.8,
+  "close_pct": 4.8,
+  "open_hand": 295320,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "600076",
+  "name": "康欣新材",
+  "open_pct": 5.14,
+  "close_pct": 9.97,
+  "open_hand": 102404,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "002747",
+  "name": "埃斯顿",
+  "open_pct": 4.5,
+  "close_pct": 9.99,
+  "open_hand": 139942,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "002407",
+  "name": "多氟多",
+  "open_pct": 9.1,
+  "close_pct": 9.99,
+  "open_hand": 310857,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "002167",
+  "name": "东方锆业",
+  "open_pct": 1.13,
+  "close_pct": 10.01,
+  "open_hand": 157748,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "000100",
+  "name": "TCL科技",
+  "open_pct": 2.75,
+  "close_pct": 5.15,
+  "open_hand": 2367338,
+  "seal_time": "09:44"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "000620",
+  "name": "盈新发展",
+  "open_pct": 0.29,
+  "close_pct": 10.0,
+  "open_hand": 720293,
+  "seal_time": "10:01"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "000603",
+  "name": "盛达资源",
+  "open_pct": 4.98,
+  "close_pct": 10.0,
+  "open_hand": 98215,
+  "seal_time": "10:08"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "000566",
+  "name": "海南海药",
+  "open_pct": -1.8,
+  "close_pct": 10.02,
+  "open_hand": 176535,
+  "seal_time": "10:40"
+ },
+ {
+  "date": "2026-07-01",
+  "code": "688728",
+  "name": "格科微",
+  "open_pct": 6.94,
+  "close_pct": 20.01,
+  "open_hand": 112773,
+  "seal_time": "13:32"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "000711",
+  "name": "京蓝科技",
+  "open_pct": 5.03,
+  "close_pct": 5.03,
+  "open_hand": 344039,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "000566",
+  "name": "海南海药",
+  "open_pct": 9.11,
+  "close_pct": 10.02,
+  "open_hand": 517113,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "000639",
+  "name": "ST西王",
+  "open_pct": 5.17,
+  "close_pct": 5.17,
+  "open_hand": 135024,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "000601",
+  "name": "韶能股份",
+  "open_pct": 7.45,
+  "close_pct": 9.94,
+  "open_hand": 383838,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 2.96,
+  "close_pct": 5.19,
+  "open_hand": 165796,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "002542",
+  "name": "*ST中岩",
+  "open_pct": 4.2,
+  "close_pct": 5.04,
+  "open_hand": 106918,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "002458",
+  "name": "益生股份",
+  "open_pct": 7.72,
+  "close_pct": 10.06,
+  "open_hand": 301004,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "002326",
+  "name": "永太科技",
+  "open_pct": 3.73,
+  "close_pct": 7.61,
+  "open_hand": 197688,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "000520",
+  "name": "凤凰航运",
+  "open_pct": 5.12,
+  "close_pct": 10.0,
+  "open_hand": 158402,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "600641",
+  "name": "先导基电",
+  "open_pct": 10.01,
+  "close_pct": 10.01,
+  "open_hand": 255337,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "002559",
+  "name": "亚威股份",
+  "open_pct": 8.73,
+  "close_pct": 10.01,
+  "open_hand": 217687,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "002167",
+  "name": "东方锆业",
+  "open_pct": -3.17,
+  "close_pct": 7.29,
+  "open_hand": 128753,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "000536",
+  "name": "华映科技",
+  "open_pct": -1.08,
+  "close_pct": 10.03,
+  "open_hand": 123870,
+  "seal_time": "09:46"
+ },
+ {
+  "date": "2026-07-02",
+  "code": "601678",
+  "name": "滨化股份",
+  "open_pct": -2.71,
+  "close_pct": 10.0,
+  "open_hand": 179001,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "000711",
+  "name": "京蓝科技",
+  "open_pct": 3.39,
+  "close_pct": 4.99,
+  "open_hand": 314768,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "601010",
+  "name": "ST文峰",
+  "open_pct": 5.23,
+  "close_pct": 5.23,
+  "open_hand": 110615,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "000639",
+  "name": "ST西王",
+  "open_pct": 3.28,
+  "close_pct": 4.92,
+  "open_hand": 141482,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "002292",
+  "name": "奥飞娱乐",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 327660,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "000506",
+  "name": "招金黄金",
+  "open_pct": 5.08,
+  "close_pct": 9.99,
+  "open_hand": 178077,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "000595",
+  "name": "新能股份",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 144695,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "002542",
+  "name": "*ST中岩",
+  "open_pct": 4.8,
+  "close_pct": 4.8,
+  "open_hand": 146358,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "600489",
+  "name": "中金黄金",
+  "open_pct": 4.24,
+  "close_pct": 6.55,
+  "open_hand": 155507,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "000975",
+  "name": "山金国际",
+  "open_pct": 6.71,
+  "close_pct": 9.98,
+  "open_hand": 178765,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 4.93,
+  "close_pct": 4.93,
+  "open_hand": 263023,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "600988",
+  "name": "赤峰黄金",
+  "open_pct": 6.97,
+  "close_pct": 10.0,
+  "open_hand": 120678,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-03",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": 3.96,
+  "close_pct": 4.95,
+  "open_hand": 653484,
+  "seal_time": "10:42"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "601718",
+  "name": "ST际华",
+  "open_pct": 7.19,
+  "close_pct": 7.78,
+  "open_hand": 270276,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "000656",
+  "name": "金科股份",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 2762902,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "002245",
+  "name": "蔚蓝锂芯",
+  "open_pct": 7.87,
+  "close_pct": 9.98,
+  "open_hand": 148134,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "600187",
+  "name": "*ST国中",
+  "open_pct": 5.44,
+  "close_pct": 6.12,
+  "open_hand": 154056,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "002141",
+  "name": "贤丰控股",
+  "open_pct": 3.31,
+  "close_pct": 9.92,
+  "open_hand": 236188,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "002217",
+  "name": "ST合力泰",
+  "open_pct": -0.57,
+  "close_pct": 7.95,
+  "open_hand": 668920,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "002148",
+  "name": "北纬科技",
+  "open_pct": 3.66,
+  "close_pct": 6.55,
+  "open_hand": 90507,
+  "seal_time": "09:39"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": 0.0,
+  "close_pct": 9.91,
+  "open_hand": 291886,
+  "seal_time": "10:03"
+ },
+ {
+  "date": "2026-07-06",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 0.67,
+  "close_pct": 10.07,
+  "open_hand": 164325,
+  "seal_time": "13:32"
+ },
+ {
+  "date": "2026-07-07",
+  "code": "002457",
+  "name": "青龙管业",
+  "open_pct": 4.83,
+  "close_pct": 6.54,
+  "open_hand": 186365,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-07",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 1.22,
+  "close_pct": 9.76,
+  "open_hand": 232788,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-07",
+  "code": "002329",
+  "name": "皇氏集团",
+  "open_pct": 2.14,
+  "close_pct": 6.12,
+  "open_hand": 166851,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-07",
+  "code": "002607",
+  "name": "中公教育",
+  "open_pct": -4.31,
+  "close_pct": 8.13,
+  "open_hand": 745950,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-07-08",
+  "code": "600094",
+  "name": "大名城",
+  "open_pct": 9.11,
+  "close_pct": 9.9,
+  "open_hand": 125611,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-08",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 0.56,
+  "close_pct": 10.0,
+  "open_hand": 267076,
+  "seal_time": "09:39"
+ },
+ {
+  "date": "2026-07-09",
+  "code": "000838",
+  "name": "*ST发展",
+  "open_pct": 4.26,
+  "close_pct": 6.91,
+  "open_hand": 104215,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-09",
+  "code": "603137",
+  "name": "恒尚节能",
+  "open_pct": 5.67,
+  "close_pct": 10.0,
+  "open_hand": 105858,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-09",
+  "code": "603928",
+  "name": "兴业股份",
+  "open_pct": 3.91,
+  "close_pct": 10.02,
+  "open_hand": 91938,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-09",
+  "code": "000977",
+  "name": "浪潮信息",
+  "open_pct": 6.18,
+  "close_pct": 10.0,
+  "open_hand": 486062,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-07-09",
+  "code": "002490",
+  "name": "山东墨龙",
+  "open_pct": 5.6,
+  "close_pct": 10.04,
+  "open_hand": 93033,
+  "seal_time": "11:04"
+ },
+ {
+  "date": "2026-07-09",
+  "code": "000938",
+  "name": "紫光股份",
+  "open_pct": -0.86,
+  "close_pct": 6.13,
+  "open_hand": 388888,
+  "seal_time": "13:59"
+ },
+ {
+  "date": "2026-07-10",
+  "code": "002414",
+  "name": "高德红外",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 292137,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-10",
+  "code": "002185",
+  "name": "华天科技",
+  "open_pct": 9.99,
+  "close_pct": 6.66,
+  "open_hand": 362345,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-10",
+  "code": "603137",
+  "name": "恒尚节能",
+  "open_pct": 10.0,
+  "close_pct": 6.15,
+  "open_hand": 92703,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-10",
+  "code": "000938",
+  "name": "紫光股份",
+  "open_pct": 1.46,
+  "close_pct": 7.65,
+  "open_hand": 283952,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-10",
+  "code": "000887",
+  "name": "中鼎股份",
+  "open_pct": 4.1,
+  "close_pct": 10.0,
+  "open_hand": 99827,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-10",
+  "code": "600360",
+  "name": "华微电子",
+  "open_pct": -1.31,
+  "close_pct": 5.0,
+  "open_hand": 91735,
+  "seal_time": "09:44"
+ },
+ {
+  "date": "2026-07-10",
+  "code": "000892",
+  "name": "ST欢瑞",
+  "open_pct": 1.83,
+  "close_pct": 9.95,
+  "open_hand": 328921,
+  "seal_time": "10:04"
+ },
+ {
+  "date": "2026-07-13",
+  "code": "600428",
+  "name": "中远海特",
+  "open_pct": 1.78,
+  "close_pct": 9.23,
+  "open_hand": 96376,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-13",
+  "code": "601608",
+  "name": "中信重工",
+  "open_pct": 9.92,
+  "close_pct": 9.92,
+  "open_hand": 167578,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-13",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 4.15,
+  "close_pct": 10.09,
+  "open_hand": 407842,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-13",
+  "code": "002038",
+  "name": "双鹭药业",
+  "open_pct": -1.72,
+  "close_pct": 5.33,
+  "open_hand": 93251,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-13",
+  "code": "002115",
+  "name": "三维通信",
+  "open_pct": 4.93,
+  "close_pct": 5.94,
+  "open_hand": 176163,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-07-14",
+  "code": "002490",
+  "name": "山东墨龙",
+  "open_pct": 1.45,
+  "close_pct": 9.56,
+  "open_hand": 102385,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-14",
+  "code": "000989",
+  "name": "九芝堂",
+  "open_pct": 1.89,
+  "close_pct": 5.46,
+  "open_hand": 172392,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-14",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 2.43,
+  "close_pct": 9.97,
+  "open_hand": 492312,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-07-14",
+  "code": "600491",
+  "name": "ST龙元",
+  "open_pct": 0.0,
+  "close_pct": 9.76,
+  "open_hand": 299542,
+  "seal_time": "09:46"
+ },
+ {
+  "date": "2026-07-14",
+  "code": "000078",
+  "name": "ST海王",
+  "open_pct": 2.4,
+  "close_pct": 10.1,
+  "open_hand": 306444,
+  "seal_time": "09:48"
+ },
+ {
+  "date": "2026-07-14",
+  "code": "600428",
+  "name": "中远海特",
+  "open_pct": 1.63,
+  "close_pct": 7.74,
+  "open_hand": 138238,
+  "seal_time": "11:08"
+ },
+ {
+  "date": "2026-07-14",
+  "code": "600759",
+  "name": "ST洲际",
+  "open_pct": 3.73,
+  "close_pct": 10.07,
+  "open_hand": 212392,
+  "seal_time": "13:58"
+ },
+ {
+  "date": "2026-07-15",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 5.88,
+  "close_pct": 10.05,
+  "open_hand": 814577,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-15",
+  "code": "002141",
+  "name": "贤丰控股",
+  "open_pct": 9.22,
+  "close_pct": 10.0,
+  "open_hand": 270715,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-15",
+  "code": "603127",
+  "name": "昭衍新药",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 118958,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-07-15",
+  "code": "600844",
+  "name": "金煤科技",
+  "open_pct": 1.85,
+  "close_pct": 10.0,
+  "open_hand": 100585,
+  "seal_time": "10:10"
+ },
+ {
+  "date": "2026-07-15",
+  "code": "600227",
+  "name": "赤天化",
+  "open_pct": 1.13,
+  "close_pct": 10.19,
+  "open_hand": 94202,
+  "seal_time": "10:27"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": 7.11,
+  "close_pct": 9.88,
+  "open_hand": 341975,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 247432,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "002739",
+  "name": "儒意电影",
+  "open_pct": 6.93,
+  "close_pct": 10.02,
+  "open_hand": 638334,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "603127",
+  "name": "昭衍新药",
+  "open_pct": 1.9,
+  "close_pct": 5.2,
+  "open_hand": 157037,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "002141",
+  "name": "贤丰控股",
+  "open_pct": 3.21,
+  "close_pct": 5.35,
+  "open_hand": 273435,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "002726",
+  "name": "ST龙大",
+  "open_pct": 5.46,
+  "close_pct": 9.84,
+  "open_hand": 216273,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "000676",
+  "name": "智度股份",
+  "open_pct": 0.0,
+  "close_pct": 10.09,
+  "open_hand": 116394,
+  "seal_time": "09:46"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "002309",
+  "name": "中利集团",
+  "open_pct": 2.92,
+  "close_pct": 6.93,
+  "open_hand": 430785,
+  "seal_time": "10:39"
+ },
+ {
+  "date": "2026-07-16",
+  "code": "000566",
+  "name": "海南海药",
+  "open_pct": 3.11,
+  "close_pct": 10.1,
+  "open_hand": 368531,
+  "seal_time": "11:00"
+ },
+ {
+  "date": "2026-07-17",
+  "code": "002632",
+  "name": "道明光学",
+  "open_pct": 5.82,
+  "close_pct": 9.97,
+  "open_hand": 260275,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-17",
+  "code": "000676",
+  "name": "智度股份",
+  "open_pct": 6.91,
+  "close_pct": 9.97,
+  "open_hand": 329601,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-17",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 2.43,
+  "close_pct": 7.89,
+  "open_hand": 747504,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-17",
+  "code": "603567",
+  "name": "珍宝岛",
+  "open_pct": 4.01,
+  "close_pct": 10.04,
+  "open_hand": 92738,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-07-17",
+  "code": "002731",
+  "name": "002731",
+  "open_pct": -4.35,
+  "close_pct": 10.0,
+  "open_hand": 118006,
+  "seal_time": "13:36"
+ },
+ {
+  "date": "2026-07-17",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": 4.32,
+  "close_pct": 10.07,
+  "open_hand": 394783,
+  "seal_time": "14:27"
+ },
+ {
+  "date": "2026-07-20",
+  "code": "001258",
+  "name": "立新能源",
+  "open_pct": 6.89,
+  "close_pct": 10.04,
+  "open_hand": 207437,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-20",
+  "code": "000601",
+  "name": "韶能股份",
+  "open_pct": 0.15,
+  "close_pct": 8.8,
+  "open_hand": 97978,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-20",
+  "code": "600744",
+  "name": "华银电力",
+  "open_pct": 8.39,
+  "close_pct": 10.07,
+  "open_hand": 152291,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-20",
+  "code": "600095",
+  "name": "湘财股份",
+  "open_pct": 2.3,
+  "close_pct": 4.95,
+  "open_hand": 147811,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2026-07-20",
+  "code": "601016",
+  "name": "节能风电",
+  "open_pct": -2.29,
+  "close_pct": 8.29,
+  "open_hand": 167764,
+  "seal_time": "10:27"
+ },
+ {
+  "date": "2026-07-20",
+  "code": "002310",
+  "name": "东方新能",
+  "open_pct": -2.1,
+  "close_pct": 7.14,
+  "open_hand": 135760,
+  "seal_time": "13:28"
+ },
+ {
+  "date": "2026-07-20",
+  "code": "600227",
+  "name": "赤天化",
+  "open_pct": -1.96,
+  "close_pct": 10.13,
+  "open_hand": 213319,
+  "seal_time": "14:55"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "000815",
+  "name": "美利云",
+  "open_pct": 9.9,
+  "close_pct": 9.98,
+  "open_hand": 240468,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "001258",
+  "name": "立新能源",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 314088,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "002542",
+  "name": "*ST中岩",
+  "open_pct": 0.0,
+  "close_pct": 6.21,
+  "open_hand": 190719,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "600126",
+  "name": "杭钢股份",
+  "open_pct": 1.12,
+  "close_pct": 8.19,
+  "open_hand": 163506,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "000889",
+  "name": "中嘉博创",
+  "open_pct": 2.32,
+  "close_pct": 10.14,
+  "open_hand": 132538,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "600821",
+  "name": "金开新能",
+  "open_pct": 4.49,
+  "close_pct": 7.85,
+  "open_hand": 159610,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 1.25,
+  "close_pct": 5.77,
+  "open_hand": 147496,
+  "seal_time": "10:19"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "000938",
+  "name": "紫光股份",
+  "open_pct": 0.03,
+  "close_pct": 10.0,
+  "open_hand": 293702,
+  "seal_time": "11:29"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "600744",
+  "name": "华银电力",
+  "open_pct": 6.71,
+  "close_pct": 10.06,
+  "open_hand": 250283,
+  "seal_time": "13:22"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "000767",
+  "name": "晋控电力",
+  "open_pct": 2.39,
+  "close_pct": 6.12,
+  "open_hand": 472785,
+  "seal_time": "14:09"
+ },
+ {
+  "date": "2026-07-21",
+  "code": "600578",
+  "name": "京能电力",
+  "open_pct": 0.17,
+  "close_pct": 6.82,
+  "open_hand": 152672,
+  "seal_time": "14:22"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "002197",
+  "name": "证通电子",
+  "open_pct": 8.36,
+  "close_pct": 9.94,
+  "open_hand": 152003,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "000815",
+  "name": "美利云",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 394267,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "603118",
+  "name": "共进股份",
+  "open_pct": 7.03,
+  "close_pct": 9.98,
+  "open_hand": 239118,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "002156",
+  "name": "通富微电",
+  "open_pct": 3.48,
+  "close_pct": 8.08,
+  "open_hand": 180298,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "000889",
+  "name": "中嘉博创",
+  "open_pct": 9.47,
+  "close_pct": 5.0,
+  "open_hand": 231384,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "000938",
+  "name": "紫光股份",
+  "open_pct": 3.93,
+  "close_pct": 8.3,
+  "open_hand": 546903,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "001258",
+  "name": "立新能源",
+  "open_pct": 8.89,
+  "close_pct": 9.99,
+  "open_hand": 295265,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "002396",
+  "name": "星网锐捷",
+  "open_pct": -4.59,
+  "close_pct": 9.43,
+  "open_hand": 171938,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": -4.28,
+  "close_pct": 10.03,
+  "open_hand": 98327,
+  "seal_time": "10:16"
+ },
+ {
+  "date": "2026-07-22",
+  "code": "600744",
+  "name": "华银电力",
+  "open_pct": -4.71,
+  "close_pct": 9.97,
+  "open_hand": 190916,
+  "seal_time": "14:07"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "600936",
+  "name": "北投科技",
+  "open_pct": 2.05,
+  "close_pct": 4.92,
+  "open_hand": 111040,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "001258",
+  "name": "立新能源",
+  "open_pct": 9.72,
+  "close_pct": 9.99,
+  "open_hand": 257639,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "600726",
+  "name": "华电能源",
+  "open_pct": 1.21,
+  "close_pct": 5.76,
+  "open_hand": 312675,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "002197",
+  "name": "证通电子",
+  "open_pct": 0.43,
+  "close_pct": 10.04,
+  "open_hand": 241777,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "000815",
+  "name": "美利云",
+  "open_pct": 2.11,
+  "close_pct": 9.98,
+  "open_hand": 266000,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "002141",
+  "name": "贤丰控股",
+  "open_pct": 1.35,
+  "close_pct": 7.16,
+  "open_hand": 124986,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "000603",
+  "name": "盛达资源",
+  "open_pct": 3.85,
+  "close_pct": 10.01,
+  "open_hand": 98351,
+  "seal_time": "10:11"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "600722",
+  "name": "金牛化工",
+  "open_pct": 0.0,
+  "close_pct": 9.99,
+  "open_hand": 127140,
+  "seal_time": "10:59"
+ },
+ {
+  "date": "2026-07-23",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 2.55,
+  "close_pct": 9.99,
+  "open_hand": 350935,
+  "seal_time": "13:53"
+ },
+ {
+  "date": "2026-07-24",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 521895,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-24",
+  "code": "601678",
+  "name": "滨化股份",
+  "open_pct": 9.32,
+  "close_pct": 5.14,
+  "open_hand": 300993,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-24",
+  "code": "001258",
+  "name": "立新能源",
+  "open_pct": 7.27,
+  "close_pct": 7.6,
+  "open_hand": 257185,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-24",
+  "code": "000595",
+  "name": "新能股份",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 259402,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-24",
+  "code": "002083",
+  "name": "孚日股份",
+  "open_pct": 5.06,
+  "close_pct": 10.03,
+  "open_hand": 209680,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-24",
+  "code": "002298",
+  "name": "中电鑫龙",
+  "open_pct": 5.03,
+  "close_pct": 10.05,
+  "open_hand": 167809,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-24",
+  "code": "000779",
+  "name": "甘咨询",
+  "open_pct": -1.38,
+  "close_pct": 6.28,
+  "open_hand": 103349,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-24",
+  "code": "002218",
+  "name": "拓日新能",
+  "open_pct": 2.36,
+  "close_pct": 9.95,
+  "open_hand": 176188,
+  "seal_time": "11:28"
+ },
+ {
+  "date": "2026-07-27",
+  "code": "000533",
+  "name": "顺钠股份",
+  "open_pct": 5.65,
+  "close_pct": 10.05,
+  "open_hand": 281264,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-27",
+  "code": "000670",
+  "name": "盈方微",
+  "open_pct": 1.74,
+  "close_pct": 9.31,
+  "open_hand": 103421,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-27",
+  "code": "600617",
+  "name": "国新能源",
+  "open_pct": 3.24,
+  "close_pct": 10.03,
+  "open_hand": 192112,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-27",
+  "code": "001258",
+  "name": "立新能源",
+  "open_pct": -0.08,
+  "close_pct": 9.98,
+  "open_hand": 245904,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-27",
+  "code": "002300",
+  "name": "太阳电缆",
+  "open_pct": -1.97,
+  "close_pct": 5.07,
+  "open_hand": 134014,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-07-27",
+  "code": "002498",
+  "name": "汉缆股份",
+  "open_pct": -0.92,
+  "close_pct": 9.23,
+  "open_hand": 240506,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-07-27",
+  "code": "002388",
+  "name": "新亚制程",
+  "open_pct": 2.75,
+  "close_pct": 10.09,
+  "open_hand": 124909,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-07-27",
+  "code": "601678",
+  "name": "滨化股份",
+  "open_pct": 2.75,
+  "close_pct": 7.95,
+  "open_hand": 174478,
+  "seal_time": "09:55"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "603567",
+  "name": "珍宝岛",
+  "open_pct": -1.71,
+  "close_pct": 6.83,
+  "open_hand": 93086,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "002173",
+  "name": "创新医疗",
+  "open_pct": 9.96,
+  "close_pct": 10.0,
+  "open_hand": 297116,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "000566",
+  "name": "海南海药",
+  "open_pct": 5.66,
+  "close_pct": 10.0,
+  "open_hand": 305216,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "002309",
+  "name": "中利集团",
+  "open_pct": 5.56,
+  "close_pct": 10.13,
+  "open_hand": 857110,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "002969",
+  "name": "嘉美包装",
+  "open_pct": 4.71,
+  "close_pct": 10.03,
+  "open_hand": 96746,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "000428",
+  "name": "华天酒店",
+  "open_pct": 2.4,
+  "close_pct": 9.88,
+  "open_hand": 97610,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "002310",
+  "name": "东方新能",
+  "open_pct": 1.66,
+  "close_pct": 9.96,
+  "open_hand": 348196,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "002195",
+  "name": "岩山科技",
+  "open_pct": -1.61,
+  "close_pct": 9.98,
+  "open_hand": 103482,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "002388",
+  "name": "新亚制程",
+  "open_pct": 5.0,
+  "close_pct": 10.0,
+  "open_hand": 182028,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "002211",
+  "name": "ST宏达",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 110276,
+  "seal_time": "09:49"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "600775",
+  "name": "南京熊猫",
+  "open_pct": 4.14,
+  "close_pct": 9.99,
+  "open_hand": 101541,
+  "seal_time": "09:52"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "000533",
+  "name": "顺钠股份",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 299349,
+  "seal_time": "10:39"
+ },
+ {
+  "date": "2026-07-28",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": -1.85,
+  "close_pct": 5.74,
+  "open_hand": 93819,
+  "seal_time": "11:04"
+ },
+ {
+  "date": "2026-07-29",
+  "code": "000839",
+  "name": "国安股份",
+  "open_pct": 10.11,
+  "close_pct": 5.62,
+  "open_hand": 237884,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-29",
+  "code": "002212",
+  "name": "天融信",
+  "open_pct": 5.5,
+  "close_pct": 10.0,
+  "open_hand": 279307,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-29",
+  "code": "000428",
+  "name": "华天酒店",
+  "open_pct": 10.08,
+  "close_pct": 10.08,
+  "open_hand": 281576,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-07-29",
+  "code": "002607",
+  "name": "中公教育",
+  "open_pct": 2.65,
+  "close_pct": 10.05,
+  "open_hand": 247280,
+  "seal_time": "09:40"
+ },
+ {
+  "date": "2026-07-29",
+  "code": "000533",
+  "name": "顺钠股份",
+  "open_pct": -6.75,
+  "close_pct": 4.93,
+  "open_hand": 193680,
+  "seal_time": "09:44"
+ },
+ {
+  "date": "2026-07-29",
+  "code": "600693",
+  "name": "东百集团",
+  "open_pct": 3.95,
+  "close_pct": 9.99,
+  "open_hand": 161062,
+  "seal_time": "09:57"
+ },
+ {
+  "date": "2026-07-29",
+  "code": "600881",
+  "name": "亚泰集团",
+  "open_pct": -2.76,
+  "close_pct": 4.42,
+  "open_hand": 192723,
+  "seal_time": "10:29"
+ },
+ {
+  "date": "2026-07-30",
+  "code": "600722",
+  "name": "金牛化工",
+  "open_pct": 0.98,
+  "close_pct": 6.77,
+  "open_hand": 92869,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-30",
+  "code": "003032",
+  "name": "传智教育",
+  "open_pct": 7.14,
+  "close_pct": 10.03,
+  "open_hand": 215323,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-30",
+  "code": "000636",
+  "name": "风华高科",
+  "open_pct": 2.44,
+  "close_pct": 6.29,
+  "open_hand": 236169,
+  "seal_time": "14:04"
+ },
+ {
+  "date": "2026-07-31",
+  "code": "002827",
+  "name": "高争民爆",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 99238,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-31",
+  "code": "002686",
+  "name": "亿利达",
+  "open_pct": 2.93,
+  "close_pct": 6.54,
+  "open_hand": 135676,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-07-31",
+  "code": "003032",
+  "name": "传智教育",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 237435,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-07-31",
+  "code": "300996",
+  "name": "普联软件",
+  "open_pct": 0.52,
+  "close_pct": 19.97,
+  "open_hand": 103808,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2026-07-31",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": -0.69,
+  "close_pct": 10.03,
+  "open_hand": 190528,
+  "seal_time": "11:05"
+ },
+ {
+  "date": "2026-08-03",
+  "code": "002354",
+  "name": "天娱数科",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 903207,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-03",
+  "code": "000826",
+  "name": "*ST启环",
+  "open_pct": 4.05,
+  "close_pct": 5.78,
+  "open_hand": 207956,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-03",
+  "code": "002421",
+  "name": "达实智能",
+  "open_pct": 2.44,
+  "close_pct": 10.1,
+  "open_hand": 251845,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-03",
+  "code": "000967",
+  "name": "盈峰环境",
+  "open_pct": 4.84,
+  "close_pct": 10.06,
+  "open_hand": 242047,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-03",
+  "code": "000815",
+  "name": "美利云",
+  "open_pct": 4.74,
+  "close_pct": 10.01,
+  "open_hand": 128014,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-08-03",
+  "code": "000820",
+  "name": "ST节能",
+  "open_pct": 9.94,
+  "close_pct": 9.94,
+  "open_hand": 166700,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-08-03",
+  "code": "002131",
+  "name": "利欧股份",
+  "open_pct": 7.3,
+  "close_pct": 10.09,
+  "open_hand": 1979693,
+  "seal_time": "10:08"
+ },
+ {
+  "date": "2026-08-03",
+  "code": "600376",
+  "name": "首开股份",
+  "open_pct": -4.23,
+  "close_pct": 4.98,
+  "open_hand": 175351,
+  "seal_time": "14:43"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "002131",
+  "name": "利欧股份",
+  "open_pct": 2.92,
+  "close_pct": 5.85,
+  "open_hand": 1616575,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "600815",
+  "name": "厦工股份",
+  "open_pct": 5.0,
+  "close_pct": 9.06,
+  "open_hand": 166027,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "000815",
+  "name": "美利云",
+  "open_pct": 7.78,
+  "close_pct": 10.0,
+  "open_hand": 284640,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "600468",
+  "name": "百利电气",
+  "open_pct": 3.54,
+  "close_pct": 8.04,
+  "open_hand": 120907,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "603106",
+  "name": "恒银科技",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 174791,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 3.16,
+  "close_pct": 5.54,
+  "open_hand": 250100,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "000595",
+  "name": "新能股份",
+  "open_pct": 9.9,
+  "close_pct": 10.07,
+  "open_hand": 193658,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "003032",
+  "name": "传智教育",
+  "open_pct": 9.91,
+  "close_pct": 10.01,
+  "open_hand": 263402,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "601700",
+  "name": "风范股份",
+  "open_pct": 8.18,
+  "close_pct": 10.04,
+  "open_hand": 141494,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "000967",
+  "name": "盈峰环境",
+  "open_pct": 3.01,
+  "close_pct": 5.21,
+  "open_hand": 339031,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "002421",
+  "name": "达实智能",
+  "open_pct": 9.18,
+  "close_pct": 10.13,
+  "open_hand": 518569,
+  "seal_time": "09:52"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "000533",
+  "name": "顺钠股份",
+  "open_pct": 4.63,
+  "close_pct": 10.04,
+  "open_hand": 209957,
+  "seal_time": "10:09"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "002361",
+  "name": "神剑股份",
+  "open_pct": 2.78,
+  "close_pct": 10.01,
+  "open_hand": 104774,
+  "seal_time": "10:25"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "002354",
+  "name": "天娱数科",
+  "open_pct": 1.82,
+  "close_pct": 10.06,
+  "open_hand": 461613,
+  "seal_time": "13:46"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "600103",
+  "name": "XD青山纸",
+  "open_pct": 2.4,
+  "close_pct": 5.48,
+  "open_hand": 147104,
+  "seal_time": "13:49"
+ },
+ {
+  "date": "2026-08-04",
+  "code": "000820",
+  "name": "ST节能",
+  "open_pct": -1.81,
+  "close_pct": 10.08,
+  "open_hand": 132220,
+  "seal_time": "14:36"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "601700",
+  "name": "风范股份",
+  "open_pct": 9.97,
+  "close_pct": 9.97,
+  "open_hand": 204739,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "003032",
+  "name": "传智教育",
+  "open_pct": 9.94,
+  "close_pct": 10.04,
+  "open_hand": 191257,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "002428",
+  "name": "云南锗业",
+  "open_pct": 9.99,
+  "close_pct": 10.0,
+  "open_hand": 182635,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "600892",
+  "name": "大晟文化",
+  "open_pct": 6.61,
+  "close_pct": 10.05,
+  "open_hand": 181437,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "002303",
+  "name": "美盈森",
+  "open_pct": 5.5,
+  "close_pct": 6.52,
+  "open_hand": 139612,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "002579",
+  "name": "中京电子",
+  "open_pct": 4.07,
+  "close_pct": 10.0,
+  "open_hand": 132738,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "600721",
+  "name": "百花医药",
+  "open_pct": 9.97,
+  "close_pct": 9.97,
+  "open_hand": 195174,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "002348",
+  "name": "高乐股份",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 177220,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "600667",
+  "name": "太极实业",
+  "open_pct": 0.29,
+  "close_pct": 7.58,
+  "open_hand": 187604,
+  "seal_time": "09:41"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "000981",
+  "name": "山子高科",
+  "open_pct": 0.69,
+  "close_pct": 10.07,
+  "open_hand": 370354,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "600396",
+  "name": "华电辽能",
+  "open_pct": 0.49,
+  "close_pct": 7.09,
+  "open_hand": 134626,
+  "seal_time": "10:01"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "002185",
+  "name": "华天科技",
+  "open_pct": 0.13,
+  "close_pct": 6.83,
+  "open_hand": 208950,
+  "seal_time": "11:00"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "600487",
+  "name": "亨通光电",
+  "open_pct": -4.22,
+  "close_pct": 8.24,
+  "open_hand": 174211,
+  "seal_time": "11:04"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "600522",
+  "name": "中天科技",
+  "open_pct": -3.14,
+  "close_pct": 6.88,
+  "open_hand": 136735,
+  "seal_time": "11:13"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "002491",
+  "name": "通鼎互联",
+  "open_pct": -2.05,
+  "close_pct": 10.0,
+  "open_hand": 93043,
+  "seal_time": "11:14"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "600105",
+  "name": "永鼎股份",
+  "open_pct": -3.73,
+  "close_pct": 6.59,
+  "open_hand": 203294,
+  "seal_time": "11:16"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "601138",
+  "name": "工业富联",
+  "open_pct": -1.55,
+  "close_pct": 9.99,
+  "open_hand": 104156,
+  "seal_time": "13:01"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "002384",
+  "name": "东山精密",
+  "open_pct": -9.54,
+  "close_pct": 5.44,
+  "open_hand": 142352,
+  "seal_time": "13:04"
+ },
+ {
+  "date": "2026-08-05",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": -0.78,
+  "close_pct": 4.96,
+  "open_hand": 236316,
+  "seal_time": "14:49"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "002425",
+  "name": "凯撒文化",
+  "open_pct": 10.09,
+  "close_pct": 10.09,
+  "open_hand": 101072,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "601700",
+  "name": "风范股份",
+  "open_pct": 9.06,
+  "close_pct": 9.98,
+  "open_hand": 580473,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "000975",
+  "name": "山金国际",
+  "open_pct": 5.28,
+  "close_pct": 5.12,
+  "open_hand": 122987,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "000506",
+  "name": "招金黄金",
+  "open_pct": 7.04,
+  "close_pct": 5.51,
+  "open_hand": 120885,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "002721",
+  "name": "金一文化",
+  "open_pct": 10.11,
+  "close_pct": 10.11,
+  "open_hand": 198378,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "000603",
+  "name": "盛达资源",
+  "open_pct": 9.98,
+  "close_pct": 7.38,
+  "open_hand": 124014,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "600397",
+  "name": "江钨装备",
+  "open_pct": 7.49,
+  "close_pct": 10.03,
+  "open_hand": 135455,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "000657",
+  "name": "中钨高新",
+  "open_pct": 7.0,
+  "close_pct": 8.83,
+  "open_hand": 130061,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "300615",
+  "name": "欣天科技",
+  "open_pct": 19.91,
+  "close_pct": 19.97,
+  "open_hand": 262323,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "600892",
+  "name": "大晟文化",
+  "open_pct": 10.1,
+  "close_pct": 10.1,
+  "open_hand": 247288,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "600721",
+  "name": "百花医药",
+  "open_pct": 9.53,
+  "close_pct": 9.99,
+  "open_hand": 299915,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "002649",
+  "name": "博彦科技",
+  "open_pct": 5.07,
+  "close_pct": 10.04,
+  "open_hand": 165167,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "002428",
+  "name": "云南锗业",
+  "open_pct": 7.6,
+  "close_pct": 10.0,
+  "open_hand": 230006,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "002792",
+  "name": "通宇通讯",
+  "open_pct": 6.31,
+  "close_pct": 9.99,
+  "open_hand": 94413,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "002579",
+  "name": "中京电子",
+  "open_pct": 3.93,
+  "close_pct": 7.32,
+  "open_hand": 161023,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "600206",
+  "name": "有研新材",
+  "open_pct": 2.49,
+  "close_pct": 10.0,
+  "open_hand": 126676,
+  "seal_time": "09:51"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "600601",
+  "name": "方正科技",
+  "open_pct": -2.35,
+  "close_pct": 9.96,
+  "open_hand": 106645,
+  "seal_time": "10:09"
+ },
+ {
+  "date": "2026-08-06",
+  "code": "600549",
+  "name": "厦门钨业",
+  "open_pct": 4.0,
+  "close_pct": 6.98,
+  "open_hand": 96630,
+  "seal_time": "10:10"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "002721",
+  "name": "金一文化",
+  "open_pct": 9.86,
+  "close_pct": 4.76,
+  "open_hand": 384459,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "603228",
+  "name": "景旺电子",
+  "open_pct": 8.5,
+  "close_pct": 10.0,
+  "open_hand": 102624,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "600397",
+  "name": "江钨装备",
+  "open_pct": 7.28,
+  "close_pct": 9.0,
+  "open_hand": 251121,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "601101",
+  "name": "昊华能源",
+  "open_pct": 5.74,
+  "close_pct": 6.13,
+  "open_hand": 119828,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "002194",
+  "name": "武汉凡谷",
+  "open_pct": 3.96,
+  "close_pct": 10.01,
+  "open_hand": 172273,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "600721",
+  "name": "百花医药",
+  "open_pct": 6.99,
+  "close_pct": 10.02,
+  "open_hand": 277421,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "600206",
+  "name": "有研新材",
+  "open_pct": 5.05,
+  "close_pct": 10.0,
+  "open_hand": 94583,
+  "seal_time": "10:00"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "002428",
+  "name": "云南锗业",
+  "open_pct": 6.62,
+  "close_pct": 10.0,
+  "open_hand": 145688,
+  "seal_time": "10:10"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "600601",
+  "name": "方正科技",
+  "open_pct": 1.97,
+  "close_pct": 10.0,
+  "open_hand": 294340,
+  "seal_time": "10:17"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "002579",
+  "name": "中京电子",
+  "open_pct": -1.65,
+  "close_pct": 8.76,
+  "open_hand": 103007,
+  "seal_time": "10:20"
+ },
+ {
+  "date": "2026-08-07",
+  "code": "000657",
+  "name": "中钨高新",
+  "open_pct": -0.05,
+  "close_pct": 7.22,
+  "open_hand": 108181,
+  "seal_time": "10:23"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "002437",
+  "name": "誉衡药业",
+  "open_pct": 5.45,
+  "close_pct": 9.94,
+  "open_hand": 830854,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "600267",
+  "name": "海正药业",
+  "open_pct": 5.8,
+  "close_pct": 8.62,
+  "open_hand": 181471,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "002900",
+  "name": "哈三联",
+  "open_pct": 6.08,
+  "close_pct": 10.01,
+  "open_hand": 108245,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 9.94,
+  "close_pct": 9.94,
+  "open_hand": 184658,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "001258",
+  "name": "立新能源",
+  "open_pct": 1.98,
+  "close_pct": 10.03,
+  "open_hand": 205254,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "002589",
+  "name": "瑞康医药",
+  "open_pct": 4.28,
+  "close_pct": 9.87,
+  "open_hand": 420479,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "000657",
+  "name": "中钨高新",
+  "open_pct": 2.97,
+  "close_pct": 8.64,
+  "open_hand": 93169,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "002141",
+  "name": "贤丰控股",
+  "open_pct": 0.16,
+  "close_pct": 9.98,
+  "open_hand": 278964,
+  "seal_time": "09:59"
+ },
+ {
+  "date": "2026-08-10",
+  "code": "000506",
+  "name": "招金黄金",
+  "open_pct": 0.77,
+  "close_pct": 9.98,
+  "open_hand": 100182,
+  "seal_time": "13:53"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "000802",
+  "name": "北京文化",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 341005,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "002329",
+  "name": "皇氏集团",
+  "open_pct": 6.63,
+  "close_pct": 10.09,
+  "open_hand": 251219,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "002458",
+  "name": "益生股份",
+  "open_pct": 6.61,
+  "close_pct": 5.31,
+  "open_hand": 164338,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "603188",
+  "name": "亚邦股份",
+  "open_pct": 7.21,
+  "close_pct": 9.91,
+  "open_hand": 128644,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "600721",
+  "name": "百花医药",
+  "open_pct": 10.01,
+  "close_pct": 10.01,
+  "open_hand": 606220,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "002248",
+  "name": "华东数控",
+  "open_pct": 8.86,
+  "close_pct": 10.05,
+  "open_hand": 180615,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "000636",
+  "name": "风华高科",
+  "open_pct": -1.33,
+  "close_pct": 6.73,
+  "open_hand": 96801,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "000859",
+  "name": "国风新材",
+  "open_pct": 0.31,
+  "close_pct": 9.97,
+  "open_hand": 105068,
+  "seal_time": "09:44"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 3.19,
+  "close_pct": 9.97,
+  "open_hand": 901233,
+  "seal_time": "09:46"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "001258",
+  "name": "立新能源",
+  "open_pct": -3.31,
+  "close_pct": 10.01,
+  "open_hand": 250365,
+  "seal_time": "10:09"
+ },
+ {
+  "date": "2026-08-11",
+  "code": "000537",
+  "name": "绿发电力",
+  "open_pct": 1.92,
+  "close_pct": 5.41,
+  "open_hand": 133311,
+  "seal_time": "10:11"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "000802",
+  "name": "北京文化",
+  "open_pct": 10.06,
+  "close_pct": 10.06,
+  "open_hand": 408906,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "002229",
+  "name": "鸿博股份",
+  "open_pct": 9.2,
+  "close_pct": 9.97,
+  "open_hand": 203787,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "002031",
+  "name": "巨轮智能",
+  "open_pct": 7.71,
+  "close_pct": 9.93,
+  "open_hand": 1256150,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "002047",
+  "name": "宝鹰股份",
+  "open_pct": 7.58,
+  "close_pct": 10.11,
+  "open_hand": 164482,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "600721",
+  "name": "百花医药",
+  "open_pct": 4.94,
+  "close_pct": 10.04,
+  "open_hand": 291404,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "002248",
+  "name": "华东数控",
+  "open_pct": 5.88,
+  "close_pct": 10.04,
+  "open_hand": 208314,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "600162",
+  "name": "香江控股",
+  "open_pct": 9.56,
+  "close_pct": 10.02,
+  "open_hand": 194698,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "002329",
+  "name": "皇氏集团",
+  "open_pct": 2.09,
+  "close_pct": 9.95,
+  "open_hand": 276488,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 0.0,
+  "close_pct": 6.53,
+  "open_hand": 513908,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "002585",
+  "name": "双星新材",
+  "open_pct": 4.56,
+  "close_pct": 5.51,
+  "open_hand": 315059,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "600667",
+  "name": "太极实业",
+  "open_pct": 3.77,
+  "close_pct": 7.12,
+  "open_hand": 396076,
+  "seal_time": "09:45"
+ },
+ {
+  "date": "2026-08-12",
+  "code": "600881",
+  "name": "亚泰集团",
+  "open_pct": 1.6,
+  "close_pct": 10.16,
+  "open_hand": 225553,
+  "seal_time": "13:05"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "000802",
+  "name": "北京文化",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 705980,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "002329",
+  "name": "皇氏集团",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 421369,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "000936",
+  "name": "华西股份",
+  "open_pct": 9.9,
+  "close_pct": 10.07,
+  "open_hand": 207192,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "000887",
+  "name": "中鼎股份",
+  "open_pct": 9.94,
+  "close_pct": 9.98,
+  "open_hand": 325450,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "603887",
+  "name": "城地香江",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 102204,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 10.07,
+  "close_pct": 10.07,
+  "open_hand": 118882,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "002047",
+  "name": "宝鹰股份",
+  "open_pct": 9.18,
+  "close_pct": 7.14,
+  "open_hand": 258426,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "002172",
+  "name": "澳洋健康",
+  "open_pct": 10.13,
+  "close_pct": 10.13,
+  "open_hand": 153321,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "002229",
+  "name": "鸿博股份",
+  "open_pct": 7.28,
+  "close_pct": 5.73,
+  "open_hand": 538957,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "002400",
+  "name": "省广集团",
+  "open_pct": 2.05,
+  "close_pct": 8.46,
+  "open_hand": 411800,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "600881",
+  "name": "亚泰集团",
+  "open_pct": 4.37,
+  "close_pct": 10.19,
+  "open_hand": 597217,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "002437",
+  "name": "誉衡药业",
+  "open_pct": -3.37,
+  "close_pct": 10.1,
+  "open_hand": 435199,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2026-08-13",
+  "code": "600491",
+  "name": "ST龙元",
+  "open_pct": -2.94,
+  "close_pct": 10.29,
+  "open_hand": 144489,
+  "seal_time": "10:25"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "002724",
+  "name": "海洋王",
+  "open_pct": 9.74,
+  "close_pct": 10.06,
+  "open_hand": 138377,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "002172",
+  "name": "澳洋健康",
+  "open_pct": 9.93,
+  "close_pct": 9.93,
+  "open_hand": 114565,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "603330",
+  "name": "天洋新材",
+  "open_pct": 4.94,
+  "close_pct": 9.99,
+  "open_hand": 155515,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "000936",
+  "name": "华西股份",
+  "open_pct": 9.94,
+  "close_pct": 9.94,
+  "open_hand": 116705,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "603118",
+  "name": "共进股份",
+  "open_pct": 2.51,
+  "close_pct": 10.03,
+  "open_hand": 157519,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "300404",
+  "name": "博济医药",
+  "open_pct": 12.25,
+  "close_pct": 20.0,
+  "open_hand": 191007,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "002437",
+  "name": "誉衡药业",
+  "open_pct": 4.24,
+  "close_pct": 6.59,
+  "open_hand": 886165,
+  "seal_time": "09:43"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "300862",
+  "name": "蓝盾光电",
+  "open_pct": 14.18,
+  "close_pct": 19.99,
+  "open_hand": 191579,
+  "seal_time": "10:13"
+ },
+ {
+  "date": "2026-08-14",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 974786,
+  "seal_time": "10:16"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "603118",
+  "name": "共进股份",
+  "open_pct": 9.68,
+  "close_pct": 10.02,
+  "open_hand": 305555,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "600613",
+  "name": "神奇制药",
+  "open_pct": 7.64,
+  "close_pct": 9.98,
+  "open_hand": 310699,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 3.97,
+  "close_pct": 10.02,
+  "open_hand": 1112980,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "600353",
+  "name": "旭光电子",
+  "open_pct": 6.35,
+  "close_pct": 9.99,
+  "open_hand": 105601,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "600186",
+  "name": "莲花控股",
+  "open_pct": 4.99,
+  "close_pct": 9.23,
+  "open_hand": 415527,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "002724",
+  "name": "海洋王",
+  "open_pct": 2.95,
+  "close_pct": 5.9,
+  "open_hand": 109227,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "002172",
+  "name": "澳洋健康",
+  "open_pct": 3.52,
+  "close_pct": 9.91,
+  "open_hand": 571879,
+  "seal_time": "09:49"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "002437",
+  "name": "誉衡药业",
+  "open_pct": 0.88,
+  "close_pct": 9.93,
+  "open_hand": 832576,
+  "seal_time": "09:57"
+ },
+ {
+  "date": "2026-08-17",
+  "code": "601609",
+  "name": "金田股份",
+  "open_pct": 3.11,
+  "close_pct": 6.94,
+  "open_hand": 107552,
+  "seal_time": "10:01"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "002515",
+  "name": "金字火腿",
+  "open_pct": 7.32,
+  "close_pct": 9.97,
+  "open_hand": 157059,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "600127",
+  "name": "金健米业",
+  "open_pct": 6.04,
+  "close_pct": 10.06,
+  "open_hand": 349297,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "603936",
+  "name": "博敏电子",
+  "open_pct": 6.96,
+  "close_pct": 10.01,
+  "open_hand": 145279,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "300684",
+  "name": "中石科技",
+  "open_pct": 19.53,
+  "close_pct": 20.0,
+  "open_hand": 125859,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "600330",
+  "name": "天通股份",
+  "open_pct": -0.66,
+  "close_pct": 6.95,
+  "open_hand": 94244,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "600313",
+  "name": "农发种业",
+  "open_pct": 2.27,
+  "close_pct": 10.06,
+  "open_hand": 166391,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "002081",
+  "name": "金 螳 螂",
+  "open_pct": 1.37,
+  "close_pct": 7.73,
+  "open_hand": 677039,
+  "seal_time": "09:39"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "000735",
+  "name": "罗 牛 山",
+  "open_pct": 1.78,
+  "close_pct": 9.96,
+  "open_hand": 219744,
+  "seal_time": "09:45"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "002141",
+  "name": "贤丰控股",
+  "open_pct": 0.73,
+  "close_pct": 5.43,
+  "open_hand": 107900,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2026-08-18",
+  "code": "600172",
+  "name": "黄河旋风",
+  "open_pct": 2.79,
+  "close_pct": 4.99,
+  "open_hand": 297261,
+  "seal_time": "13:48"
+ },
+ {
+  "date": "2026-08-19",
+  "code": "002953",
+  "name": "日丰股份",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 177303,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-19",
+  "code": "600313",
+  "name": "农发种业",
+  "open_pct": 10.03,
+  "close_pct": 5.16,
+  "open_hand": 180756,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-19",
+  "code": "600127",
+  "name": "金健米业",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 100658,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-19",
+  "code": "000505",
+  "name": "京粮控股",
+  "open_pct": 2.06,
+  "close_pct": 10.01,
+  "open_hand": 169732,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-20",
+  "code": "600547",
+  "name": "山东黄金",
+  "open_pct": 5.0,
+  "close_pct": 8.59,
+  "open_hand": 118246,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-20",
+  "code": "601011",
+  "name": "宝泰隆",
+  "open_pct": 6.91,
+  "close_pct": 5.26,
+  "open_hand": 358169,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-20",
+  "code": "600127",
+  "name": "金健米业",
+  "open_pct": 4.09,
+  "close_pct": 9.97,
+  "open_hand": 683126,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-20",
+  "code": "000703",
+  "name": "恒逸石化",
+  "open_pct": 1.26,
+  "close_pct": 5.35,
+  "open_hand": 128232,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-08-20",
+  "code": "002165",
+  "name": "红 宝 丽",
+  "open_pct": -2.16,
+  "close_pct": 5.13,
+  "open_hand": 90970,
+  "seal_time": "14:20"
+ },
+ {
+  "date": "2026-08-20",
+  "code": "000523",
+  "name": "红棉股份",
+  "open_pct": -3.74,
+  "close_pct": 9.97,
+  "open_hand": 167899,
+  "seal_time": "14:22"
+ },
+ {
+  "date": "2026-08-21",
+  "code": "000931",
+  "name": "中 关 村",
+  "open_pct": 9.72,
+  "close_pct": 9.94,
+  "open_hand": 215432,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-21",
+  "code": "000710",
+  "name": "贝瑞基因",
+  "open_pct": 8.54,
+  "close_pct": 10.03,
+  "open_hand": 161862,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-21",
+  "code": "002412",
+  "name": "汉森制药",
+  "open_pct": 10.04,
+  "close_pct": 10.04,
+  "open_hand": 152751,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-21",
+  "code": "002667",
+  "name": "*ST威领",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 115137,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-21",
+  "code": "002038",
+  "name": "双鹭药业",
+  "open_pct": 9.94,
+  "close_pct": 9.94,
+  "open_hand": 116915,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-21",
+  "code": "002365",
+  "name": "永安药业",
+  "open_pct": 1.08,
+  "close_pct": 5.27,
+  "open_hand": 165080,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-21",
+  "code": "600613",
+  "name": "神奇制药",
+  "open_pct": -10.05,
+  "close_pct": 5.14,
+  "open_hand": 243683,
+  "seal_time": "11:25"
+ },
+ {
+  "date": "2026-08-21",
+  "code": "002491",
+  "name": "通鼎互联",
+  "open_pct": 4.1,
+  "close_pct": 10.02,
+  "open_hand": 453115,
+  "seal_time": "14:27"
+ },
+ {
+  "date": "2026-08-24",
+  "code": "002412",
+  "name": "汉森制药",
+  "open_pct": 6.97,
+  "close_pct": 10.01,
+  "open_hand": 131608,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-24",
+  "code": "601212",
+  "name": "白银有色",
+  "open_pct": 7.22,
+  "close_pct": 10.02,
+  "open_hand": 193335,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-24",
+  "code": "002716",
+  "name": "湖南白银",
+  "open_pct": 5.95,
+  "close_pct": 9.98,
+  "open_hand": 144100,
+  "seal_time": "10:15"
+ },
+ {
+  "date": "2026-08-26",
+  "code": "002418",
+  "name": "康盛股份",
+  "open_pct": 10.12,
+  "close_pct": 10.12,
+  "open_hand": 165184,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-26",
+  "code": "002412",
+  "name": "汉森制药",
+  "open_pct": 9.08,
+  "close_pct": 6.16,
+  "open_hand": 113756,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-26",
+  "code": "600127",
+  "name": "金健米业",
+  "open_pct": -1.61,
+  "close_pct": 5.26,
+  "open_hand": 122198,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-08-26",
+  "code": "600103",
+  "name": "XD青山纸",
+  "open_pct": 1.59,
+  "close_pct": 10.16,
+  "open_hand": 95259,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-08-27",
+  "code": "600103",
+  "name": "XD青山纸",
+  "open_pct": 6.92,
+  "close_pct": 10.09,
+  "open_hand": 224558,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-27",
+  "code": "002412",
+  "name": "汉森制药",
+  "open_pct": 1.07,
+  "close_pct": 7.1,
+  "open_hand": 112773,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-08-27",
+  "code": "600479",
+  "name": "千金药业",
+  "open_pct": 8.89,
+  "close_pct": 9.98,
+  "open_hand": 92358,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-08-27",
+  "code": "002418",
+  "name": "康盛股份",
+  "open_pct": 1.79,
+  "close_pct": 10.09,
+  "open_hand": 186350,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-08-28",
+  "code": "002742",
+  "name": "冀衡医药",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 215946,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-28",
+  "code": "600127",
+  "name": "金健米业",
+  "open_pct": 1.39,
+  "close_pct": 9.18,
+  "open_hand": 94994,
+  "seal_time": "09:35"
+ },
+ {
+  "date": "2026-08-28",
+  "code": "002437",
+  "name": "誉衡药业",
+  "open_pct": 0.9,
+  "close_pct": 9.95,
+  "open_hand": 134426,
+  "seal_time": "14:35"
+ },
+ {
+  "date": "2026-08-31",
+  "code": "000560",
+  "name": "我爱我家",
+  "open_pct": 9.85,
+  "close_pct": 9.85,
+  "open_hand": 91600,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-08-31",
+  "code": "000712",
+  "name": "锦龙股份",
+  "open_pct": 8.98,
+  "close_pct": 10.0,
+  "open_hand": 166133,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-09-01",
+  "code": "002084",
+  "name": "海鸥住工",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 153302,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-01",
+  "code": "300413",
+  "name": "芒果超媒",
+  "open_pct": 20.02,
+  "close_pct": 20.02,
+  "open_hand": 204481,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-01",
+  "code": "600540",
+  "name": "新赛股份",
+  "open_pct": 9.89,
+  "close_pct": 10.07,
+  "open_hand": 269886,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-01",
+  "code": "000560",
+  "name": "我爱我家",
+  "open_pct": 5.17,
+  "close_pct": 10.0,
+  "open_hand": 763955,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-09-01",
+  "code": "002418",
+  "name": "康盛股份",
+  "open_pct": 2.23,
+  "close_pct": 5.38,
+  "open_hand": 136994,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-09-02",
+  "code": "600540",
+  "name": "新赛股份",
+  "open_pct": 9.97,
+  "close_pct": 9.97,
+  "open_hand": 171083,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-03",
+  "code": "601086",
+  "name": "国芳集团",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 112860,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-04",
+  "code": "600108",
+  "name": "亚盛集团",
+  "open_pct": 1.01,
+  "close_pct": 10.1,
+  "open_hand": 114712,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-09-07",
+  "code": "000592",
+  "name": "平潭发展",
+  "open_pct": 8.28,
+  "close_pct": 5.07,
+  "open_hand": 200782,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-07",
+  "code": "002124",
+  "name": "天邦食品",
+  "open_pct": 7.44,
+  "close_pct": 4.96,
+  "open_hand": 224011,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-07",
+  "code": "000892",
+  "name": "ST欢瑞",
+  "open_pct": -6.8,
+  "close_pct": 4.83,
+  "open_hand": 115456,
+  "seal_time": "14:05"
+ },
+ {
+  "date": "2026-09-08",
+  "code": "002702",
+  "name": "海欣食品",
+  "open_pct": 10.05,
+  "close_pct": 10.05,
+  "open_hand": 111405,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-08",
+  "code": "000759",
+  "name": "中百集团",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 90433,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-08",
+  "code": "000523",
+  "name": "红棉股份",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 112172,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-08",
+  "code": "002470",
+  "name": "金正大",
+  "open_pct": 1.74,
+  "close_pct": 10.0,
+  "open_hand": 90282,
+  "seal_time": "09:53"
+ },
+ {
+  "date": "2026-09-09",
+  "code": "000912",
+  "name": "泸天化",
+  "open_pct": 9.94,
+  "close_pct": 9.94,
+  "open_hand": 125891,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-09",
+  "code": "002470",
+  "name": "金正大",
+  "open_pct": 9.88,
+  "close_pct": 9.88,
+  "open_hand": 314848,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-09",
+  "code": "600108",
+  "name": "亚盛集团",
+  "open_pct": 9.47,
+  "close_pct": 8.14,
+  "open_hand": 694321,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-09",
+  "code": "000523",
+  "name": "红棉股份",
+  "open_pct": 10.1,
+  "close_pct": 10.1,
+  "open_hand": 100893,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-09",
+  "code": "000980",
+  "name": "众泰汽车",
+  "open_pct": 5.43,
+  "close_pct": 9.78,
+  "open_hand": 218088,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-09-09",
+  "code": "000930",
+  "name": "中粮科技",
+  "open_pct": 8.23,
+  "close_pct": 9.95,
+  "open_hand": 102434,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-09-09",
+  "code": "000759",
+  "name": "中百集团",
+  "open_pct": 8.44,
+  "close_pct": 10.0,
+  "open_hand": 135067,
+  "seal_time": "09:57"
+ },
+ {
+  "date": "2026-09-14",
+  "code": "002585",
+  "name": "双星新材",
+  "open_pct": 7.63,
+  "close_pct": 10.04,
+  "open_hand": 101978,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-09-14",
+  "code": "000980",
+  "name": "众泰汽车",
+  "open_pct": 4.25,
+  "close_pct": 9.91,
+  "open_hand": 218022,
+  "seal_time": "09:42"
+ },
+ {
+  "date": "2026-09-15",
+  "code": "000981",
+  "name": "山子高科",
+  "open_pct": 8.77,
+  "close_pct": 5.96,
+  "open_hand": 1026964,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-15",
+  "code": "002212",
+  "name": "天融信",
+  "open_pct": 7.97,
+  "close_pct": 5.0,
+  "open_hand": 161182,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-16",
+  "code": "002491",
+  "name": "通鼎互联",
+  "open_pct": 0.94,
+  "close_pct": 9.99,
+  "open_hand": 90166,
+  "seal_time": "11:25"
+ },
+ {
+  "date": "2026-09-18",
+  "code": "601091",
+  "name": "沈鼓集团",
+  "open_pct": -27.88,
+  "close_pct": 177.74,
+  "open_hand": 204762,
+  "seal_time": "11:00"
+ },
+ {
+  "date": "2026-09-21",
+  "code": "002453",
+  "name": "华软科技",
+  "open_pct": 9.55,
+  "close_pct": 9.93,
+  "open_hand": 100019,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-09-21",
+  "code": "600448",
+  "name": "华纺股份",
+  "open_pct": 7.34,
+  "close_pct": 9.89,
+  "open_hand": 249807,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-09-21",
+  "code": "601123",
+  "name": "马矿股份",
+  "open_pct": 8.61,
+  "close_pct": 10.01,
+  "open_hand": 126734,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-09-21",
+  "code": "600606",
+  "name": "绿地控股",
+  "open_pct": 6.21,
+  "close_pct": 10.34,
+  "open_hand": 262709,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-09-22",
+  "code": "000066",
+  "name": "中国长城",
+  "open_pct": 9.97,
+  "close_pct": 6.94,
+  "open_hand": 196223,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-22",
+  "code": "600664",
+  "name": "哈药股份",
+  "open_pct": 9.33,
+  "close_pct": 10.06,
+  "open_hand": 312144,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-09-22",
+  "code": "000560",
+  "name": "我爱我家",
+  "open_pct": 3.45,
+  "close_pct": 10.03,
+  "open_hand": 129482,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-09-22",
+  "code": "300110",
+  "name": "华仁药业",
+  "open_pct": 9.42,
+  "close_pct": 20.06,
+  "open_hand": 147751,
+  "seal_time": "10:51"
+ },
+ {
+  "date": "2026-09-23",
+  "code": "002614",
+  "name": "奥佳华",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 138203,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-09-23",
+  "code": "600743",
+  "name": "华远控股",
+  "open_pct": 9.38,
+  "close_pct": 10.16,
+  "open_hand": 343631,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-09-23",
+  "code": "000504",
+  "name": "南华生物",
+  "open_pct": 0.0,
+  "close_pct": 5.37,
+  "open_hand": 102326,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-09-23",
+  "code": "000560",
+  "name": "我爱我家",
+  "open_pct": 6.55,
+  "close_pct": 9.97,
+  "open_hand": 182089,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-09-24",
+  "code": "000504",
+  "name": "南华生物",
+  "open_pct": -8.93,
+  "close_pct": 7.6,
+  "open_hand": 99970,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-09-29",
+  "code": "600340",
+  "name": "*ST华幸",
+  "open_pct": -3.88,
+  "close_pct": 6.2,
+  "open_hand": 131976,
+  "seal_time": "09:47"
+ },
+ {
+  "date": "2026-09-30",
+  "code": "600383",
+  "name": "金地集团",
+  "open_pct": -3.14,
+  "close_pct": 7.45,
+  "open_hand": 126419,
+  "seal_time": "13:24"
+ },
+ {
+  "date": "2026-10-09",
+  "code": "600825",
+  "name": "新华传媒",
+  "open_pct": 10.01,
+  "close_pct": 10.01,
+  "open_hand": 100869,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-09",
+  "code": "002242",
+  "name": "九阳股份",
+  "open_pct": 4.0,
+  "close_pct": 10.04,
+  "open_hand": 93943,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-10-09",
+  "code": "600812",
+  "name": "华北制药",
+  "open_pct": 2.19,
+  "close_pct": 10.04,
+  "open_hand": 132699,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-10-12",
+  "code": "002242",
+  "name": "九阳股份",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 145967,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-12",
+  "code": "600715",
+  "name": "文投控股",
+  "open_pct": 5.11,
+  "close_pct": 4.55,
+  "open_hand": 96618,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-12",
+  "code": "600825",
+  "name": "新华传媒",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 163514,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-12",
+  "code": "600812",
+  "name": "华北制药",
+  "open_pct": 9.95,
+  "close_pct": 9.95,
+  "open_hand": 351727,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-12",
+  "code": "001330",
+  "name": "博纳影业",
+  "open_pct": 7.6,
+  "close_pct": 10.04,
+  "open_hand": 196419,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-10-12",
+  "code": "601929",
+  "name": "吉视传媒",
+  "open_pct": 4.0,
+  "close_pct": 10.0,
+  "open_hand": 139621,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-10-13",
+  "code": "600693",
+  "name": "东百集团",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 234638,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-13",
+  "code": "605136",
+  "name": "丽人丽妆",
+  "open_pct": 9.92,
+  "close_pct": 10.02,
+  "open_hand": 98138,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-14",
+  "code": "000823",
+  "name": "超声电子",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 116367,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-14",
+  "code": "002343",
+  "name": "慈文传媒",
+  "open_pct": 9.65,
+  "close_pct": 10.05,
+  "open_hand": 258746,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-10-14",
+  "code": "601188",
+  "name": "龙江交通",
+  "open_pct": 7.48,
+  "close_pct": 9.97,
+  "open_hand": 118411,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-10-15",
+  "code": "000530",
+  "name": "冰山冷热",
+  "open_pct": 9.84,
+  "close_pct": 10.0,
+  "open_hand": 341932,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-15",
+  "code": "002343",
+  "name": "慈文传媒",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 278574,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-16",
+  "code": "000530",
+  "name": "冰山冷热",
+  "open_pct": -4.18,
+  "close_pct": 9.96,
+  "open_hand": 109330,
+  "seal_time": "10:21"
+ },
+ {
+  "date": "2026-10-19",
+  "code": "002085",
+  "name": "万丰奥威",
+  "open_pct": 9.89,
+  "close_pct": 9.99,
+  "open_hand": 279850,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-20",
+  "code": "600267",
+  "name": "海正药业",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 128605,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-21",
+  "code": "600178",
+  "name": "东安动力",
+  "open_pct": 9.99,
+  "close_pct": 9.99,
+  "open_hand": 137729,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-21",
+  "code": "002076",
+  "name": "星光股份",
+  "open_pct": 8.07,
+  "close_pct": 9.87,
+  "open_hand": 135289,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-10-22",
+  "code": "603278",
+  "name": "大业股份",
+  "open_pct": 9.93,
+  "close_pct": 10.01,
+  "open_hand": 164529,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-23",
+  "code": "002249",
+  "name": "大洋电机",
+  "open_pct": 0.0,
+  "close_pct": 7.37,
+  "open_hand": 101127,
+  "seal_time": "09:38"
+ },
+ {
+  "date": "2026-10-26",
+  "code": "600838",
+  "name": "上海九百",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 146015,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-26",
+  "code": "603278",
+  "name": "大业股份",
+  "open_pct": 10.03,
+  "close_pct": 8.08,
+  "open_hand": 142843,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-26",
+  "code": "002535",
+  "name": "林州重机",
+  "open_pct": 2.97,
+  "close_pct": 9.9,
+  "open_hand": 126234,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-10-28",
+  "code": "600715",
+  "name": "文投控股",
+  "open_pct": -1.6,
+  "close_pct": 10.16,
+  "open_hand": 100054,
+  "seal_time": "10:53"
+ },
+ {
+  "date": "2026-10-29",
+  "code": "002526",
+  "name": "山东矿机",
+  "open_pct": 10.07,
+  "close_pct": 10.07,
+  "open_hand": 132146,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-29",
+  "code": "000678",
+  "name": "襄阳轴承",
+  "open_pct": 9.99,
+  "close_pct": 6.47,
+  "open_hand": 104382,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-29",
+  "code": "600715",
+  "name": "文投控股",
+  "open_pct": 6.8,
+  "close_pct": 10.19,
+  "open_hand": 201464,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-10-30",
+  "code": "001219",
+  "name": "青岛食品",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 99096,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-30",
+  "code": "600261",
+  "name": "阳光照明",
+  "open_pct": 9.95,
+  "close_pct": 9.95,
+  "open_hand": 145942,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-10-30",
+  "code": "002086",
+  "name": "东方海洋",
+  "open_pct": 5.06,
+  "close_pct": 10.12,
+  "open_hand": 156379,
+  "seal_time": "09:55"
+ },
+ {
+  "date": "2026-10-30",
+  "code": "002172",
+  "name": "澳洋健康",
+  "open_pct": 4.47,
+  "close_pct": 10.06,
+  "open_hand": 105603,
+  "seal_time": "10:26"
+ },
+ {
+  "date": "2026-11-02",
+  "code": "002086",
+  "name": "东方海洋",
+  "open_pct": 9.89,
+  "close_pct": 9.89,
+  "open_hand": 651042,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-02",
+  "code": "002172",
+  "name": "澳洋健康",
+  "open_pct": 5.08,
+  "close_pct": 9.98,
+  "open_hand": 131409,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2026-11-03",
+  "code": "002086",
+  "name": "东方海洋",
+  "open_pct": 9.97,
+  "close_pct": 9.97,
+  "open_hand": 118844,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-03",
+  "code": "600261",
+  "name": "阳光照明",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 841410,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-03",
+  "code": "600734",
+  "name": "*ST实达",
+  "open_pct": 6.32,
+  "close_pct": 9.77,
+  "open_hand": 171230,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-03",
+  "code": "600715",
+  "name": "文投控股",
+  "open_pct": 0.89,
+  "close_pct": 9.82,
+  "open_hand": 242259,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-11-04",
+  "code": "601599",
+  "name": "浙文影业",
+  "open_pct": 4.45,
+  "close_pct": 9.95,
+  "open_hand": 228954,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-05",
+  "code": "601599",
+  "name": "浙文影业",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 122871,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-05",
+  "code": "002309",
+  "name": "中利集团",
+  "open_pct": 7.92,
+  "close_pct": 10.19,
+  "open_hand": 128481,
+  "seal_time": "09:33"
+ },
+ {
+  "date": "2026-11-05",
+  "code": "600537",
+  "name": "*ST亿晶",
+  "open_pct": 1.78,
+  "close_pct": 10.06,
+  "open_hand": 151146,
+  "seal_time": "09:37"
+ },
+ {
+  "date": "2026-11-06",
+  "code": "601599",
+  "name": "浙文影业",
+  "open_pct": 9.96,
+  "close_pct": 9.96,
+  "open_hand": 236549,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-06",
+  "code": "002578",
+  "name": "闽发铝业",
+  "open_pct": 10.11,
+  "close_pct": 10.11,
+  "open_hand": 408949,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-06",
+  "code": "600261",
+  "name": "阳光照明",
+  "open_pct": 5.09,
+  "close_pct": 9.98,
+  "open_hand": 154380,
+  "seal_time": "09:50"
+ },
+ {
+  "date": "2026-11-06",
+  "code": "002086",
+  "name": "东方海洋",
+  "open_pct": 1.66,
+  "close_pct": 9.97,
+  "open_hand": 401023,
+  "seal_time": "10:01"
+ },
+ {
+  "date": "2026-11-09",
+  "code": "002310",
+  "name": "东方新能",
+  "open_pct": 9.91,
+  "close_pct": 9.91,
+  "open_hand": 239541,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-09",
+  "code": "002578",
+  "name": "闽发铝业",
+  "open_pct": 9.98,
+  "close_pct": 9.98,
+  "open_hand": 252686,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-09",
+  "code": "600327",
+  "name": "大东方",
+  "open_pct": 8.15,
+  "close_pct": 9.98,
+  "open_hand": 140707,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-09",
+  "code": "601188",
+  "name": "龙江交通",
+  "open_pct": 7.35,
+  "close_pct": 9.97,
+  "open_hand": 155263,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-09",
+  "code": "002086",
+  "name": "东方海洋",
+  "open_pct": 5.04,
+  "close_pct": 10.08,
+  "open_hand": 366773,
+  "seal_time": "10:14"
+ },
+ {
+  "date": "2026-11-09",
+  "code": "601599",
+  "name": "浙文影业",
+  "open_pct": -3.74,
+  "close_pct": 5.91,
+  "open_hand": 228837,
+  "seal_time": "10:14"
+ },
+ {
+  "date": "2026-11-10",
+  "code": "002310",
+  "name": "东方新能",
+  "open_pct": 10.2,
+  "close_pct": 10.2,
+  "open_hand": 269449,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-10",
+  "code": "000530",
+  "name": "冰山冷热",
+  "open_pct": 10.03,
+  "close_pct": 10.03,
+  "open_hand": 132138,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-10",
+  "code": "600327",
+  "name": "大东方",
+  "open_pct": 9.26,
+  "close_pct": 10.0,
+  "open_hand": 167932,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-10",
+  "code": "600715",
+  "name": "文投控股",
+  "open_pct": 2.32,
+  "close_pct": 10.04,
+  "open_hand": 150298,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-11-10",
+  "code": "002086",
+  "name": "东方海洋",
+  "open_pct": 0.69,
+  "close_pct": 5.72,
+  "open_hand": 217542,
+  "seal_time": "10:24"
+ },
+ {
+  "date": "2026-11-10",
+  "code": "002578",
+  "name": "闽发铝业",
+  "open_pct": 4.72,
+  "close_pct": 9.98,
+  "open_hand": 155887,
+  "seal_time": "14:14"
+ },
+ {
+  "date": "2026-11-11",
+  "code": "002310",
+  "name": "东方新能",
+  "open_pct": 9.96,
+  "close_pct": 4.98,
+  "open_hand": 843563,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-11",
+  "code": "600327",
+  "name": "大东方",
+  "open_pct": 9.93,
+  "close_pct": 9.93,
+  "open_hand": 232668,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-11",
+  "code": "600715",
+  "name": "文投控股",
+  "open_pct": 10.18,
+  "close_pct": 10.18,
+  "open_hand": 333885,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-11",
+  "code": "002160",
+  "name": "常铝股份",
+  "open_pct": 10.0,
+  "close_pct": 10.0,
+  "open_hand": 243482,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-11",
+  "code": "600261",
+  "name": "阳光照明",
+  "open_pct": 0.85,
+  "close_pct": 6.84,
+  "open_hand": 125045,
+  "seal_time": "09:53"
+ },
+ {
+  "date": "2026-11-12",
+  "code": "603366",
+  "name": "日出东方",
+  "open_pct": 5.26,
+  "close_pct": 10.03,
+  "open_hand": 227520,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-12",
+  "code": "002593",
+  "name": "日上集团",
+  "open_pct": 5.05,
+  "close_pct": 10.11,
+  "open_hand": 90113,
+  "seal_time": "13:01"
+ },
+ {
+  "date": "2026-11-12",
+  "code": "600327",
+  "name": "大东方",
+  "open_pct": 0.0,
+  "close_pct": 9.95,
+  "open_hand": 174648,
+  "seal_time": "14:31"
+ },
+ {
+  "date": "2026-11-13",
+  "code": "600467",
+  "name": "好当家",
+  "open_pct": 10.08,
+  "close_pct": 10.08,
+  "open_hand": 197431,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-16",
+  "code": "002425",
+  "name": "凯撒文化",
+  "open_pct": 10.1,
+  "close_pct": 10.1,
+  "open_hand": 352317,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-16",
+  "code": "002187",
+  "name": "广百股份",
+  "open_pct": 9.04,
+  "close_pct": 10.04,
+  "open_hand": 125865,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-16",
+  "code": "002685",
+  "name": "华东重机",
+  "open_pct": 2.89,
+  "close_pct": 9.93,
+  "open_hand": 138599,
+  "seal_time": "09:34"
+ },
+ {
+  "date": "2026-11-16",
+  "code": "600715",
+  "name": "文投控股",
+  "open_pct": 7.35,
+  "close_pct": 10.0,
+  "open_hand": 506312,
+  "seal_time": "10:26"
+ },
+ {
+  "date": "2026-11-17",
+  "code": "002187",
+  "name": "广百股份",
+  "open_pct": 9.91,
+  "close_pct": 5.61,
+  "open_hand": 131891,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-17",
+  "code": "002685",
+  "name": "华东重机",
+  "open_pct": 10.02,
+  "close_pct": 10.02,
+  "open_hand": 127362,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-17",
+  "code": "002425",
+  "name": "凯撒文化",
+  "open_pct": -5.73,
+  "close_pct": 6.65,
+  "open_hand": 154905,
+  "seal_time": "10:49"
+ },
+ {
+  "date": "2026-11-19",
+  "code": "603030",
+  "name": "全筑股份",
+  "open_pct": 9.86,
+  "close_pct": 9.86,
+  "open_hand": 113971,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-19",
+  "code": "000656",
+  "name": "金科股份",
+  "open_pct": 5.38,
+  "close_pct": 9.68,
+  "open_hand": 271879,
+  "seal_time": "09:36"
+ },
+ {
+  "date": "2026-11-23",
+  "code": "002086",
+  "name": "东方海洋",
+  "open_pct": 9.87,
+  "close_pct": 10.13,
+  "open_hand": 301328,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-23",
+  "code": "600340",
+  "name": "*ST华幸",
+  "open_pct": 10.59,
+  "close_pct": 10.59,
+  "open_hand": 90743,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-23",
+  "code": "002642",
+  "name": "荣联科技",
+  "open_pct": 10.06,
+  "close_pct": 10.06,
+  "open_hand": 103774,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-23",
+  "code": "002579",
+  "name": "中京电子",
+  "open_pct": 10.01,
+  "close_pct": 10.01,
+  "open_hand": 99527,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-23",
+  "code": "002148",
+  "name": "北纬科技",
+  "open_pct": 2.39,
+  "close_pct": 10.04,
+  "open_hand": 94073,
+  "seal_time": "13:03"
+ },
+ {
+  "date": "2026-11-23",
+  "code": "600467",
+  "name": "好当家",
+  "open_pct": 2.8,
+  "close_pct": 10.14,
+  "open_hand": 119322,
+  "seal_time": "14:35"
+ },
+ {
+  "date": "2026-11-24",
+  "code": "601599",
+  "name": "浙文影业",
+  "open_pct": 6.03,
+  "close_pct": 10.14,
+  "open_hand": 138305,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-24",
+  "code": "002086",
+  "name": "东方海洋",
+  "open_pct": 6.78,
+  "close_pct": 9.93,
+  "open_hand": 271559,
+  "seal_time": "09:44"
+ },
+ {
+  "date": "2026-11-24",
+  "code": "002685",
+  "name": "华东重机",
+  "open_pct": 3.56,
+  "close_pct": 9.95,
+  "open_hand": 198999,
+  "seal_time": "13:09"
+ },
+ {
+  "date": "2026-11-25",
+  "code": "603030",
+  "name": "全筑股份",
+  "open_pct": 10.13,
+  "close_pct": 10.13,
+  "open_hand": 312781,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-25",
+  "code": "002122",
+  "name": "汇洲智能",
+  "open_pct": 10.12,
+  "close_pct": 10.12,
+  "open_hand": 598918,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-25",
+  "code": "002548",
+  "name": "金新农",
+  "open_pct": 10.11,
+  "close_pct": 10.11,
+  "open_hand": 95149,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-25",
+  "code": "600814",
+  "name": "杭州解百",
+  "open_pct": 8.3,
+  "close_pct": 10.01,
+  "open_hand": 126495,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-25",
+  "code": "002579",
+  "name": "中京电子",
+  "open_pct": 3.4,
+  "close_pct": 10.0,
+  "open_hand": 109846,
+  "seal_time": "14:55"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "600280",
+  "name": "中央商场",
+  "open_pct": 9.93,
+  "close_pct": 9.93,
+  "open_hand": 120493,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "002122",
+  "name": "汇洲智能",
+  "open_pct": 5.85,
+  "close_pct": 5.29,
+  "open_hand": 253447,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "600180",
+  "name": "*ST瑞茂",
+  "open_pct": -9.84,
+  "close_pct": 9.84,
+  "open_hand": 175471,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "600340",
+  "name": "*ST华幸",
+  "open_pct": 0.97,
+  "close_pct": 9.71,
+  "open_hand": 145166,
+  "seal_time": "09:32"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "603030",
+  "name": "全筑股份",
+  "open_pct": 4.21,
+  "close_pct": 9.96,
+  "open_hand": 136574,
+  "seal_time": "09:55"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "002548",
+  "name": "金新农",
+  "open_pct": 3.19,
+  "close_pct": 7.98,
+  "open_hand": 99965,
+  "seal_time": "09:59"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "600103",
+  "name": "XD青山纸",
+  "open_pct": 1.32,
+  "close_pct": 10.05,
+  "open_hand": 204594,
+  "seal_time": "10:20"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "600467",
+  "name": "好当家",
+  "open_pct": 5.0,
+  "close_pct": 10.0,
+  "open_hand": 202135,
+  "seal_time": "10:29"
+ },
+ {
+  "date": "2026-11-26",
+  "code": "002579",
+  "name": "中京电子",
+  "open_pct": 0.73,
+  "close_pct": 9.99,
+  "open_hand": 97680,
+  "seal_time": "14:48"
+ },
+ {
+  "date": "2026-11-27",
+  "code": "600567",
+  "name": "山鹰国际",
+  "open_pct": 9.9,
+  "close_pct": 9.9,
+  "open_hand": 135583,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-27",
+  "code": "600180",
+  "name": "*ST瑞茂",
+  "open_pct": 10.45,
+  "close_pct": 10.45,
+  "open_hand": 127782,
+  "seal_time": "09:30"
+ },
+ {
+  "date": "2026-11-27",
+  "code": "600280",
+  "name": "中央商场",
+  "open_pct": 8.06,
+  "close_pct": 10.0,
+  "open_hand": 119504,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-27",
+  "code": "603030",
+  "name": "全筑股份",
+  "open_pct": 8.01,
+  "close_pct": 10.1,
+  "open_hand": 206739,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-27",
+  "code": "002872",
+  "name": "天圣制药",
+  "open_pct": 5.89,
+  "close_pct": 9.99,
+  "open_hand": 148411,
+  "seal_time": "09:31"
+ },
+ {
+  "date": "2026-11-27",
+  "code": "002122",
+  "name": "汇洲智能",
+  "open_pct": 1.32,
+  "close_pct": 10.0,
+  "open_hand": 193534,
+  "seal_time": "10:01"
+ },
+ {
+  "date": "2026-11-27",
+  "code": "300324",
+  "name": "旋极信息",
+  "open_pct": 1.59,
+  "close_pct": 20.04,
+  "open_hand": 113122,
+  "seal_time": "13:02"
+ }
+]

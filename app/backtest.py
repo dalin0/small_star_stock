@@ -6,6 +6,7 @@
   3. 次日起：一字板封死持有（开板才卖），非一字竞价直接卖出；
      当天卖出后可按买入策略继续买（竞价卖出的当天即可再买，炸板卖出的要等卖出时点之后）；
      开盘前（竞价）涨幅已 ≥ 9.7% 的票排除，当天不买；
+     选池可切换：两者 / 只打首板 / 只打一进二；
      每月最后一个交易日收盘清仓、当月不再开新仓，下月第一个交易日恢复
   4. 全仓、100 股整数倍、双边万 0.8 手续费
 
@@ -315,14 +316,17 @@ def _sim_sell(bars, prev_close, up):
 
 
 # ---------------------------------------------------------------- 主流程
-def run(start=None, end=None, capital=100000.0):
+POOL_MODES = ("both", "first", "yijiner")
+
+
+def run(start=None, end=None, capital=100000.0, mode="both"):
     global STATUS
     with _LOCK:
         if STATUS["running"]:
             return {"ok": False, "error": "回测正在运行"}
         STATUS.update(running=True, progress=0, msg="加载日线", error=None, result=None)
     try:
-        res = _run(start, end, capital)
+        res = _run(start, end, capital, mode)
         STATUS.update(result=res, msg="完成", progress=100)
         try:
             with open(RESULT_PATH, "w", encoding="utf-8") as f:
@@ -344,7 +348,7 @@ def _trading_days(daily):
     return sorted(x for x in s if len(x) == 10)
 
 
-def _run(start, end, capital):
+def _run(start, end, capital, mode="both"):
     init()
     if not daily_ready():
         STATUS["msg"] = "首次同步日线（约 3 分钟）"
@@ -424,6 +428,10 @@ def _run(start, end, capital):
         # 2) 买入：空仓即找买点（卖出后当天可继续买）；月末不买
         can_buy = (pos is None and B not in month_end)
         p1, p2 = (_pools(D, daily, types, stocks) if can_buy else ([], []))
+        if mode == "first":
+            p2 = []          # 只打首板
+        elif mode == "yijiner":
+            p1 = []          # 只打一进二
         cand = {}
         for code in p1:
             cand[code] = {"pool": "首板候选", "bonus": 0.0}
@@ -529,7 +537,7 @@ def _run(start, end, capital):
         "max_drawdown": round(mdd, 2),
         "max_win": round(max((o["pnl"] for o in orders), default=0), 2),
         "max_loss": round(min((o["pnl"] for o in orders), default=0), 2),
-        "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "holding": bool(open_pos),
+        "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "holding": bool(open_pos), "mode": mode,
         "yijiner_bonus": YIJINER_BONUS, "yijiner_min_hand": YIJINER_MIN_AUCTION_HAND,
         "curve": curve, "orders": orders,
         "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
