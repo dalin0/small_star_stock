@@ -16,3 +16,8 @@ data/csv/*.csv
 .idea/
 .vscode/
 data/scheduler.log
+
+# 分析导出（一进二竞价量清单等）
+data/yijiner_open_vol.*
+data/yijiner_yj2.*
+data/一进二_*.xlsx
