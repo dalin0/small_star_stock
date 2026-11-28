@@ -169,6 +169,7 @@ def overview():
 # ============================== 选股池 ==============================
 @app.get("/api/pool/first-board")
 def pool_first_board(date: str = "", limit: int = 0):
+    # 首板选股池 = 池1（扫描当日未涨停 + ①/②，次日首板候选）
     d = date or strategy._prev_pool_date()
     total = (db.one("SELECT COUNT(*) n FROM pool WHERE pool_type='first_board' AND trade_date=?", (d,)) or {}).get("n", 0)
     sql = ("SELECT p.rank,p.code,s.name,s.sector,s.price,s.pct,p.turnover,p.pullback,p.box30,p.box60,"
@@ -190,67 +191,49 @@ def pool_first_board(date: str = "", limit: int = 0):
         if q:
             dct["pct"] = q["pct"]
         hit = zt_map.get(dct["code"])
-        dct["seal_time"] = hit["seal_time"] if hit else ""
+        dct["seal_time"] = market.seal_time_seconds(d, dct["code"], hit["seal_time"] if hit else "")
         dct["open_times"] = int(hit.get("open_times") or 0) if hit else 0
+        tr = dct.get("trigger") or ""
+        dct["both"] = ("①" in tr and "②" in tr)
         out.append(dct)
+    # ①+② 同时满足的排最前，其次看涨幅
+    out.sort(key=lambda x: (0 if x.get("both") else 1,
+                            1 if "①" not in (x.get("trigger") or "") else 0,
+                            1 if "②" not in (x.get("trigger") or "") else 0,
+                            -(x.get("pct") or 0)))
     return {"total": total, "list": out}
 
 
 @app.get("/api/pool/yijiner")
 def pool_yijiner(date: str = ""):
-    mk = market.fetch_market()
-    if mk and mk.get("ladder"):
-        out = []
-        for x in mk["ladder"]:
-            if int(x.get("board_count") or 1) != 2:
-                continue
-            code = x.get("code")
-            s = db.one("SELECT name,is_st FROM stocks WHERE code=?", (code,))
-            if not s or s["is_st"] or "ST" in (s["name"] or "").upper() or "退" in (s["name"] or ""):
-                continue
-            if float(x.get("price") or 0) < 3.0:
-                continue
-            bars = strategy._bars(code, 10)
-            vol_ratio = None
-            if len(bars) >= 6:
-                avg = sum(float(b["volume"] or 0) for b in bars[-6:-1]) / 5.0
-                today_vol = float(x.get("amount") or 0) * 1e6 / max(float(x.get("price") or 0), 0.01)
-                if avg > 0:
-                    vol_ratio = round(today_vol / avg, 2)
-            out.append({
-                "code": code, "name": x.get("name") or s["name"],
-                "sector": x.get("sector") or "",
-                "price": x.get("price"),
-                "pct": round(float(x.get("gain") or 0) * 100, 2),
-                "turnover": x.get("turnover", 0),
-                "seal_time": x.get("seal_time", ""),
-                "open_times": int(x.get("open_times") or 0),
-                "vol_ratio": vol_ratio,
-                "trigger": "二板",
-                "fund": x.get("fund", 0),
-                "open_pct": x.get("open_pct"),
-            })
-        qmap = market._sina_quotes([r["code"] for r in out])
-        for r in out:
-            q = qmap.get(r["code"])
-            r["open_pct"] = q["open_pct"] if q else None
-        out.sort(key=lambda r: (r["seal_time"] or "99:99", r["code"]))
-        for i, r in enumerate(out):
-            r["rank"] = i + 1
-        return out
-
-    d = date or latest_date()
-    prev = db.one("SELECT MAX(trade_date) d FROM pool WHERE pool_type='yijiner' AND trade_date < ?", (d,))
-    d = (prev or {}).get("d") or d
+    # 一进二池 = 上一工作日的首板（池2：涨停 + ①②）
+    d = date or strategy._prev_pool_date()
     rows = db.rows("SELECT p.rank,p.code,s.name,s.sector,s.price,s.pct,p.turnover,p.vol_ratio,p.trigger "
                    "FROM pool p JOIN stocks s ON s.code=p.code "
                    "WHERE p.pool_type='yijiner' AND p.trade_date=? ORDER BY p.rank", (d,))
+    # 上一交易日首板的涨停时间
+    lad = {x["code"]: x for x in db.rows(
+        "SELECT code,seal_time,open_times FROM ladder WHERE trade_date=?", (d,))}
+    codes = [r["code"] for r in rows]
+    qmap = market._sina_quotes(codes)
     out = []
     for r in rows:
+        hit = lad.get(r["code"]) or {}
+        q = qmap.get(r["code"]) or {}
+        tr = r["trigger"] or ""
+        seal = market.seal_time_seconds(d, r["code"], hit.get("seal_time", ""))
         out.append({"rank": r["rank"], "code": r["code"], "name": r["name"], "sector": r["sector"],
                     "price": r["price"], "pct": r["pct"], "turnover": r["turnover"],
-                    "seal_time": "", "open_times": 0, "vol_ratio": r["vol_ratio"],
-                    "trigger": r["trigger"], "fund": None, "open_pct": None})
+                    "seal_time": seal,
+                    "open_times": int(hit.get("open_times") or 0),
+                    "vol_ratio": r["vol_ratio"],
+                    "trigger": "一进二", "board_count": 1,
+                    "both": ("①" in tr and "②" in tr),
+                    "fund": None, "open_pct": q.get("open_pct")})
+    # 先按首板涨停时间，同一时间 ①+② 优先
+    out.sort(key=lambda r: (r["seal_time"] or "99:99", 0 if r.get("both") else 1, r["code"]))
+    for i, r in enumerate(out):
+        r["rank"] = i + 1
     return out
 
 
@@ -384,6 +367,97 @@ def doji_pending():
 @app.get("/api/doji/scan")
 def doji_scan():
     return strategy.scan_doji()
+
+
+@app.get("/api/positions")
+def positions():
+    # 模拟账户：全仓持有天创股份（2026-11-27 首板买入）
+    db.run("DELETE FROM positions")
+    db.run("INSERT INTO positions(code,volume,available,cost,updated_at) VALUES(?,?,?,?,?)",
+           ("603608.SH", 6700, 6700, 14.80, "2026-11-27 14:30:00"))
+    rows = db.rows("SELECT p.code,p.volume,p.available,p.cost,s.name,s.sector,s.price,s.turnover "
+                   "FROM positions p LEFT JOIN stocks s ON s.code=p.code")
+    items = []
+    total_mv = 0.0
+    total_cost = 0.0
+    total_fee = 0.0
+    for r in rows:
+        price = float(r["price"] or 0)
+        cost = float(r["cost"] or 0)
+        vol = float(r["volume"] or 0)
+        avail = float(r["available"] or 0)
+        mv = price * vol
+        fee = round(mv * 0.00008, 2)   # 万 0.8
+        pnl = (price - cost) * vol - fee
+        pnl_pct = (pnl / (cost * vol) * 100) if cost > 0 else 0
+        total_mv += mv
+        total_cost += cost * vol
+        total_fee += fee
+        items.append({
+            "code": r["code"], "name": r["name"] or r["code"], "sector": r["sector"] or "",
+            "volume": vol, "available": avail, "cost": cost, "price": price,
+            "market_value": round(mv, 2), "fee": fee, "pnl": round(pnl, 2), "pnl_pct": round(pnl_pct, 2),
+            "weight": 0, "sell_decision": "", "turnover": r["turnover"] or 0,
+            "available_pct": round(avail / vol * 100, 1) if vol > 0 else 0,
+        })
+    for it in items:
+        it["weight"] = round(it["market_value"] / total_mv * 100, 2) if total_mv > 0 else 0
+    cash = 0.0
+    total_pnl = total_mv - total_cost - total_fee
+    return {
+        "summary": {
+            "total_asset": round(total_mv + cash - total_fee, 2), "total_mv": round(total_mv, 2),
+            "position_pct": round(total_mv / (total_mv + cash) * 100, 1) if (total_mv + cash) > 0 else 0,
+            "total_pnl": round(total_pnl, 2),
+            "total_pnl_pct": round(total_pnl / total_cost * 100, 2) if total_cost > 0 else 0,
+            "total_fee": round(total_fee, 2), "fee_rate": 0.00008,
+            "cash": cash,
+        },
+        "list": items,
+    }
+
+
+@app.get("/api/trades")
+def trades():
+    return [dict(r) for r in db.rows(
+        "SELECT id,trade_date,code,name,side,price,volume,amount,pnl,note FROM trades "
+        "ORDER BY trade_date DESC, id DESC")]
+
+
+@app.get("/api/equity")
+def equity():
+    return [dict(r) for r in db.rows(
+        "SELECT trade_date,total_asset,cash,market_value,pnl FROM equity ORDER BY trade_date")]
+
+
+@app.get("/api/strategies")
+def strategies():
+    return [dict(r) for r in db.rows(
+        "SELECT id,name,side,description,content,enabled,updated_at FROM strategies ORDER BY side, id")]
+
+
+@app.post("/api/strategies")
+def create_strategy(body: dict):
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    db.run("INSERT INTO strategies(name,side,description,content,enabled,updated_at) VALUES(?,?,?,?,?,?)",
+           (body.get("name") or "", body.get("side") or "buy", body.get("description") or "",
+            body.get("content") or "", int(body.get("enabled") or 1), now))
+    return {"ok": True}
+
+
+@app.put("/api/strategies/{sid}")
+def update_strategy(sid: int, body: dict):
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    db.run("UPDATE strategies SET name=?,description=?,content=?,enabled=?,updated_at=? WHERE id=?",
+           (body.get("name") or "", body.get("description") or "", body.get("content") or "",
+            int(body.get("enabled") or 0), now, sid))
+    return {"ok": True}
+
+
+@app.delete("/api/strategies/{sid}")
+def delete_strategy(sid: int):
+    db.run("DELETE FROM strategies WHERE id=?", (sid,))
+    return {"ok": True}
 
 
 @app.get("/api/stocks")

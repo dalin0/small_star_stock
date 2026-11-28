@@ -24,11 +24,15 @@ CFG = {
 
 
 def _prev_pool_date():
-    """今天要用的池 = 今天之前最近一天的扫描结果（池1 首板候选 + 池2 今日一进二候选）。"""
-    today = datetime.date.today().strftime("%Y%m%d")
-    row = db.one("SELECT MAX(trade_date) d FROM pool WHERE trade_date < ?", (today,))
+    """今天盘中要用的池 = 最近一个交易日之前那一天盘后扫出的池。
+
+    例：2026-11-27（周五）盘中，用的是 2026-11-26 盘后扫出的池1/池2；
+    2026-11-27 盘后扫出的池是给下一个交易日（11-30）用的。
+    """
+    latest = _date()
+    row = db.one("SELECT MAX(trade_date) d FROM pool WHERE trade_date < ?", (latest,))
     d = (row or {}).get("d")
-    return d or _date()
+    return d or latest
 
 
 def _date():

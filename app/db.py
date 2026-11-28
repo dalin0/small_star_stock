@@ -80,6 +80,27 @@ CREATE TABLE IF NOT EXISTS ladder (
   price REAL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS trades (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  trade_date TEXT,
+  code TEXT,
+  name TEXT,
+  side TEXT,
+  price REAL,
+  volume INTEGER,
+  amount REAL,
+  pnl REAL,
+  note TEXT
+);
+
+CREATE TABLE IF NOT EXISTS equity (
+  trade_date TEXT PRIMARY KEY,
+  total_asset REAL,
+  cash REAL,
+  market_value REAL,
+  pnl REAL
+);
+
 CREATE TABLE IF NOT EXISTS klines (
   code TEXT,
   period TEXT,

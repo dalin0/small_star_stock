@@ -109,6 +109,55 @@ def _sina_quotes(codes):
     return out
 
 
+_SEAL_CACHE = {}
+
+
+def historical_seal_times(date8):
+    """日期(date8=20261126)对应涨停池的首封时间，精确到秒：{code: "09:39:12"}。"""
+    if not date8 or len(str(date8)) != 8:
+        return {}
+    hit = _SEAL_CACHE.get(date8)
+    if hit and time.time() - hit[0] < 3600:
+        return hit[1]
+    out = {}
+    try:
+        zt = _fetch_pool("ZT", date8, 500)
+        for x in (zt.get("pool") or []):
+            code = str(x.get("c") or "")
+            fbt = x.get("fbt")
+            s = str(fbt).zfill(6) if fbt is not None else ""
+            if code and len(s) >= 6:
+                suffix = ".SH" if x.get("m") == 1 else ".SZ"
+                out[code + suffix] = s[:2] + ":" + s[2:4] + ":" + s[4:6]
+    except Exception:
+        pass
+    _SEAL_CACHE[date8] = (time.time(), out)
+    return out
+
+
+def seal_time_seconds(date8, code, current=""):
+    """首封时间补到秒：库里只有 HH:MM 时用历史涨停池的 fbt 覆盖。"""
+    cur = str(current or "")
+    if len(cur) >= 8:
+        return cur
+    sec = historical_seal_times(date8).get(code)
+    return sec or cur
+
+
+def backfill_ladder_seal(date8):
+    """把 ladder 表里不到秒的首封时间补成 HH:MM:SS，返回修正条数。"""
+    m = historical_seal_times(date8)
+    if not m:
+        return 0
+    n = 0
+    for r in db.rows("SELECT id,code,seal_time FROM ladder WHERE trade_date=?", (date8,)):
+        s = m.get(r["code"])
+        if s and len(str(r["seal_time"] or "")) < 8:
+            db.run("UPDATE ladder SET seal_time=? WHERE id=?", (s, r["id"]))
+            n += 1
+    return n
+
+
 def save_ladder_db(lad):
     """把涨停梯队快照写入 ladder 表（15:01 / 手动刷新用）。"""
     d = (lad.get("date") or "").replace("-", "")
@@ -272,7 +321,21 @@ def fetch_market():
         except Exception:
             time.sleep(0.3)
     if diff is None:
-        return _CACHE["data"]
+        # 指数接口失败时，仍返回本地涨停梯队，避免盘中排行/复盘拿不到涨停票
+        lad = current_ladder()
+        if lad is None:
+            return _CACHE["data"]
+        return {
+            "source": "local", "date": datetime.date.today().isoformat(),
+            "updated_at": datetime.datetime.now().strftime("%H:%M:%S"),
+            "indexes": [], "up": 0, "down": 0, "flat": 0,
+            "amount": 0, "amount_sh": 0, "amount_sz": 0,
+            "limit_up": lad.get("limit_up"), "limit_down": None, "broken": None,
+            "max_board": lad.get("max_board"), "first_board": lad.get("first_board"),
+            "two_plus": lad.get("two_plus"),
+            "ladder": lad.get("items") or [], "leaders": lad.get("leaders") or [],
+            "dragon": [], "dragon_date": "",
+        }
 
     idx = []
     for d in diff:

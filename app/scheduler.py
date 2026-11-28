@@ -50,8 +50,9 @@ def run_pool():
         raise RuntimeError("日线同步失败：%s" % err)
 
     res = strategy.scan_pools()
-    _log("完成：首板池 %s 只 / 一进二 %s 只，涨停梯队已重建（日期 %s）"
-         % (res.get("first_board"), res.get("yijiner"), res.get("date")))
+    fixed = market.backfill_ladder_seal(res.get("date"))
+    _log("完成：首板池 %s 只 / 一进二 %s 只，涨停梯队已重建（日期 %s），首封补秒 %s 条"
+         % (res.get("first_board"), res.get("yijiner"), res.get("date"), fixed))
 
     try:
         d = strategy.scan_doji()

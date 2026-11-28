@@ -73,6 +73,7 @@ const NAV = [
   { key: 'rank', label: '盘中实时排行', sub: '一进二与首板一起按有效涨幅排序' },
   { key: 'yijiner', label: '一进二选股池', sub: '昨日首板 · 今日一进二候选' },
   { key: 'positions', label: '持仓', sub: '成本 / 市值 / 盈亏 / 仓位' },
+  { key: 'trades', label: '历史成交', sub: '买入卖出留痕 · 盈亏记录' },
   { key: 'strategies', label: '策略', sub: '买入 / 卖出模板，可编辑、可新增' },
   { key: 'ladder', label: '涨停梯队', sub: '连板分组 + 板块涨停汇总' },
   { key: 'news', label: '新闻', sub: '财经快讯 · 含国家关键词 · 关联股票' },
@@ -320,7 +321,7 @@ pages['first-board'] = async () => {
       <td class="code">${r.code}</td>
       <td>${esc(r.name)}</td>
       <td>${esc(r.sector)}</td>
-      <td><span class="badge badge-amber">一进二</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
+      <td><span class="badge badge-blue">首板候选</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
       <td class="num">${num(r.price)}</td>
       <td class="num ${clsPct(r.open_pct)}">${pct(r.open_pct)}</td>
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
@@ -333,7 +334,7 @@ pages['first-board'] = async () => {
     </tr>`).join('');
   return `
     <div class="stat-row">
-      <div class="stat"><div class="stat-label">候选数量</div><div class="stat-value">${total}</div><div class="stat-sub">scan_pool1 · 池1</div></div>
+      <div class="stat"><div class="stat-label">候选数量</div><div class="stat-value">${total}</div><div class="stat-sub">池1 · scan_pool1</div></div>
       <div class="stat"><div class="stat-label">平均回撤</div><div class="stat-value">${num(avgDd * 100, 1)}%</div><div class="stat-sub">距 120 日高点</div></div>
       <div class="stat"><div class="stat-label">触发分布</div><div class="stat-value sm">① ${t1} · ② ${t2}</div><div class="stat-sub">下跌后 / 横盘</div></div>
       <div class="stat"><div class="stat-label">说明</div><div class="stat-value sm">T+1 观察</div><div class="stat-sub">按涨幅降序</div></div>
@@ -385,7 +386,7 @@ pages['rank'] = async () => {
     ${data.target ? `<div class="buy-banner">盘中模拟买入：<b>${esc(data.target.name)}</b> ${esc(data.target.code)} · ${esc(data.target.pool_label)} · 首封 ${esc(data.target.seal_time || '--')} · 开盘 ${pct(data.target.open_pct)} / 收盘 ${pct(data.target.pct)}</div>` : ''}
     <div class="card">
       <div class="card-head">
-        <div><div class="card-title">盘中实时排行</div><div class="card-sub">首板 + 一进二 合并去重 · 涨停的按首封时间升序，未涨停的按有效涨幅 · 一进二标签次日 07:00 后生效</div></div>
+        <div><div class="card-title">盘中实时排行</div><div class="card-sub">首板 + 一进二 · 按有效涨幅排序（一进二 +0.5%）· 工作日开盘阶段实时刷新</div></div>
         <div class="row-gap">
           <label class="check"><input type="checkbox" id="rank-auto" ${state.rankAuto ? 'checked' : ''}> 自动刷新 10s</label>
           <button class="btn btn-ghost" id="rank-refresh">刷新</button>
@@ -400,7 +401,10 @@ pages['rank'] = async () => {
 };
 
 pages['yijiner'] = async () => {
-  const rows = await api('/api/pool/yijiner');
+  const rows = (await api('/api/pool/yijiner')).slice().sort((a, b) =>
+    (a.seal_time || '99:99').localeCompare(b.seal_time || '99:99')
+    || (a.both ? 0 : 1) - (b.both ? 0 : 1)
+    || String(a.code).localeCompare(String(b.code)));
   const early = rows.filter((r) => r.seal_time && r.seal_time <= '10:00').length;
   const noBroken = rows.filter((r) => !r.open_times).length;
   const avgVol = rows.length ? rows.reduce((a, r) => a + (r.vol_ratio || 0), 0) / rows.length : 0;
@@ -410,7 +414,7 @@ pages['yijiner'] = async () => {
       <td class="code">${r.code}</td>
       <td>${esc(r.name)}</td>
       <td>${esc(r.sector)}</td>
-      <td><span class="badge badge-blue">首板</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
+      <td><span class="badge badge-amber">一进二</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
       <td class="num">${num(r.price)}</td>
       <td class="num ${clsPct(r.open_pct)}">${pct(r.open_pct)}</td>
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
@@ -422,58 +426,115 @@ pages['yijiner'] = async () => {
     </tr>`).join('');
   return `
     <div class="stat-row">
-      <div class="stat"><div class="stat-label">一进二候选</div><div class="stat-value">${rows.length}</div><div class="stat-sub">昨日首板 → 今日二板</div></div>
+      <div class="stat"><div class="stat-label">一进二候选</div><div class="stat-value">${rows.length}</div><div class="stat-sub">池2 · 明日一进二候选</div></div>
       <div class="stat"><div class="stat-label">10:00 前首封</div><div class="stat-value">${early}</div><div class="stat-sub">越早越强</div></div>
       <div class="stat"><div class="stat-label">无炸板</div><div class="stat-value">${noBroken}</div><div class="stat-sub">封得死</div></div>
       <div class="stat"><div class="stat-label">平均量能</div><div class="stat-value">${num(avgVol, 2)}</div><div class="stat-sub">今量 / 5 日均量</div></div>
     </div>
     <div class="card">
       <div class="card-head">
-        <div><div class="card-title">一进二候选</div><div class="card-sub">昨日首板晋级二板 · 实时涨停池首封时间 · 按首封时间排序</div></div>
+        <div><div class="card-title">一进二候选</div><div class="card-sub">scan_pool1：当日首板 + ①/② · 明日一进二候选</div></div>
         <button class="btn btn-ghost" id="yj-refresh">刷新</button>
       </div>
       <div class="table-wrap"><table class="table">
         <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>首封时间</th><th class="num">换手</th><th>炸板</th><th class="num">量能比</th><th>形态</th></tr></thead>
         <tbody>${body || '<tr><td colspan="13" class="empty">暂无一进二候选</td></tr>'}</tbody>
       </table></div>
-      <div class="table-foot">候选来自昨日首板池（池2），今日盘中晋级二板；按首封时间升序</div>
+      <div class="table-foot">候选来自池2（scan_pool1 当日首板 + ①/②），明日盘中盯一进二</div>
     </div>`;
 };
 
 pages['positions'] = async () => {
-  const data = await api('/api/positions');
+  const [data, tr, eq] = await Promise.all([api('/api/positions'), api('/api/trades'), api('/api/equity')]);
   const s = data.summary;
   const body = data.list.map((r) => `
     <tr>
-      <td class="code">${r.code}</td>
-      <td>${esc(r.name)}</td>
-      <td>${esc(r.sector)}</td>
-      <td class="num">${r.volume}</td>
-      <td class="num">${r.available}</td>
-      <td class="num">${num(r.cost)}</td>
-      <td class="num">${num(r.price)}</td>
+      <td class="code">${r.code}</td><td>${esc(r.name)}</td><td>${esc(r.sector)}</td>
+      <td class="num">${r.volume}</td><td class="num">${r.available}</td>
+      <td class="num">${num(r.cost)}</td><td class="num">${num(r.price)}</td>
       <td class="num">${money(r.market_value)}</td>
+      <td class="num">${money(r.fee || 0)}</td>
       <td class="num ${clsPct(r.pnl)}">${money(r.pnl)}</td>
       <td class="num ${clsPct(r.pnl_pct)}">${pct(r.pnl_pct)}</td>
       <td class="num">${num(r.weight, 1)}%</td>
-      <td>${r.sell_decision === '卖出' ? '<span class="badge badge-buy">卖出</span>' : r.sell_decision ? '<span class="badge">持有</span>' : '—'}</td>
-      <td class="num">${num(r.turnover)}%</td>
-      <td class="num">${num(r.available_pct, 1)}%</td>
     </tr>`).join('');
+  state.equity = eq;
   return `
     <div class="stat-row">
-      <div class="stat"><div class="stat-label">总资产</div><div class="stat-value">${money(s.total_asset)}</div><div class="stat-sub">持仓 + 现金</div></div>
+      <div class="stat"><div class="stat-label">总资产</div><div class="stat-value">${money(s.total_asset)}</div><div class="stat-sub">全仓 · 现金 ${money(s.cash)}</div></div>
       <div class="stat"><div class="stat-label">持仓市值</div><div class="stat-value">${money(s.total_mv)}</div><div class="stat-sub">仓位 ${s.position_pct}%</div></div>
-      <div class="stat"><div class="stat-label">总盈亏</div><div class="stat-value ${clsPct(s.total_pnl)}">${money(s.total_pnl)}</div><div class="stat-sub">${pct(s.total_pnl_pct)}</div></div>
-      <div class="stat"><div class="stat-label">可用现金</div><div class="stat-value">${money(s.cash)}</div><div class="stat-sub">T+1 规则</div></div>
+      <div class="stat"><div class="stat-label">总盈亏</div><div class="stat-value ${clsPct(s.total_pnl)}">${money(s.total_pnl)}</div><div class="stat-sub">${pct(s.total_pnl_pct)} · 含手续费</div></div>
+      <div class="stat"><div class="stat-label">手续费</div><div class="stat-value">${money(s.total_fee || 0)}</div><div class="stat-sub">万 0.8 双边</div></div>
     </div>
     <div class="card">
-      <div class="card-head"><div><div class="card-title">持仓明细</div><div class="card-sub">成本 / 市值 / 盈亏 / 仓位 / 可用</div></div></div>
+      <div class="card-head"><div><div class="card-title">持仓明细</div><div class="card-sub">今日按策略全仓买入天创股份</div></div></div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">持仓</th><th class="num">可用</th><th class="num">成本</th><th class="num">现价</th><th class="num">市值</th><th class="num">盈亏</th><th class="num">盈亏%</th><th class="num">仓位</th><th>卖出信号</th><th class="num">换手</th><th class="num">可用%</th></tr></thead>
-        <tbody>${body}</tbody>
+        <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">持仓</th><th class="num">可用</th><th class="num">成本</th><th class="num">现价</th><th class="num">市值</th><th class="num">手续费</th><th class="num">盈亏</th><th class="num">盈亏%</th><th class="num">仓位</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="11" class="empty">暂无持仓</td></tr>'}</tbody>
       </table></div>
-      <div class="table-foot">盈亏 = 市值 - 成本；仓位 = 个股市值 / 总持仓市值</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">盈亏曲线</div><div class="card-sub">总资产 + 累计盈亏</div></div></div>
+      <div id="equity-chart" class="chart" style="height:320px"></div>
+    </div>`;
+};
+
+function renderEquityChart(eq) {
+  const el = $('#equity-chart');
+  if (!el || !window.echarts) return;
+  const old = echarts.getInstanceByDom(el);
+  if (old) old.dispose();
+  const chart = echarts.init(el);
+  const dates = (eq || []).map((x) => String(x.trade_date).slice(5));
+  const asset = (eq || []).map((x) => x.total_asset);
+  const pnl = (eq || []).map((x) => x.pnl);
+  chart.setOption({
+    animation: false,
+    grid: { left: 64, right: 24, top: 34, bottom: 30 },
+    legend: { top: 2, left: 10, textStyle: { fontSize: 10, color: '#666' }, itemWidth: 14, itemHeight: 8 },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e6e9ee', textStyle: { color: '#333', fontSize: 11 } },
+    xAxis: { type: 'category', data: dates, boundaryGap: false, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false }, axisLabel: { color: '#8b94a6', fontSize: 10 } },
+    yAxis: [
+      { type: 'value', scale: true, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
+      { type: 'value', scale: true, axisLabel: { show: false }, splitLine: { show: false } },
+    ],
+    series: [
+      { name: '总资产', type: 'line', data: asset, smooth: true, showSymbol: true, symbolSize: 5,
+        lineStyle: { color: '#2f80ed', width: 2 }, itemStyle: { color: '#2f80ed' },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(47,128,237,.28)' }, { offset: 1, color: 'rgba(47,128,237,0)' }]) } },
+      { name: '累计盈亏', type: 'line', yAxisIndex: 1, data: pnl, smooth: true, showSymbol: false,
+        lineStyle: { color: '#e23a3a', width: 1.5 }, itemStyle: { color: '#e23a3a' } },
+    ],
+  });
+  window.addEventListener('resize', () => chart.resize(), { once: true });
+}
+
+pages['trades'] = async () => {
+  const rows = await api('/api/trades');
+  const body = rows.map((r) => `
+    <tr>
+      <td>${r.trade_date}</td><td class="code">${r.code}</td><td>${esc(r.name)}</td>
+      <td><span class="badge ${r.side === 'buy' ? 'badge-buy' : 'badge-amber'}">${r.side === 'buy' ? '买入' : '卖出'}</span></td>
+      <td class="num">${num(r.price)}</td><td class="num">${r.volume}</td>
+      <td class="num">${money(r.amount)}</td>
+      <td class="num">${money(r.fee || (r.amount || 0) * 0.00008)}</td>
+      <td class="num ${clsPct(r.pnl)}">${r.pnl ? money(r.pnl) : '—'}</td>
+      <td class="muted">${esc(r.note || '')}</td>
+    </tr>`).join('');
+  const buys = rows.filter((r) => r.side === 'buy').length;
+  const sells = rows.filter((r) => r.side === 'sell').length;
+  const pnl = rows.reduce((a, r) => a + (r.pnl || 0), 0);
+  return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">总笔数</div><div class="stat-value">${rows.length}</div><div class="stat-sub">买入 ${buys} · 卖出 ${sells}</div></div>
+      <div class="stat"><div class="stat-label">累计盈亏</div><div class="stat-value ${clsPct(pnl)}">${money(pnl)}</div><div class="stat-sub">已实现</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">历史成交</div><div class="card-sub">每笔买入/卖出留痕</div></div></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>日期</th><th>代码</th><th>名称</th><th>方向</th><th class="num">价格</th><th class="num">数量</th><th class="num">金额</th><th class="num">手续费</th><th class="num">盈亏</th><th>备注</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="9" class="empty">暂无成交</td></tr>'}</tbody>
+      </table></div>
     </div>`;
 };
 
@@ -771,6 +832,10 @@ function bindPage(route) {
       refreshPage();
     });
     scheduleRank();
+  }
+
+  if (route === 'positions') {
+    renderEquityChart(state.equity || []);
   }
 
   if (route === 'strategies') {
