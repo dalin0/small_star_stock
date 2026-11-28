@@ -539,10 +539,25 @@ pages['trades'] = async () => {
 };
 
 pages['strategies'] = async () => {
-  const list = await api('/api/strategies');
+  const [list, win] = await Promise.all([api('/api/strategies'), api('/api/backtest/window').catch(() => ({ min: '', max: '', daily_ready: false }))]);
+  let bt = null;
+  try { bt = await api('/api/backtest/result'); } catch (e) { bt = null; }
+  state.backtest = bt;
   const buy = list.filter((s) => s.side === 'buy');
   const sell = list.filter((s) => s.side === 'sell');
   return `
+    <div class="card" id="bt-card">
+      <div class="card-head"><div><div class="card-title">策略回测</div><div class="card-sub">日线选池 + 1 分钟撮合 · 9.7% 触发 · 开盘达标不买 · 一进二竞价量>9万手才+0.5% · 封板过夜 · 卖出次日再买 · 月末清仓</div></div>
+        <span class="badge">可回测 ${win.min || '—'} ~ ${win.max || '—'}</span></div>
+      <div class="bt-form">
+        <div class="field"><label>初始资金</label><input class="input" id="bt-capital" value="100000"></div>
+        <div class="field"><label>开始</label><input class="input" id="bt-start" type="date" value="${win.min || ''}"></div>
+        <div class="field"><label>结束</label><input class="input" id="bt-end" type="date" value="${win.max || ''}"></div>
+        <button class="btn btn-primary" id="bt-run">开始回测</button>
+        <span class="bt-status" id="bt-status">${win.daily_ready ? '' : '首次运行需同步日线，约 3 分钟'}</span>
+      </div>
+      <div id="bt-result">${bt ? renderBacktestHtml(bt) : '<div class="empty">尚未回测，点「开始回测」</div>'}</div>
+    </div>
     <div class="strategy-toolbar">
       <button class="btn btn-primary" data-new="buy">+ 新增买入策略</button>
       <button class="btn" data-new="sell">+ 新增卖出策略</button>
@@ -550,6 +565,104 @@ pages['strategies'] = async () => {
     ${strategySection('买入策略', 'buy', buy)}
     ${strategySection('卖出策略', 'sell', sell)}`;
 };
+
+function renderBacktestHtml(r) {
+  if (!r || !r.curve) return '<div class="empty">还没有回测结果</div>';
+  const orders = (r.orders || []).slice().reverse();
+  const rows = orders.map((o) => `
+    <tr>
+      <td>${o.buy_date}</td><td class="num">${esc(o.buy_time || '—')}</td><td class="code">${o.code}</td><td>${esc(o.name)}</td>
+      <td><span class="badge badge-blue">${esc(o.pool || '')}</span></td>
+      <td class="num">${esc(o.seal_time || '—')}</td>
+      <td class="num">${num(o.buy_price)}</td>
+      <td>${o.sell_date || '—'}</td>
+      <td class="num">${o.sell_price ? num(o.sell_price) : '—'}</td>
+      <td class="num">${o.shares || '—'}</td>
+      <td class="num ${clsPct(o.pnl)}">${o.pnl == null ? '—' : money(o.pnl)}</td>
+      <td class="num ${clsPct(o.ret)}">${o.ret == null ? '—' : pct(o.ret)}</td>
+      <td class="muted">${esc(o.reason || '')}</td>
+    </tr>`).join('');
+  return `
+    <div class="stat-row" style="margin-top:14px">
+      <div class="stat"><div class="stat-label">总收益</div><div class="stat-value ${clsPct(r.total_pnl)}">${pct(r.total_return)}</div><div class="stat-sub">${money(r.total_pnl)}</div></div>
+      <div class="stat"><div class="stat-label">期末资产</div><div class="stat-value">${money(r.final)}</div><div class="stat-sub">初始 ${money(r.capital)}</div></div>
+      <div class="stat"><div class="stat-label">胜率</div><div class="stat-value">${num(r.win_rate, 1)}%</div><div class="stat-sub">${r.trades} 笔 · 均 ${pct(r.avg_return)}</div></div>
+      <div class="stat"><div class="stat-label">最大回撤</div><div class="stat-value">${num(r.max_drawdown, 2)}%</div><div class="stat-sub">${r.start} ~ ${r.end}</div></div>
+    </div>
+    <div id="bt-chart" style="height:300px;margin-top:14px"></div>
+    <div class="table-wrap" style="margin-top:12px"><table class="table">
+      <thead><tr><th>买入日</th><th class="num">买入时间</th><th>代码</th><th>名称</th><th>池</th><th class="num">首封时间</th><th class="num">买价</th><th>卖出日</th><th class="num">卖价</th><th class="num">股数</th><th class="num">盈亏</th><th class="num">收益</th><th>卖出原因</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="13" class="empty">区间内没有成交</td></tr>'}</tbody>
+    </table></div>`;
+}
+
+function renderBacktestChart(r) {
+  const el = $('#bt-chart');
+  if (!el || !window.echarts || !r || !r.curve || !r.curve.length) return;
+  const old = echarts.getInstanceByDom(el);
+  if (old) old.dispose();
+  const chart = echarts.init(el);
+  const dates = r.curve.map((p) => String(p.date).slice(5));
+  const eq = r.curve.map((p) => p.equity);
+  const pnl = r.curve.map((p) => p.pnl);
+  chart.setOption({
+    animation: false,
+    grid: { left: 68, right: 56, top: 30, bottom: 28 },
+    legend: { top: 0, left: 8, textStyle: { fontSize: 10, color: '#666' }, itemWidth: 14, itemHeight: 8 },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e6e9ee', textStyle: { color: '#333', fontSize: 11 } },
+    xAxis: { type: 'category', data: dates, boundaryGap: false, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false }, axisLabel: { color: '#8b94a6', fontSize: 10 } },
+    yAxis: [
+      { type: 'value', scale: true, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
+      { type: 'value', scale: true, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { show: false } },
+    ],
+    series: [
+      { name: '总资产', type: 'line', data: eq, smooth: true, symbolSize: 5,
+        lineStyle: { color: '#2f80ed', width: 2 }, itemStyle: { color: '#2f80ed' },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(47,128,237,.26)' }, { offset: 1, color: 'rgba(47,128,237,0)' }]) } },
+      { name: '累计盈亏', type: 'line', yAxisIndex: 1, data: pnl, smooth: true, showSymbol: false,
+        lineStyle: { color: '#e23a3a', width: 1.4 }, itemStyle: { color: '#e23a3a' } },
+    ],
+  });
+}
+
+async function runBacktest() {
+  const start = ($('#bt-start') || {}).value || '';
+  const end = ($('#bt-end') || {}).value || '';
+  const capital = Number(($('#bt-capital') || {}).value) || 100000;
+  const btn = $('#bt-run');
+  const st = $('#bt-status');
+  if (btn) btn.disabled = true;
+  if (st) st.textContent = '启动中…';
+  try {
+    const r = await api('/api/backtest/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start, end, capital }) });
+    if (!r.ok) { if (st) st.textContent = r.error || '启动失败'; if (btn) btn.disabled = false; return; }
+    pollBacktest();
+  } catch (e) {
+    if (st) st.textContent = '启动失败：' + e.message;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function pollBacktest() {
+  const btn = $('#bt-run');
+  const st = $('#bt-status');
+  try {
+    const s = await api('/api/backtest/status');
+    if (st) st.textContent = `${s.msg || ''} ${s.progress || 0}%`;
+    if (s.running) { setTimeout(pollBacktest, 1500); return; }
+    if (btn) btn.disabled = false;
+    if (s.error) { if (st) st.textContent = '失败：' + s.error; return; }
+    const res = await api('/api/backtest/result');
+    const box = $('#bt-result');
+    if (box) box.innerHTML = renderBacktestHtml(res);
+    state.backtest = res;
+    renderBacktestChart(res);
+    if (st) st.textContent = `完成 · ${res.start} ~ ${res.end} · ${res.trades} 笔`;
+  } catch (e) {
+    if (st) st.textContent = '轮询失败：' + e.message;
+    if (btn) btn.disabled = false;
+  }
+}
 
 function strategySection(title, side, list) {
   const cards = list.map((s) => `
@@ -839,6 +952,9 @@ function bindPage(route) {
   }
 
   if (route === 'strategies') {
+    const btRun = $('#bt-run');
+    if (btRun) btRun.addEventListener('click', runBacktest);
+    if (state.backtest) renderBacktestChart(state.backtest);
     $$('[data-new]').forEach((b) => b.addEventListener('click', () => openStrategyModal(b.dataset.new)));
     $$('.strategy-card').forEach((card) => {
       const id = Number(card.dataset.id);

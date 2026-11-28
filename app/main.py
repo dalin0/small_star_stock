@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -458,6 +458,53 @@ def update_strategy(sid: int, body: dict):
 def delete_strategy(sid: int):
     db.run("DELETE FROM strategies WHERE id=?", (sid,))
     return {"ok": True}
+
+
+@app.get("/api/backtest/window")
+def backtest_window():
+    """可回测区间（1 分钟数据覆盖范围）。"""
+    backtest.init()
+    r = db.one("SELECT MIN(substr(time,1,10)) a, MAX(substr(time,1,10)) b FROM bt_min") or {}
+    if not r.get("a"):
+        r = {"a": "2026-10-30", "b": "2026-11-27"}
+    daily = db.one("SELECT MIN(trade_date) a, MAX(trade_date) b, COUNT(*) n FROM bt_daily") or {}
+    return {"min": r["a"], "max": r["b"],
+            "daily_ready": backtest.daily_ready(),
+            "daily_rows": daily.get("n") or 0}
+
+
+@app.post("/api/backtest/run")
+def backtest_run(body: dict):
+    if backtest.STATUS.get("running"):
+        return {"ok": False, "error": "回测正在运行"}
+    cap = float(body.get("capital") or 100000)
+    start = body.get("start") or None
+    end = body.get("end") or None
+    th = threading.Thread(target=backtest.run, kwargs={"start": start, "end": end, "capital": cap}, daemon=True)
+    th.start()
+    return {"ok": True}
+
+
+@app.get("/api/backtest/status")
+def backtest_status():
+    s = backtest.STATUS
+    return {"running": s.get("running"), "progress": s.get("progress"),
+            "msg": s.get("msg"), "error": s.get("error"),
+            "has_result": bool(s.get("result"))}
+
+
+@app.get("/api/backtest/result")
+def backtest_result():
+    res = backtest.STATUS.get("result")
+    if not res:
+        try:
+            with open(backtest.RESULT_PATH, encoding="utf-8") as f:
+                res = json.load(f)
+        except Exception:
+            res = None
+    if not res:
+        return {"ok": False, "error": "还没有回测结果"}
+    return res
 
 
 @app.get("/api/stocks")

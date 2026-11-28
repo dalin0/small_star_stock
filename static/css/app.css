@@ -280,6 +280,11 @@ a { color: inherit; text-decoration: none; }
 .check input { accent-color: var(--blue); }
 
 /* ---------- strategies ---------- */
+.bt-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 4px 0 6px; }
+.bt-form .field { margin-top: 0; min-width: 120px; }
+.bt-form .field .input { width: 130px; }
+.bt-status { font-size: 11px; color: var(--muted); align-self: center; }
+
 .strategy-toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
 .strategy-section + .strategy-section { margin-top: 16px; }
 .strategy-list { padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px; }
