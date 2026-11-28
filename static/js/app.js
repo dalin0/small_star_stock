@@ -588,7 +588,7 @@ function renderBacktestHtml(r) {
       <td class="muted">${esc(o.reason || '')}</td>
     </tr>`).join('');
   return `
-    <div class="stat-row" style="margin-top:14px">
+    <div class="stat-row bt-stats" style="margin-top:14px">
       <div class="stat"><div class="stat-label">选池</div><div class="stat-value" style="font-size:15px">${({both:'首板 + 一进二',first:'只打首板',yijiner:'只打一进二'})[r.mode || 'both'] || '首板 + 一进二'}</div><div class="stat-sub">${r.start} ~ ${r.end}</div></div>
       <div class="stat"><div class="stat-label">总收益</div><div class="stat-value ${clsPct(r.total_pnl)}">${pct(r.total_return)}</div><div class="stat-sub">${money(r.total_pnl)}</div></div>
       <div class="stat"><div class="stat-label">期末资产</div><div class="stat-value">${money(r.final)}</div><div class="stat-sub">初始 ${money(r.capital)}</div></div>
