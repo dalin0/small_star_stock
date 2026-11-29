@@ -932,7 +932,7 @@ pages['news'] = async () => {
 
 const stockItem = (s, cur) => `
   <div class="stock-item ${s.code === cur ? 'active' : ''}" data-code="${s.code}">
-    <span class="si-name">${esc(s.name)}</span>
+    <span class="si-name">${esc(s.name)}${s.tag && s.tag !== '首板' ? `<i class="si-tag">${esc(s.tag)}</i>` : ''}</span>
     <span class="si-pct ${clsPct(s.pct)}">${pct(s.pct)}</span>
     <span class="si-code">${s.code}</span>
   </div>`;
@@ -1013,7 +1013,20 @@ pages['mytrades'] = async () => {
 };
 
 pages['history'] = async () => {
-  const stocks = await api('/api/stocks?pool=1');
+  const [fb, yj] = await Promise.all([
+    api('/api/pool/first-board').catch(() => ({ list: [] })),
+    api('/api/pool/yijiner').catch(() => []),
+  ]);
+  const fList = (fb && fb.list) || [];
+  const yList = Array.isArray(yj) ? yj : ((yj && yj.list) || []);
+  const map = new Map();
+  fList.forEach((s, i) => map.set(s.code, { code: s.code, name: s.name, pct: s.pct, is_st: s.is_st, tag: '首板', order: 1000 + i }));
+  yList.forEach((s, i) => {
+    const o = map.get(s.code);
+    if (o) { o.tag = '首+一'; }
+    else map.set(s.code, { code: s.code, name: s.name, pct: s.pct, is_st: s.is_st, tag: '一进二', order: i });
+  });
+  const stocks = [...map.values()].sort((a, b) => a.order - b.order);
   state.historyStocks = stocks;
   if (!state.historyCode && stocks[0]) state.historyCode = stocks[0].code;
   const cur = state.historyCode;
@@ -1025,7 +1038,8 @@ pages['history'] = async () => {
   return `
     <div class="history-layout">
       <div class="card history-side">
-        <div class="card-title">股票列表</div>
+        <div class="card-title">今日选股池</div>
+        <div class="stat-sub" style="margin:-4px 0 8px">首板 ${fList.length} · 一进二 ${yList.length}</div>
         <input class="input" id="hist-search" placeholder="搜索代码 / 名称">
         <div class="stock-list" id="stock-list">${items}</div>
       </div>
@@ -1290,11 +1304,11 @@ function bindPage(route) {
       hs.addEventListener('input', () => {
         clearTimeout(histTimer);
         histTimer = setTimeout(async () => {
-          const q = hs.value.trim();
-          try {
-            const list = await api('/api/stocks' + (q ? '?q=' + encodeURIComponent(q) : '?limit=240'));
-            $('#stock-list').innerHTML = list.map((s) => stockItem(s, state.historyCode)).join('');
-          } catch (e) {}
+          const q = hs.value.trim().toLowerCase();
+          const list = !q ? state.historyStocks
+            : state.historyStocks.filter((s) => (s.code + (s.name || '')).toLowerCase().includes(q));
+          $('#stock-list').innerHTML = list.map((s) => stockItem(s, state.historyCode)).join('')
+            || '<div class="muted" style="padding:10px">没有匹配的股票</div>';
         }, 250);
       });
     }

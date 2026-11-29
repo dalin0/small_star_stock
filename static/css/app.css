@@ -783,3 +783,5 @@ body::before {
 .buy-mark { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 4px; background: #e5484d; color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; vertical-align: 1px; }
 .buy-banner { margin-bottom: 14px; padding: 12px 16px; border: 1px solid #f3b4b7; background: #fff5f5; border-radius: 10px; color: #b42318; font-size: 13px; }
 .buy-banner b { font-size: 15px; }
+
+.si-tag { font-style: normal; font-size: 9px; padding: 0 4px; margin-left: 4px; border-radius: 3px; background: rgba(47,128,237,.1); color: #2f80ed; }
