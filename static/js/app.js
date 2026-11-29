@@ -595,7 +595,8 @@ function renderBacktestHtml(r) {
       <div class="stat"><div class="stat-label">胜率</div><div class="stat-value">${num(r.win_rate, 1)}%</div><div class="stat-sub">${r.trades} 笔 · 均 ${pct(r.avg_return)}</div></div>
       <div class="stat"><div class="stat-label">最大回撤</div><div class="stat-value">${num(r.max_drawdown, 2)}%</div><div class="stat-sub">${r.start} ~ ${r.end}</div></div>
     </div>
-    <div id="bt-chart" style="height:300px;margin-top:14px"></div>
+    <div id="bt-chart" style="height:340px;margin-top:14px"></div>
+    <div id="bt-dd-note" class="stat-sub" style="margin-top:6px;color:#8b94a6"></div>
     <div class="table-wrap" style="margin-top:12px"><table class="table">
       <thead><tr><th>买入日</th><th class="num">买入时间</th><th>代码</th><th>名称</th><th>池</th><th class="num">首封时间</th><th class="num">买价</th><th>卖出日</th><th class="num">卖价</th><th class="num">股数</th><th class="num">盈亏</th><th class="num">收益</th><th>卖出原因</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="13" class="empty">区间内没有成交</td></tr>'}</tbody>
@@ -611,15 +612,38 @@ function renderBacktestChart(r) {
   const dates = r.curve.map((p) => String(p.date).slice(5));
   const eq = r.curve.map((p) => p.equity);
   const pnl = r.curve.map((p) => p.pnl);
+  // 回撤序列 + 峰谷定位
+  let pk = r.capital || eq[0];
+  let peakIdx = 0, peakIdxAtMdd = 0, troughIdx = 0, mdd = 0;
+  const dd = r.curve.map((p, i) => {
+    if (p.equity > pk) { pk = p.equity; peakIdx = i; }
+    const v = (p.equity / pk - 1) * 100;
+    if (v < mdd) { mdd = v; troughIdx = i; peakIdxAtMdd = peakIdx; }
+    return +v.toFixed(2);
+  });
+  const note = $('#bt-dd-note');
+  if (note) {
+    note.textContent = mdd < 0
+      ? `最大回撤 ${mdd.toFixed(2)}%：${r.curve[peakIdxAtMdd].date} 峰值 ${money(r.curve[peakIdxAtMdd].equity)} → ${r.curve[troughIdx].date} 谷值 ${money(r.curve[troughIdx].equity)}（${troughIdx - peakIdxAtMdd} 个交易日）`
+      : '';
+  }
   chart.setOption({
     animation: false,
-    grid: { left: 68, right: 56, top: 30, bottom: 28 },
+    grid: [
+      { left: 68, right: 56, top: 30, height: '42%' },
+      { left: 68, right: 56, top: '64%', height: '16%' },
+    ],
     legend: { top: 0, left: 8, textStyle: { fontSize: 10, color: '#666' }, itemWidth: 14, itemHeight: 8 },
     tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e6e9ee', textStyle: { color: '#333', fontSize: 11 } },
-    xAxis: { type: 'category', data: dates, boundaryGap: false, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false }, axisLabel: { color: '#8b94a6', fontSize: 10 } },
+    axisPointer: { link: [{ xAxisIndex: 'all' }] },
+    xAxis: [
+      { type: 'category', data: dates, gridIndex: 0, boundaryGap: false, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false }, axisLabel: { show: false } },
+      { type: 'category', data: dates, gridIndex: 1, boundaryGap: false, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false }, axisLabel: { color: '#8b94a6', fontSize: 10 } },
+    ],
     yAxis: [
-      { type: 'value', scale: true, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
-      { type: 'value', scale: true, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { show: false } },
+      { type: 'value', scale: true, gridIndex: 0, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
+      { type: 'value', scale: true, gridIndex: 0, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { show: false } },
+      { type: 'value', gridIndex: 1, max: 0, axisLabel: { color: '#8b94a6', fontSize: 10, formatter: '{value}%' }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
     ],
     series: [
       { name: '总资产', type: 'line', data: eq, smooth: true, symbolSize: 5,
@@ -627,9 +651,15 @@ function renderBacktestChart(r) {
         areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(47,128,237,.26)' }, { offset: 1, color: 'rgba(47,128,237,0)' }]) } },
       { name: '累计盈亏', type: 'line', yAxisIndex: 1, data: pnl, smooth: true, showSymbol: false,
         lineStyle: { color: '#e23a3a', width: 1.4 }, itemStyle: { color: '#e23a3a' } },
+      { name: '回撤%', type: 'line', xAxisIndex: 1, yAxisIndex: 2, data: dd, showSymbol: false, smooth: false,
+        lineStyle: { color: '#f0a020', width: 1.2 }, itemStyle: { color: '#f0a020' },
+        areaStyle: { color: 'rgba(240,160,32,.18)' },
+        markPoint: { symbol: 'pin', symbolSize: 34, label: { fontSize: 9, color: '#fff' },
+          data: [{ type: 'min', name: '最大回撤', itemStyle: { color: '#e23a3a' } }] } },
     ],
   });
 }
+
 
 async function runBacktest() {
   const start = ($('#bt-start') || {}).value || '';
