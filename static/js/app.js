@@ -547,6 +547,12 @@ pages['strategies'] = async () => {
   const buy = list.filter((s) => s.side === 'buy');
   const sell = list.filter((s) => s.side === 'sell');
   return `
+    <div class="card" id="my-style-card" style="margin-bottom:16px">
+      <div class="card-head"><div><div class="card-title">我的操作风格</div>
+        <div class="card-sub">根据「我的操作」里记录的真实买卖持续沉淀，不影响下方现有策略</div></div>
+        <a class="btn btn-ghost" href="#mytrades">去记录 / 编辑</a></div>
+      <div id="my-style-preview" class="muted">加载中…</div>
+    </div>
     <div class="card" id="bt-card">
       <div class="card-head"><div><div class="card-title">策略回测</div><div class="card-sub">日线选池 + 1 分钟撮合 · 9.7% 触发 · 开盘达标不买 · 一进二竞价量>9万手才+0.5% · 非一字竞价卖 · 卖出后可再买 · 月末清仓</div></div>
         <span class="badge">可回测 ${win.min || '—'} ~ ${win.max || '—'}</span></div>
@@ -1172,6 +1178,26 @@ function bindPage(route) {
   }
 
   if (route === 'strategies') {
+    (async () => {
+      const box = $('#my-style-preview');
+      if (!box) return;
+      try {
+        const [st, ms] = await Promise.all([api('/api/mytrades/style'), api('/api/mytrades?limit=500')]);
+        const s = ms.stats || {};
+        const text = (st.content || '').trim();
+        const brief = text.split('\n').filter((x) => x.trim() && !x.trim().startsWith('#')).slice(0, 4).join('　');
+        box.innerHTML = `
+          <div class="stat-row" style="grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px">
+            <div class="stat"><div class="stat-label">已记录</div><div class="stat-value">${s.total || 0}</div></div>
+            <div class="stat"><div class="stat-label">胜率</div><div class="stat-value">${s.win_rate || 0}%</div></div>
+            <div class="stat"><div class="stat-label">累计盈亏</div><div class="stat-value ${clsPct(s.total_pnl || 0)}">${money(s.total_pnl || 0)}</div></div>
+            <div class="stat"><div class="stat-label">盈亏比</div><div class="stat-value">${s.avg_loss ? (Math.abs(s.avg_win || 0) / Math.abs(s.avg_loss)).toFixed(2) : '—'}</div></div>
+          </div>
+          <div style="font-size:12.5px;color:#5b6472;line-height:1.7">${brief ? esc(brief) : '还没有沉淀内容——去「我的操作」记录买卖、写下你的模式，这里会自动显示。'}</div>`;
+      } catch (e) {
+        box.innerHTML = '<span class="muted">读取失败：' + esc(e.message) + '</span>';
+      }
+    })();
     const btRun = $('#bt-run');
     if (btRun) btRun.addEventListener('click', runBacktest);
     if (state.backtest) renderBacktestChart(state.backtest);
