@@ -1072,7 +1072,7 @@ async function loadHistoryData() {
   const chartEl = $('#kline-chart');
   chartEl.style.display = '';
   const d = await api(`/api/kline?code=${encodeURIComponent(code)}&period=${period}`);
-  renderKlineChart(d.bars);
+  try { renderKlineChart(d.bars); } catch (e) { console.error('K线渲染失败', e); }
   const last = d.bars.slice(-30).reverse();
   const rows = last.map((b) => `<tr><td>${b.time}</td><td class="num">${num(b.open)}</td><td class="num">${num(b.high)}</td><td class="num">${num(b.low)}</td><td class="num">${num(b.close)}</td><td class="num">${num(b.volume, 0)}</td><td class="num">${money(b.amount)}</td></tr>`).join('');
   $('#tick-table').innerHTML = `
@@ -1110,8 +1110,8 @@ function limitMarkers(bars, code) {
     if (pct == null && b.pre_close) pct = (b.close / b.pre_close - 1) * 100;
     if (pct == null) continue;
     pct = Number(pct);
-    if (pct >= th - 0.2) out.push({ coord: [i, b.high], lineStyle: { color: '#ff4fa3', width: 3 } });
-    else if (pct <= -th + 0.2) out.push({ coord: [i, b.low], lineStyle: { color: '#39ff14', width: 3 } });
+    if (pct >= th - 0.2) out.push({ coord: [b.time, b.high], lineStyle: { color: '#ff4fa3', width: 2 } });
+    else if (pct <= -th + 0.2) out.push({ coord: [b.time, b.low], lineStyle: { color: '#39ff14', width: 2 } });
   }
   return out;
 }
