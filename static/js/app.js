@@ -74,6 +74,7 @@ const NAV = [
   { key: 'yijiner', label: '一进二选股池', sub: '昨日首板 · 今日一进二候选' },
   { key: 'positions', label: '持仓', sub: '成本 / 市值 / 盈亏 / 仓位' },
   { key: 'trades', label: '历史成交', sub: '买入卖出留痕 · 盈亏记录' },
+  { key: 'mytrades', label: '我的操作', sub: '买入卖出留痕 · 盘面特征 · 操作模式沉淀' },
   { key: 'strategies', label: '策略', sub: '买入 / 卖出模板，可编辑、可新增' },
   { key: 'ladder', label: '涨停梯队', sub: '连板分组 + 板块涨停汇总' },
   { key: 'news', label: '新闻', sub: '财经快讯 · 含国家关键词 · 关联股票' },
@@ -571,6 +572,60 @@ pages['strategies'] = async () => {
     ${strategySection('卖出策略', 'sell', sell)}`;
 };
 
+async function showMyTradeDetail(code, date) {
+  const box = $('#mt-detail');
+  if (!box) return;
+  box.style.display = '';
+  $('#mt-detail-title').textContent = `${code} ${date} 当日特征`;
+  $('#mt-detail-body').innerHTML = '<div class="muted">加载中…</div>';
+  try {
+    const [ctx, kl] = await Promise.all([
+      api(`/api/mytrades/context?code=${encodeURIComponent(code)}&date=${encodeURIComponent(date)}`),
+      api(`/api/kline?code=${encodeURIComponent(code)}&period=1d&limit=40`),
+    ]);
+    const cells = [
+      ['板块', ctx.sector || '—'], ['当日涨幅', ctx.pct == null ? '—' : pct(ctx.pct)],
+      ['强度', ctx.strength || '—'], ['9:25 量', ctx.auction_hand == null ? '—（未缓存）' : num(ctx.auction_hand, 0) + ' 手'],
+      ['量比', ctx.vol_ratio == null ? '—' : ctx.vol_ratio], ['封板时间', ctx.seal_time || '—'],
+      ['板块资金', ctx.sector_flow || '—'],
+      ['板块排名', ctx.sector_rank ? `#${ctx.sector_rank}/${ctx.sector_count || '?'}` : '—'],
+      ['全市场排名', ctx.market_rank ? `#${ctx.market_rank}/${ctx.market_count || '?'}` : '—'],
+      ['板块龙头', ctx.leader_name ? `${ctx.leader_name}（${ctx.leader_code}）` : '—'],
+    ];
+    $('#mt-detail-body').innerHTML = `<div class="stat-row" style="grid-template-columns:repeat(5,1fr);gap:10px">
+      ${cells.map(([k, v]) => `<div class="stat"><div class="stat-label">${k}</div><div class="stat-value" style="font-size:15px">${esc(String(v))}</div></div>`).join('')}
+    </div>`;
+    renderMiniKline($('#mt-chart'), (kl.bars || []).slice(-40));
+  } catch (e) {
+    $('#mt-detail-body').innerHTML = `<div class="empty">读取失败：${esc(e.message)}</div>`;
+  }
+}
+
+function renderMiniKline(el, bars) {
+  if (!el || !window.echarts || !bars || !bars.length) return;
+  const old = echarts.getInstanceByDom(el);
+  if (old) old.dispose();
+  const chart = echarts.init(el);
+  chart.setOption({
+    animation: false, backgroundColor: '#fff',
+    grid: [{ left: 50, right: 16, top: 16, height: '62%' }, { left: 50, right: 16, top: '80%', height: '14%' }],
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+    xAxis: [
+      { type: 'category', data: bars.map((b) => b.time.slice(5)), gridIndex: 0, axisLabel: { show: false }, axisTick: { show: false } },
+      { type: 'category', data: bars.map((b) => b.time.slice(5)), gridIndex: 1, axisLabel: { fontSize: 9, color: '#8b94a6' }, axisTick: { show: false } },
+    ],
+    yAxis: [
+      { scale: true, gridIndex: 0, axisLabel: { fontSize: 9 }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
+      { gridIndex: 1, axisLabel: { show: false }, splitLine: { show: false } },
+    ],
+    series: [
+      { type: 'candlestick', data: bars.map((b) => [b.open, b.close, b.low, b.high]),
+        itemStyle: { color: '#e23a3a', color0: '#1a9c6b', borderColor: '#e23a3a', borderColor0: '#1a9c6b' } },
+      { type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: bars.map((b) => b.volume), itemStyle: { color: '#9fb6d9' } },
+    ],
+  });
+}
+
 function renderBacktestHtml(r) {
   if (!r || !r.curve) return '<div class="empty">还没有回测结果</div>';
   const orders = (r.orders || []).slice().reverse();
@@ -823,6 +878,74 @@ const stockItem = (s, cur) => `
     <span class="si-code">${s.code}</span>
   </div>`;
 
+const sideLabel = (s) => (s === 'buy' ? '买入' : '卖出');
+const sideCls = (s) => (s === 'buy' ? 'up' : 'down');
+
+pages['mytrades'] = async () => {
+  const [d, style] = await Promise.all([api('/api/mytrades?limit=200'), api('/api/mytrades/style')]);
+  const st = d.stats || {};
+  const rows = (d.items || []).map((r) => `
+    <tr data-id="${r.id}" data-code="${esc(r.code)}" data-date="${esc(r.trade_date)}">
+      <td>${esc(r.trade_date)}<span class="muted"> ${esc(r.trade_time || '')}</span></td>
+      <td><b class="${sideCls(r.side)}">${sideLabel(r.side)}</b></td>
+      <td>${esc(r.code)}<br><span class="muted">${esc(r.name || '')}</span></td>
+      <td class="num">${num(r.price)}</td>
+      <td class="num">${num(r.shares, 0)}</td>
+      <td class="num ${r.pnl == null ? '' : clsPct(r.pnl)}">${r.pnl == null ? '—' : money(r.pnl)}</td>
+      <td class="num">${r.pnl_pct == null ? '—' : pct(r.pnl_pct)}</td>
+      <td>${esc(r.sector || '')}</td>
+      <td class="num">${r.auction_hand == null ? '—' : num(r.auction_hand, 0)}</td>
+      <td>${esc(r.strength || '')}</td>
+      <td>${esc(r.sector_flow || '')}</td>
+      <td title="${esc(r.leader_name || '')}">${r.sector_rank ? '#' + r.sector_rank : '—'}</td>
+      <td><button class="btn btn-ghost btn-mini" data-del="${r.id}">删</button></td>
+    </tr>`).join('');
+  return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">总笔数</div><div class="stat-value">${st.total || 0}</div><div class="stat-sub">买 ${st.buys || 0} / 卖 ${st.sells || 0}</div></div>
+      <div class="stat"><div class="stat-label">胜率</div><div class="stat-value">${st.win_rate || 0}%</div><div class="stat-sub">已平仓 ${st.closed || 0} 笔</div></div>
+      <div class="stat"><div class="stat-label">累计盈亏</div><div class="stat-value ${clsPct(st.total_pnl || 0)}">${money(st.total_pnl || 0)}</div><div class="stat-sub">平均 ${money(st.avg_pnl || 0)}</div></div>
+      <div class="stat"><div class="stat-label">盈亏比</div><div class="stat-value">${st.avg_loss ? (Math.abs(st.avg_win || 0) / Math.abs(st.avg_loss)).toFixed(2) : '—'}</div><div class="stat-sub">均盈 ${money(st.avg_win || 0)} / 均亏 ${money(st.avg_loss || 0)}</div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">记录一笔</div>
+      <div class="row-gap" id="mt-form" style="flex-wrap:wrap">
+        <select class="input" id="mt-side" style="width:90px"><option value="buy">买入</option><option value="sell">卖出</option></select>
+        <input class="input" id="mt-code" placeholder="代码 000001.SZ" style="width:140px">
+        <input class="input" id="mt-date" type="date" style="width:150px">
+        <input class="input" id="mt-time" placeholder="时间 09:31" style="width:110px">
+        <input class="input" id="mt-price" placeholder="价格" style="width:90px">
+        <input class="input" id="mt-shares" placeholder="股数" style="width:100px">
+        <input class="input" id="mt-note" placeholder="备注/理由" style="width:220px">
+        <button class="btn btn-primary" id="mt-save">保存</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div class="card-title">操作记录</div><span class="muted">点一行看当日盘面特征</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>日期/时间</th><th>方向</th><th>股票</th><th class="num">价格</th><th class="num">股数</th>
+          <th class="num">盈亏</th><th class="num">收益率</th><th>板块</th><th class="num">9:25量(手)</th>
+          <th>强度</th><th>板块资金</th><th>板块排名</th><th></th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="13" class="empty">还没有记录</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card" id="mt-detail" style="margin-top:16px;display:none">
+      <div class="card-head"><div class="card-title" id="mt-detail-title">当日特征</div></div>
+      <div id="mt-detail-body"></div>
+      <div id="mt-chart" style="height:300px;margin-top:10px"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div class="card-title">我的操作模式（持续沉淀）</div>
+        <span class="muted">${esc(style.updated_at || '')}</span></div>
+      <textarea class="input" id="mt-style" style="width:100%;min-height:220px;font-family:inherit">${esc(style.content || '')}</textarea>
+      <div class="row-gap" style="margin-top:10px"><button class="btn btn-primary" id="mt-style-save">保存模式</button></div>
+    </div>`;
+};
+
 pages['history'] = async () => {
   const stocks = await api('/api/stocks?pool=1');
   state.historyStocks = stocks;
@@ -1025,6 +1148,45 @@ function bindPage(route) {
       const r = await api('/api/ladder/refresh', { method: 'POST' });
       toast(r.message || '已更新');
       refreshPage();
+    });
+  }
+
+  if (route === 'mytrades') {
+    const save = $('#mt-save');
+    if (save) save.addEventListener('click', async () => {
+      const body = {
+        side: ($('#mt-side') || {}).value || 'buy',
+        code: (($('#mt-code') || {}).value || '').trim().toUpperCase(),
+        date: ($('#mt-date') || {}).value || '',
+        time: (($('#mt-time') || {}).value || '').trim(),
+        price: ($('#mt-price') || {}).value,
+        shares: ($('#mt-shares') || {}).value,
+        note: (($('#mt-note') || {}).value || '').trim(),
+      };
+      if (!body.code || !body.price) { toast('代码和价格必填'); return; }
+      if (body.date) body.date = body.date.replace(/-/g, '-');
+      try {
+        await api('/api/mytrades', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        toast('已记录');
+        refreshPage();
+      } catch (e) { toast('失败：' + e.message); }
+    });
+    $$('#view [data-del]').forEach((b) => b.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      if (!confirm('删除这条记录？')) return;
+      try { await api('/api/mytrades/' + b.dataset.del, { method: 'DELETE' }); refreshPage(); }
+      catch (e) { toast('删除失败：' + e.message); }
+    }));
+    $$('#view tr[data-id]').forEach((tr) => tr.addEventListener('click', () => {
+      showMyTradeDetail(tr.dataset.code, tr.dataset.date);
+    }));
+    const sv = $('#mt-style-save');
+    if (sv) sv.addEventListener('click', async () => {
+      try {
+        await api('/api/mytrades/style', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: ($('#mt-style') || {}).value || '' }) });
+        toast('已保存');
+      } catch (e) { toast('保存失败：' + e.message); }
     });
   }
 

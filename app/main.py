@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -457,6 +457,40 @@ def update_strategy(sid: int, body: dict):
 @app.delete("/api/strategies/{sid}")
 def delete_strategy(sid: int):
     db.run("DELETE FROM strategies WHERE id=?", (sid,))
+    return {"ok": True}
+
+
+@app.get("/api/mytrades")
+def mytrades_list(limit: int = 200, code: str = "", date: str = ""):
+    return {"items": mytrade.items(limit, code or None, date or None), "stats": mytrade.stats()}
+
+
+@app.post("/api/mytrades")
+def mytrades_add(body: dict):
+    tid = mytrade.add(body)
+    return {"ok": True, "id": tid}
+
+
+@app.delete("/api/mytrades/{tid}")
+def mytrades_del(tid: int):
+    mytrade.remove(tid)
+    return {"ok": True}
+
+
+@app.get("/api/mytrades/context")
+def mytrades_context(code: str, date: str = ""):
+    d = date or (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or ""
+    return mytrade.context(code, d)
+
+
+@app.get("/api/mytrades/style")
+def mytrade_style_get():
+    return mytrade.style_get()
+
+
+@app.post("/api/mytrades/style")
+def mytrade_style_set(body: dict):
+    mytrade.style_set(body.get("content") or "")
     return {"ok": True}
 
 
