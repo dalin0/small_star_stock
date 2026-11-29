@@ -322,7 +322,10 @@ def _sim_sell(bars, prev_close, up):
 
 
 # ---------------------------------------------------------------- 主流程
-POOL_MODES = ("both", "first", "yijiner")
+POOL_MODES = ("both", "first", "yijiner", "risk")
+RISK_FRAC = 0.5          # 风控版：单票基础仓位
+RISK_THROTTLE_DD = 15.0  # 账户回撤达到 15% -> 仓位减半
+RISK_RECOVER_DD = 8.0    # 回撤收窄到 8% 以内 -> 恢复
 
 
 def run(start=None, end=None, capital=100000.0, mode="both"):
@@ -384,6 +387,7 @@ def _run(start, end, capital, mode="both"):
     pos = None
     orders = []
     curve = []
+    peak_eq, throttled = float(capital), False
     total = len(days) - 1
     # 每月最后一个交易日：清仓，且当天不开新仓，等下月第一个交易日再做
     month_end = month_end_all
@@ -439,6 +443,8 @@ def _run(start, end, capital, mode="both"):
             p2 = []          # 只打首板
         elif mode == "yijiner":
             p1 = []          # 只打一进二
+        elif mode == "risk":
+            p2 = []          # 风控版：只打首板
         cand = {}
         for code in p1:
             cand[code] = {"pool": "首板候选", "bonus": 0.0}
@@ -481,7 +487,10 @@ def _run(start, end, capital, mode="both"):
                 picks.sort(key=lambda x: (x["time"], -x["eff"]))
                 best = picks[0]
                 price = best["price"]
-                lots = int(cash / (price * 100)) if price > 0 else 0
+                frac = 1.0
+                if mode == "risk":
+                    frac = RISK_FRAC * (0.5 if throttled else 1.0)
+                lots = int(cash * frac / (price * 100)) if price > 0 else 0
                 if lots > 0:
                     vol = lots * 100
                     amount = price * vol
@@ -508,6 +517,13 @@ def _run(start, end, capital, mode="both"):
             if j is not None and b["c"][j]:
                 mv = b["c"][j] * shares
         equity = cash + mv
+        peak_eq = max(peak_eq, equity)
+        dd_now = (peak_eq - equity) / peak_eq * 100 if peak_eq else 0
+        if mode == "risk":
+            if dd_now >= RISK_THROTTLE_DD:
+                throttled = True
+            elif dd_now <= RISK_RECOVER_DD:
+                throttled = False
         curve.append({"date": B, "equity": round(equity, 2),
                       "pnl": round(equity - capital, 2),
                       "ret": round((equity / capital - 1) * 100, 2)})
@@ -546,6 +562,8 @@ def _run(start, end, capital, mode="both"):
         "max_loss": round(min((o["pnl"] for o in orders), default=0), 2),
         "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "holding": bool(open_pos), "mode": mode,
         "minute_misses": _MISS["n"],
+        "risk_params": ({"frac": RISK_FRAC, "throttle_dd": RISK_THROTTLE_DD,
+                         "recover_dd": RISK_RECOVER_DD} if mode == "risk" else None),
         "yijiner_bonus": YIJINER_BONUS, "yijiner_min_hand": YIJINER_MIN_AUCTION_HAND,
         "curve": curve, "orders": orders,
         "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
