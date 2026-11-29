@@ -276,7 +276,9 @@ def rank_live(limit: int = 0):
         r["is_leader"] = bool(hit.get("is_leader")) if hit else False
 
     # 一进二竞价占比不在 10%~25% 的，不进盘中实时排行
-    aratio = auction.morning_ratios([r["code"] for r in items])
+    aratio = auction.morning_ratios([r["code"] for r in items]) or auction.ratios(
+        [r["code"] for r in items],
+        (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "", allow_live=False)
     for r in items:
         r["auc_ratio"] = aratio.get(r["code"])
     items = [r for r in items

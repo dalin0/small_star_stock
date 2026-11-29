@@ -346,7 +346,7 @@ pages['first-board'] = async () => {
     </div>
     <div class="card">
       <div class="card-head">
-        <div><div class="card-title">首板候选</div><div class="card-sub">scan_pool1：未涨停 + ①下跌后 / ②横盘（共 ${total} 只，显示前 ${rows.length}）</div></div>
+        <div><div class="card-title">首板候选</div><div class="card-sub">scan_pool1：未涨停 + ①下跌后 / ②横盘（共 ${total} 只，显示前 ${rows.length}）· 竞价占比=9:25量/昨量，无分钟缓存的票显示 —</div></div>
         <div class="row-gap">
           <input class="input search" id="fb-search" placeholder="搜索代码 / 名称">
           <button class="btn btn-primary" id="fb-scan">重新扫描</button>
@@ -391,6 +391,7 @@ pages['rank'] = async () => {
       <td class="num ${clsPct(r.open_pct)}">${pct(r.open_pct)}</td>
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
       <td class="num"><b>${esc(r.seal_time || '--')}</b></td>
+      ${aucCell(r, r.pool_label === '一进二' ? 'yj' : 'fb')}
       <td>${(r.open_times || 0) > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
       <td class="num">${r.fund != null ? num(r.fund, 2) + ' 亿' : '--'}</td>
       <td class="num">${r.amount != null ? num(r.amount, 2) + ' 亿' : '--'}</td>
@@ -413,7 +414,7 @@ pages['rank'] = async () => {
         </div>
       </div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th class="num">涨停时间</th><th>炸板</th><th class="num">封单</th><th class="num">成交额</th><th>龙头</th></tr></thead>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th class="num">涨停时间</th><th class="num">竞价占比</th><th>炸板</th><th class="num">封单</th><th class="num">成交额</th><th>龙头</th></tr></thead>
         <tbody>${body || '<tr><td colspan="12" class="empty">暂无候选</td></tr>'}</tbody>
       </table></div>
       <div class="table-foot">更新 ${data.updated_at} · 共 ${data.total} 只 · 显示前 ${rows.length} 只 · 首板 + 一进二 合并去重，不包含 3 板及以上</div>
@@ -454,7 +455,7 @@ pages['yijiner'] = async () => {
     </div>
     <div class="card">
       <div class="card-head">
-        <div><div class="card-title">一进二候选</div><div class="card-sub">scan_pool1：当日首板 + ①/② · 明日一进二候选</div></div>
+        <div><div class="card-title">一进二候选</div><div class="card-sub">scan_pool1：当日首板 + ①/② · 明日一进二候选 · 竞价占比 10%~25% 为最优区（绿），<3% 或 >25% 标红</div></div>
         <button class="btn btn-ghost" id="yj-refresh">刷新</button>
       </div>
       <div class="table-wrap"><table class="table">
