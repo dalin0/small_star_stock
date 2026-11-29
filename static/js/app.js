@@ -331,6 +331,7 @@ pages['first-board'] = async () => {
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
       <td>${r.seal_time ? `<b>${esc(r.seal_time)}</b>` : '--'}</td>
       <td class="num">${num(r.turnover)}%</td>
+      ${aucCell(r, 'fb')}
       <td class="num">${num((r.pullback || 0) * 100, 1)}%</td>
       <td class="num">${num((r.box30 || 0) * 100, 1)}%</td>
       <td class="num">${num((r.box60 || 0) * 100, 1)}%</td>
@@ -352,12 +353,27 @@ pages['first-board'] = async () => {
         </div>
       </div>
       <div class="table-wrap"><table class="table" id="fb-table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>涨停时间</th><th class="num">换手</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>涨停时间</th><th class="num">换手</th><th class="num">竞价占比</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
         <tbody>${body}</tbody>
       </table></div>
       <div class="table-foot">回撤 = 距 120 日高点；箱30/箱60 = 箱体振幅；数据由 scan_pool1 逻辑扫描生成</div>
     </div>`;
 };
+
+function aucCell(r, kind) {
+  const v = r.auc_ratio;
+  if (v == null) return '<td class="num muted" title="9:25 竞价占比（盘中 9:25~9:35 才有）">—</td>';
+  const p = (v * 100).toFixed(1) + '%';
+  let cls = '';
+  if (kind === 'yj') {
+    if (v >= 0.10 && v <= 0.25) cls = 'ar-good';
+    else if (v < 0.03 || v > 0.25) cls = 'ar-warn';
+  } else {
+    if (v >= 0.10) cls = 'ar-good';
+    else if (v < 0.03) cls = 'ar-dim';
+  }
+  return `<td class="num ${cls}"><b>${p}</b></td>`;
+}
 
 pages['rank'] = async () => {
   const data = await api('/api/rank/live?limit=50');
@@ -424,6 +440,7 @@ pages['yijiner'] = async () => {
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
       <td><b>${esc(r.seal_time || '--')}</b></td>
       <td class="num">${num(r.turnover)}%</td>
+      ${aucCell(r, 'yj')}
       <td>${r.open_times > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
       <td class="num">${num(r.vol_ratio, 2)}</td>
       <td><span class="badge badge-line">${esc(r.trigger || '--')}</span></td>
@@ -441,8 +458,8 @@ pages['yijiner'] = async () => {
         <button class="btn btn-ghost" id="yj-refresh">刷新</button>
       </div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>首封时间</th><th class="num">换手</th><th>炸板</th><th class="num">量能比</th><th>形态</th></tr></thead>
-        <tbody>${body || '<tr><td colspan="13" class="empty">暂无一进二候选</td></tr>'}</tbody>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>首封时间</th><th class="num">换手</th><th class="num">竞价占比</th><th>炸板</th><th class="num">量能比</th><th>形态</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="14" class="empty">暂无一进二候选</td></tr>'}</tbody>
       </table></div>
       <div class="table-foot">候选来自池2（scan_pool1 当日首板 + ①/②），明日盘中盯一进二</div>
     </div>`;
@@ -568,6 +585,7 @@ pages['strategies'] = async () => {
           <option value="first">只打首板</option>
           <option value="yijiner">只打一进二</option>
           <option value="risk">风控版（半仓 + 回撤熔断 + 仅首板）</option>
+          <option value="yj_ratio">一进二竞价占比 10%~25%</option>
         </select></div>
         <button class="btn btn-primary" id="bt-run">开始回测</button>
         <span class="bt-status" id="bt-status">${win.daily_ready ? '' : '首次运行需同步日线，约 3 分钟'}</span>
@@ -706,7 +724,7 @@ function renderBacktestHtml(r) {
     </tr>`).join('');
   return `
     <div class="stat-row bt-stats" style="margin-top:14px">
-      <div class="stat"><div class="stat-label">选池</div><div class="stat-value" style="font-size:15px">${({both:'首板 + 一进二',first:'只打首板',yijiner:'只打一进二',risk:'风控版（半仓+熔断+仅首板）'})[r.mode || 'both'] || '首板 + 一进二'}</div><div class="stat-sub">${r.start} ~ ${r.end}</div></div>
+      <div class="stat"><div class="stat-label">选池</div><div class="stat-value" style="font-size:15px">${({both:'首板 + 一进二',first:'只打首板',yijiner:'只打一进二',risk:'风控版（半仓+熔断+仅首板）',yj_ratio:'一进二竞价占比 10%~25%'})[r.mode || 'both'] || '首板 + 一进二'}</div><div class="stat-sub">${r.start} ~ ${r.end}</div></div>
       <div class="stat"><div class="stat-label">总收益</div><div class="stat-value ${clsPct(r.total_pnl)}">${pct(r.total_return)}</div><div class="stat-sub">${money(r.total_pnl)}</div></div>
       <div class="stat"><div class="stat-label">期末资产</div><div class="stat-value">${money(r.final)}</div><div class="stat-sub">初始 ${money(r.capital)}</div></div>
       <div class="stat"><div class="stat-label">胜率</div><div class="stat-value">${num(r.win_rate, 1)}%</div><div class="stat-sub">${r.trades} 笔 · 均 ${pct(r.avg_return)}</div></div>

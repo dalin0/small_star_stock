@@ -785,3 +785,7 @@ body::before {
 .buy-banner b { font-size: 15px; }
 
 .si-tag { font-style: normal; font-size: 9px; padding: 0 4px; margin-left: 4px; border-radius: 3px; background: rgba(47,128,237,.1); color: #2f80ed; }
+
+.ar-good { color: #12a150; font-weight: 600; }
+.ar-warn { color: #d93025; font-weight: 600; }
+.ar-dim { color: #98a2b3; }

@@ -322,7 +322,8 @@ def _sim_sell(bars, prev_close, up):
 
 
 # ---------------------------------------------------------------- 主流程
-POOL_MODES = ("both", "first", "yijiner", "risk")
+POOL_MODES = ("both", "first", "yijiner", "risk", "yj_ratio")
+YJ_RATIO_MIN, YJ_RATIO_MAX = 0.10, 0.25   # 一进二竞价占比最优区间
 RISK_FRAC = 0.5          # 风控版：单票基础仓位
 RISK_THROTTLE_DD = 15.0  # 账户回撤达到 15% -> 仓位减半
 RISK_RECOVER_DD = 8.0    # 回撤收窄到 8% 以内 -> 恢复
@@ -445,6 +446,25 @@ def _run(start, end, capital, mode="both"):
             p1 = []          # 只打一进二
         elif mode == "risk":
             p2 = []          # 风控版：只打首板
+        elif mode == "yj_ratio":
+            # 首板照做；一进二只保留竞价占比 10%~25% 的，其余当日不买、也不进排行
+            keep = []
+            for code in p2:
+                b = daily.get(code)
+                j = (b or {}).get("idx", {}).get(B)
+                if j is None or j < 1:
+                    continue
+                bars = load_min(code, B, B)
+                if not bars:
+                    continue
+                prev_vol = (b["v"][j - 1] or 0) / 100.0
+                hand = auction_hand(code, B)
+                if prev_vol <= 0 or hand <= 0:
+                    continue
+                r = hand / prev_vol
+                if YJ_RATIO_MIN <= r <= YJ_RATIO_MAX:
+                    keep.append(code)
+            p2 = keep
         cand = {}
         for code in p1:
             cand[code] = {"pool": "首板候选", "bonus": 0.0}
@@ -562,6 +582,7 @@ def _run(start, end, capital, mode="both"):
         "max_loss": round(min((o["pnl"] for o in orders), default=0), 2),
         "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "holding": bool(open_pos), "mode": mode,
         "minute_misses": _MISS["n"],
+        "yj_ratio_range": [YJ_RATIO_MIN, YJ_RATIO_MAX] if mode == "yj_ratio" else None,
         "risk_params": ({"frac": RISK_FRAC, "throttle_dd": RISK_THROTTLE_DD,
                          "recover_dd": RISK_RECOVER_DD} if mode == "risk" else None),
         "yijiner_bonus": YIJINER_BONUS, "yijiner_min_hand": YIJINER_MIN_AUCTION_HAND,
