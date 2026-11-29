@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS bt_min (
 );
 """
 STATUS = {"running": False, "progress": 0, "msg": "空闲", "error": None, "result": None}
+_MISS = {"n": 0}   # 分钟数据取不到的次数
 _LOCK = threading.Lock()
 
 
@@ -130,15 +131,20 @@ def _pack(rows):
 
 
 def load_min(code, d0, d1):
-    """读 1 分钟线；缓存没有就从 StockDB 抓一次。返回 [(time,open,high,low,close)]"""
+    """读 1 分钟线：本地 bt_min 优先；本地没有再走数据源；都拿不到就跳过（计数）。"""
     lo, hi = d0 + " 00:00", d1 + " 23:59"
     rows = db.rows("SELECT time,open,high,low,close FROM bt_min WHERE code=? AND time>=? "
                    "AND time<=? ORDER BY time", (code, lo, hi))
     if rows:
         return [(r["time"], r["open"], r["high"], r["low"], r["close"]) for r in rows]
-    bars = stockdb_source.fetch_kline(code, "1m", 6000, "qfq", d0.replace("-", ""), d1.replace("-", ""))
+    try:
+        bars = stockdb_source.fetch_kline(code, "1m", 6000, "qfq",
+                                          d0.replace("-", ""), d1.replace("-", ""))
+    except Exception:
+        bars = []
     bars = [b for b in bars if b.get("close")]
     if not bars:
+        _MISS["n"] += 1          # 本地没有、数据源也拿不到 -> 跳过（不再抛异常）
         return []
     conn = db.connect()
     try:
@@ -354,6 +360,7 @@ def _run(start, end, capital, mode="both"):
         STATUS["msg"] = "首次同步日线（约 3 分钟）"
         sync_daily()
     STATUS["msg"] = "计算特征"
+    _MISS["n"] = 0
     daily = _load_daily()
     types = _types(daily)
     stocks = {r["code"]: r for r in db.rows("SELECT code,name,is_st FROM stocks")}
@@ -538,6 +545,7 @@ def _run(start, end, capital, mode="both"):
         "max_win": round(max((o["pnl"] for o in orders), default=0), 2),
         "max_loss": round(min((o["pnl"] for o in orders), default=0), 2),
         "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "holding": bool(open_pos), "mode": mode,
+        "minute_misses": _MISS["n"],
         "yijiner_bonus": YIJINER_BONUS, "yijiner_min_hand": YIJINER_MIN_AUCTION_HAND,
         "curve": curve, "orders": orders,
         "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),

@@ -460,6 +460,12 @@ def delete_strategy(sid: int):
     return {"ok": True}
 
 
+@app.get("/api/datasources")
+def datasources_status():
+    """各数据源连通性（stockdb / 东财 / 同花顺 / 通达信）。"""
+    return {"order": list(stockdb_source.SOURCE_ORDER), "sources": stockdb_source.source_status()}
+
+
 @app.get("/api/backtest/window")
 def backtest_window():
     """可回测区间（1 分钟数据覆盖范围）。"""

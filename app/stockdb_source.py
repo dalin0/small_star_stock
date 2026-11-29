@@ -36,8 +36,8 @@ def _fmt(v):
     return s
 
 
-def fetch_kline(code, period="1d", limit=240, fq="qfq", start=None, end=None):
-    """取历史 K 线，返回按时间升序的 OHLCV 列表；失败返回 []。"""
+def _from_stockdb(code, period="1d", limit=240, fq="qfq", start=None, end=None):
+    """StockDB（LGDB 本地服务）取历史 K 线；失败返回 []。"""
     c = _get_client()
     code6 = str(code).split(".")[0]
     today = datetime.date.today()
@@ -99,3 +99,63 @@ def status():
         return {"ok": True, "sdk": STOCKDB_PYBAO}
     except Exception as e:
         return {"ok": False, "error": str(e), "sdk": STOCKDB_PYBAO}
+
+
+# ---------------------------------------------------------------- 多数据源路由
+SOURCE_ORDER = tuple(os.environ.get("DATA_SOURCES", "stockdb,em,tdx").split(","))
+
+
+def fetch_kline(code, period="1d", limit=240, fq="qfq", start=None, end=None):
+    """取历史 K 线：按 DATA_SOURCES（默认 stockdb,em,tdx）依次尝试，全部失败返回 []。
+
+    环境变量 DATA_SOURCES 可改顺序，例如 DATA_SOURCES=em 只用东方财富。
+    """
+    from . import datasources
+    for src in SOURCE_ORDER:
+        src = src.strip()
+        if not src:
+            continue
+        try:
+            if src == "stockdb":
+                bars = _from_stockdb(code, period, limit, fq, start, end)
+            elif src == "em":
+                bars = datasources.em_kline(code, period, start, end, fq, limit)
+            elif src == "tdx":
+                bars = datasources.tdx_kline(code, period, start, end, fq, limit)
+            elif src == "ths":
+                bars = datasources.ths_kline(code, period, start, end, fq, limit)
+            else:
+                continue
+        except Exception:
+            continue
+        if bars:
+            return bars
+    return []
+
+
+def source_status():
+    """各数据源可用性探测（给页面/接口看）。"""
+    out = []
+    try:
+        _get_client()
+        out.append({"name": "stockdb", "ok": True, "note": "本地 LGDB 服务"})
+    except Exception as e:
+        out.append({"name": "stockdb", "ok": False, "note": str(e)[:60]})
+    try:
+        from . import datasources
+        b = datasources.em_kline("600519.SH", "1d", None, None, "none", 5)
+        out.append({"name": "eastmoney", "ok": bool(b), "note": "日线全历史；1m 仅最近 1 天"})
+    except Exception as e:
+        out.append({"name": "eastmoney", "ok": False, "note": str(e)[:60]})
+    try:
+        from . import datasources
+        ok, note = datasources.ths_probe()
+        out.append({"name": "ths", "ok": ok, "note": note})
+    except Exception as e:
+        out.append({"name": "ths", "ok": False, "note": str(e)[:60]})
+    try:
+        import pytdx  # noqa: F401
+        out.append({"name": "tdx", "ok": True, "note": "pytdx 已安装"})
+    except Exception:
+        out.append({"name": "tdx", "ok": False, "note": "未安装 pytdx（pip install pytdx）"})
+    return out

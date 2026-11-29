@@ -27,7 +27,12 @@ def main():
     ap.add_argument("--start", default="20190101")
     ap.add_argument("--end", default="")
     ap.add_argument("--codes", nargs="*", default=None)
+    ap.add_argument("--source", default="auto",
+                    choices=["auto", "stockdb", "em", "tdx"],
+                    help="数据源：auto=stockdb,em,tdx 依次尝试")
     args = ap.parse_args()
+    if args.source != "auto":
+        os.environ["DATA_SOURCES"] = args.source
 
     db.init_db()
     conn = db.connect()
