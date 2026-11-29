@@ -67,7 +67,8 @@ def em_kline(code, period="1d", start=None, end=None, fq="qfq", limit=100000):
 
 
 # ---------------------------------------------------------------- 通达信
-TDX_SERVERS = [("119.147.212.81", 7709), ("123.125.108.14", 7709), ("180.153.18.170", 7709)]
+TDX_SERVERS = [("180.153.18.170", 7709), ("124.71.187.122", 7709), ("122.51.120.217", 7709),
+               ("111.229.247.189", 7709), ("119.147.212.81", 7709), ("123.125.108.14", 7709)]
 
 
 def tdx_kline(code, period="1d", start=None, end=None, fq="qfq", limit=800):
@@ -122,3 +123,40 @@ def ths_probe(code="600519"):
         return True, "总数 %s，起始 %s" % (obj.get("total"), obj.get("start"))
     except Exception as e:
         return False, str(e)[:80]
+
+# ---------------------------------------------------------------- 新浪（备用）
+SINA_URL = "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData"
+SINA_SCALE = {"1d": "240", "5m": "5", "15m": "15", "30m": "30", "60m": "60"}
+SINA_HEAD = {"User-Agent": "Mozilla/5.0", "Referer": "https://finance.sina.com.cn/"}
+
+
+def _sina_symbol(code):
+    c = str(code).split(".")[0]
+    if c.startswith(("6", "9")):
+        return "sh" + c
+    if c.startswith(("8", "4", "92")):
+        return "bj" + c
+    return "sz" + c
+
+
+def sina_kline(code, period="1d", start=None, end=None, fq="qfq", limit=1023):
+    """新浪 K 线：日线（最多 1023 根≈4 年）、5/15/30/60 分钟（仅近期）。价格不复权。"""
+    scale = SINA_SCALE.get(period)
+    if not scale:
+        return []
+    n = min(int(limit or 1023), 1023)
+    r = requests.get(SINA_URL, params={"symbol": _sina_symbol(code), "scale": scale,
+                                       "ma": "no", "datalen": str(n)},
+                     headers=SINA_HEAD, timeout=8)
+    rows = r.json() if r.text.strip().startswith("[") else []
+    bars = []
+    for x in rows or []:
+        try:
+            bars.append({"time": x["day"], "open": float(x["open"]), "high": float(x["high"]),
+                         "low": float(x["low"]), "close": float(x["close"]),
+                         "volume": float(x.get("volume") or 0), "amount": 0,
+                         "turnover": None, "pct_chg": None, "pre_close": None})
+        except Exception:
+            continue
+    bars.sort(key=lambda b: b["time"])
+    return bars

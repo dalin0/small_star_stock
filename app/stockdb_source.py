@@ -102,7 +102,7 @@ def status():
 
 
 # ---------------------------------------------------------------- 多数据源路由
-SOURCE_ORDER = tuple(os.environ.get("DATA_SOURCES", "stockdb,em,tdx").split(","))
+SOURCE_ORDER = tuple(os.environ.get("DATA_SOURCES", "stockdb,em,sina,tdx").split(","))
 
 
 def fetch_kline(code, period="1d", limit=240, fq="qfq", start=None, end=None):
@@ -120,6 +120,8 @@ def fetch_kline(code, period="1d", limit=240, fq="qfq", start=None, end=None):
                 bars = _from_stockdb(code, period, limit, fq, start, end)
             elif src == "em":
                 bars = datasources.em_kline(code, period, start, end, fq, limit)
+            elif src == "sina":
+                bars = datasources.sina_kline(code, period, start, end, fq, limit)
             elif src == "tdx":
                 bars = datasources.tdx_kline(code, period, start, end, fq, limit)
             elif src == "ths":
@@ -147,6 +149,12 @@ def source_status():
         out.append({"name": "eastmoney", "ok": bool(b), "note": "日线全历史；1m 仅最近 1 天"})
     except Exception as e:
         out.append({"name": "eastmoney", "ok": False, "note": str(e)[:60]})
+    try:
+        from . import datasources
+        b = datasources.sina_kline("600519.SH", "1d", limit=5)
+        out.append({"name": "sina", "ok": bool(b), "note": "日线≈4年；5/15/30/60 分钟仅近期"})
+    except Exception as e:
+        out.append({"name": "sina", "ok": False, "note": str(e)[:60]})
     try:
         from . import datasources
         ok, note = datasources.ths_probe()
