@@ -1072,7 +1072,11 @@ async function loadHistoryData() {
   const chartEl = $('#kline-chart');
   chartEl.style.display = '';
   const d = await api(`/api/kline?code=${encodeURIComponent(code)}&period=${period}`);
-  try { renderKlineChart(d.bars); } catch (e) { console.error('K线渲染失败', e); }
+  try { renderKlineChart(d.bars); } catch (e) {
+    console.error('K线渲染失败', e);
+    const el = $('#kline-chart');
+    if (el) el.innerHTML = '<div class="empty">图表渲染失败：' + esc(e.message) + '</div>';
+  }
   const last = d.bars.slice(-30).reverse();
   const rows = last.map((b) => `<tr><td>${b.time}</td><td class="num">${num(b.open)}</td><td class="num">${num(b.high)}</td><td class="num">${num(b.low)}</td><td class="num">${num(b.close)}</td><td class="num">${num(b.volume, 0)}</td><td class="num">${money(b.amount)}</td></tr>`).join('');
   $('#tick-table').innerHTML = `
@@ -1103,24 +1107,41 @@ function limitMarkers(bars, code) {
   const board = c.startsWith('300') || c.startsWith('301') || c.startsWith('688') ? 20
               : (c.startsWith('8') || c.startsWith('4')) ? 30 : 10;
   const th = isST ? 5 : board;
-  const out = [];
+  const up = [], down = [];
   for (let i = 0; i < bars.length; i++) {
     const b = bars[i];
     let pct = b.pct_chg;
     if (pct == null && b.pre_close) pct = (b.close / b.pre_close - 1) * 100;
     if (pct == null) continue;
     pct = Number(pct);
-    if (pct >= th - 0.2) out.push({ coord: [b.time, b.high], lineStyle: { color: '#ff4fa3', width: 2 } });
-    else if (pct <= -th + 0.2) out.push({ coord: [b.time, b.low], lineStyle: { color: '#39ff14', width: 2 } });
+    if (pct >= th - 0.2) up.push([b.time, b.high]);
+    else if (pct <= -th + 0.2) down.push([b.time, b.low]);
   }
-  return out;
+  return { up, down };
+}
+
+// ECharts 兜底：本地文件加载失败时重试一次，并给出可见提示
+function ensureEcharts(done) {
+  if (window.echarts) { done(true); return; }
+  const s = document.createElement('script');
+  s.src = '/static/js/vendor/echarts.min.js?retry=' + Date.now();
+  s.onload = () => done(!!window.echarts);
+  s.onerror = () => done(false);
+  document.head.appendChild(s);
 }
 
 function renderKlineChart(bars) {
   const el = $('#kline-chart');
   if (!el) return;
   if (!bars || !bars.length) { el.innerHTML = '<div class="empty">暂无 K 线数据</div>'; return; }
-  if (!window.echarts) { el.innerHTML = '<div class="empty">图表库未加载（需要联网加载 ECharts）</div>'; return; }
+  if (!window.echarts) {
+    el.innerHTML = '<div class="empty">正在加载图表库…</div>';
+    ensureEcharts((ok) => {
+      if (ok) { try { renderKlineChart(bars); } catch (e) { el.innerHTML = '<div class="empty">图表渲染失败：' + esc(e.message) + '</div>'; } }
+      else el.innerHTML = '<div class="empty">图表库加载失败（/static/js/vendor/echarts.min.js）</div>';
+    });
+    return;
+  }
   const old = echarts.getInstanceByDom(el);
   if (old) old.dispose();
   const chart = echarts.init(el);
@@ -1176,8 +1197,11 @@ function renderKlineChart(bars) {
       { type: 'slider', xAxisIndex: [0, 1, 2], start: 55, end: 100, bottom: 2, height: 18, borderColor: '#eef1f5', fillerColor: 'rgba(64,128,255,.08)', handleStyle: { color: '#8fa8d8' }, textStyle: { color: textColor, fontSize: 9 } },
     ],
     series: [
-      { name: 'K', type: 'candlestick', data, itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down },
-        markLine: { symbol: 'none', silent: true, label: { show: false }, data: marks } },
+      { name: 'K', type: 'candlestick', data, itemStyle: { color: up, color0: down, borderColor: up, borderColor0: down } },
+      { name: '涨停', type: 'scatter', data: marks.up, symbol: 'circle', symbolSize: 5,
+        itemStyle: { color: '#ff4fa3' }, xAxisIndex: 0, yAxisIndex: 0, silent: true, z: 5 },
+      { name: '跌停', type: 'scatter', data: marks.down, symbol: 'circle', symbolSize: 5,
+        itemStyle: { color: '#39ff14' }, xAxisIndex: 0, yAxisIndex: 0, silent: true, z: 5 },
       { name: 'MA5', type: 'line', data: ma5, showSymbol: false, smooth: true, lineStyle: { width: 1, color: '#f0a020' } },
       { name: 'MA10', type: 'line', data: ma10, showSymbol: false, smooth: true, lineStyle: { width: 1, color: '#2f80ed' } },
       { name: 'MA20', type: 'line', data: ma20, showSymbol: false, smooth: true, lineStyle: { width: 1, color: '#9b51e0' } },
