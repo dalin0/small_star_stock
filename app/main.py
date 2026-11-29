@@ -4,7 +4,9 @@ import threading
 import datetime
 import io
 import json
+import os
 import random
+import socket
 import zlib
 from contextlib import asynccontextmanager
 
@@ -24,6 +26,7 @@ STATIC = db.os.path.join(BASE, "static")
 @asynccontextmanager
 async def lifespan(app):
     db.init_db()
+    backtest.init()   # 首板池/一进二池会读 bt_daily、bt_min，全新库需先建表
     seed.seed()
     scheduler.start()
     yield
@@ -368,6 +371,73 @@ def ladder_refresh():
     return {"message": "已开始刷新涨停梯队"}
 
 
+# ============================== 扫描 / 数据同步 ==============================
+_SCAN_LOCK = threading.Lock()
+_SYNC_LOCK = threading.Lock()
+_SYNC_STATE = {"running": False, "progress": 0, "message": "", "error": "",
+               "started_at": "", "finished_at": ""}
+
+
+@app.post("/api/strategy/scan")
+def strategy_scan():
+    """按当前日线重建池1/池2/梯队（页面「重新扫描」）。"""
+    if not _SCAN_LOCK.acquire(blocking=False):
+        raise HTTPException(429, "扫描正在进行，请稍候再试")
+    try:
+        res = strategy.scan_pools()
+        res["seal_fixed"] = market.backfill_ladder_seal(res.get("date"))
+        return res
+    finally:
+        _SCAN_LOCK.release()
+
+
+def _stockdb_ready():
+    """只探端口，避免 SDK 连接超时拖住请求。"""
+    try:
+        with socket.create_connection(("127.0.0.1", 7899), timeout=1.5):
+            return True
+    except Exception:
+        return False
+
+
+def _run_stockdb_sync(start):
+    try:
+        import importlib.util
+        path = os.path.join(BASE, "scripts", "sync_stockdb.py")
+        spec = importlib.util.spec_from_file_location("_sync_stockdb_mod", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _SYNC_STATE.update(progress=10, message="正在从 StockDB 拉取日线…")
+        mod.main(["--start", start, "--scan"])
+        _SYNC_STATE.update(running=False, progress=100, message="同步完成：股票/日线/选股池已更新",
+                           finished_at=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    except Exception as e:
+        _SYNC_STATE.update(running=False, message="同步失败", error=str(e)[:300],
+                           finished_at=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+
+
+@app.post("/api/data/sync")
+def data_sync():
+    """从本地 StockDB 同步全市场主板数据（后台线程）。"""
+    if _SYNC_STATE.get("running"):
+        return {"ok": False, "error": "同步正在进行，请稍候"}
+    if not _stockdb_ready():
+        raise HTTPException(503, "StockDB 未就绪：请先启动 ../stockdb/stockdb.exe（监听 127.0.0.1:7899）")
+    with _SYNC_LOCK:
+        if _SYNC_STATE.get("running"):
+            return {"ok": False, "error": "同步正在进行，请稍候"}
+        _SYNC_STATE.update(running=True, progress=0, message="启动同步…", error="",
+                           started_at=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                           finished_at="")
+    threading.Thread(target=_run_stockdb_sync, args=("20241201",), daemon=True).start()
+    return {"ok": True, "message": "已开始同步：StockDB → 本地库（约 30 秒）"}
+
+
+@app.get("/api/data/sync/status")
+def data_sync_status():
+    return dict(_SYNC_STATE)
+
+
 @app.get("/api/news")
 def news_list(limit: int = 60, force: int = 0):
     return news_source.fetch_news(limit=limit, force=bool(force))
@@ -385,10 +455,6 @@ def doji_scan():
 
 @app.get("/api/positions")
 def positions():
-    # 模拟账户：全仓持有天创股份（2026-11-27 首板买入）
-    db.run("DELETE FROM positions")
-    db.run("INSERT INTO positions(code,volume,available,cost,updated_at) VALUES(?,?,?,?,?)",
-           ("603608.SH", 6700, 6700, 14.80, "2026-11-27 14:30:00"))
     rows = db.rows("SELECT p.code,p.volume,p.available,p.cost,s.name,s.sector,s.price,s.turnover "
                    "FROM positions p LEFT JOIN stocks s ON s.code=p.code")
     items = []
@@ -710,7 +776,7 @@ def export_stocks():
 def refresh():
     seed.seed()
     return {"ok": True, "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "message": "已刷新（本地样例数据，可接 QMT / CSV）"}
+            "message": "已刷新页面数据"}
 
 
 # ============================== 复盘总览 ==============================

@@ -12,6 +12,10 @@ data/stock_basic.json
 data/csv/*.csv
 !data/csv/.gitkeep
 
+# 虚拟环境
+.venv/
+venv/
+
 # 编辑器
 .idea/
 .vscode/

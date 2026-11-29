@@ -146,6 +146,13 @@ def _features(code):
 def scan_pools():
     """按 scan_pool1.py 重建池1（首板候选）与池2（一进二候选）。"""
     date = _date()
+    # 已回填过真实首封（HH:MM:SS）的，重扫时保留，避免又被模拟值覆盖
+    prev_pool2 = {r["code"]: (r["seal_time"], r["open_times"] or 0) for r in db.rows(
+        "SELECT code,seal_time,open_times FROM pool WHERE pool_type='yijiner' AND trade_date=?",
+        (date,)) if len(str(r["seal_time"] or "")) >= 8}
+    prev_ladder = {r["code"]: r for r in db.rows(
+        "SELECT code,seal_time,open_times,fund,amount,is_leader,turnover,price FROM ladder "
+        "WHERE trade_date=?", (date,))}
     stocks = db.rows("SELECT code,name,sector,price,prev_close,pct,turnover,is_st FROM stocks")
     pool1, pool2, limits_all = [], [], []
     for s in stocks:
@@ -182,10 +189,11 @@ def scan_pools():
                 f["turnover"], f["dd"], f["amp30"], f["amp60"],
                 "+".join(f["types"]), None))
     for i, f in enumerate(pool2):
+        seal, opens = prev_pool2.get(f["code"], (f["seal_time"], f["open_times"]))
         db.run("INSERT INTO pool(pool_type,trade_date,code,rank,gain,turnover,seal_time,"
                "open_times,vol_ratio,trigger,priority) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                ("yijiner", date, f["code"], i + 1, round(f["pct"] / 100.0, 4),
-                f["turnover"], f["seal_time"], f["open_times"],
+                f["turnover"], seal, opens,
                 round(f["vol_ratio"], 2) if f["vol_ratio"] else None,
                 "+".join(f["types"]), None))
 
@@ -196,12 +204,20 @@ def scan_pools():
     db.run("DELETE FROM ladder WHERE trade_date=?", (date,))
     for f in limits_all:
         hit = zmap.get(f["code"]) or {}
+        pv = prev_ladder.get(f["code"]) or {}
+        if len(str(pv.get("seal_time") or "")) >= 8:
+            seal, opens = pv["seal_time"], pv.get("open_times") or 0
+        else:
+            seal, opens = f["seal_time"], f["open_times"]
         db.run("INSERT INTO ladder(trade_date,code,name,board_count,sector,seal_time,open_times,gain,"
                "fund,amount,is_leader,turnover,price) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                (date, f["code"], f["name"], f["board_count"], f["sector"],
-                f["seal_time"], f["open_times"], round(f["pct"] / 100.0, 4),
-                hit.get("fund", 0), hit.get("amount", 0), 1 if hit.get("is_leader") else 0,
-                hit.get("turnover", 0), hit.get("price", 0)))
+                seal, opens, round(f["pct"] / 100.0, 4),
+                hit.get("fund") or pv.get("fund") or 0,
+                hit.get("amount") or pv.get("amount") or 0,
+                1 if hit.get("is_leader") else (pv.get("is_leader") or 0),
+                hit.get("turnover") or pv.get("turnover") or 0,
+                hit.get("price") or pv.get("price") or 0))
     return {"ok": True, "date": date, "first_board": len(pool1), "yijiner": len(pool2)}
 
 

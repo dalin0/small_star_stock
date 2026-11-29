@@ -40,18 +40,119 @@ const ladderTag = (s) => (s.open_times > 0 ? 'T字板' : (s.seal_time && s.seal_
 const hlCountry = (s) => esc(s).replace(/国家/g, '<mark class="hl-country">国家</mark>');
 
 async function api(path, opts = {}) {
-  const res = await fetch(path, opts);
-  if (!res.ok) throw new Error(await res.text());
+  let res;
+  try {
+    res = await fetch(path, opts);
+  } catch (e) {
+    throw new Error('网络异常：无法连接服务，请确认后端已启动');
+  }
+  if (!res.ok) {
+    let raw = '';
+    try { raw = await res.text(); } catch (e) { /* ignore */ }
+    let msg = raw;
+    try {
+      const j = JSON.parse(raw);
+      msg = j.detail || j.error || j.message || raw;
+    } catch (e) { /* not json */ }
+    if (typeof msg !== 'string') msg = JSON.stringify(msg);
+    msg = (msg || res.statusText || '请求失败').slice(0, 300);
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
+  }
   return res.json();
 }
 
-function toast(msg) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+const TOAST_ICON = { ok: '✓', err: '✕', warn: '!', info: 'i' };
+
+/** 右上角悬浮提示：toast(标题, 'ok'|'err'|'warn'|'info', 细节) */
+function toast(msg, type = 'info', detail = '') {
+  const wrap = $('#toast');
+  if (!wrap) return;
+  const kind = TOAST_ICON[type] ? type : 'info';
+  const el = document.createElement('div');
+  el.className = 'toast-item ' + kind;
+
+  const ico = document.createElement('span');
+  ico.className = 'toast-ico';
+  ico.textContent = TOAST_ICON[kind];
+
+  const body = document.createElement('div');
+  body.className = 'toast-body';
+  const title = document.createElement('div');
+  title.className = 'toast-title';
+  title.textContent = String(msg == null ? '' : msg);
+  body.appendChild(title);
+  if (detail) {
+    const d = document.createElement('div');
+    d.className = 'toast-detail';
+    d.textContent = String(detail);
+    body.appendChild(d);
+  }
+
+  const x = document.createElement('button');
+  x.className = 'toast-x';
+  x.type = 'button';
+  x.textContent = '×';
+  x.title = '关闭';
+  x.addEventListener('click', () => dismiss());
+
+  el.append(ico, body, x);
+  wrap.appendChild(el);
+  while (wrap.children.length > 5) wrap.firstElementChild.remove();
+
+  const ttl = kind === 'err' ? 9000 : kind === 'warn' ? 6000 : 3200;
+  let timer = setTimeout(dismiss, ttl);
+  el.addEventListener('mouseenter', () => clearTimeout(timer));
+  el.addEventListener('mouseleave', () => { timer = setTimeout(dismiss, 1600); });
+
+  function dismiss() {
+    clearTimeout(timer);
+    if (!el.isConnected) return;
+    el.classList.add('leaving');
+    setTimeout(() => el.remove(), 180);
+  }
+  return el;
 }
+
+/**
+ * 按钮动作包装：自动置 loading、禁用、成功/失败提示、结束后恢复。
+ * runAction(btn, () => api(...), { loading: '扫描中', success: r => `完成 ${r.n}`, error: '扫描失败' })
+ */
+async function runAction(btn, fn, opt = {}) {
+  if (btn && btn.dataset.busy === '1') return undefined;
+  const prevHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.dataset.busy = '1';
+    btn.classList.add('is-loading');
+    if ('disabled' in btn) btn.disabled = true;
+    btn.innerHTML = '<span>' + esc(opt.loading || '处理中…') + '</span>';
+  }
+  try {
+    const result = await fn();
+    if (opt.success) toast(typeof opt.success === 'function' ? opt.success(result) : opt.success, 'ok');
+    return result;
+  } catch (e) {
+    toast(opt.error || '操作失败', 'err', e && e.message ? e.message : String(e));
+    if (opt.rethrow) throw e;
+    return undefined;
+  } finally {
+    if (btn) {
+      btn.classList.remove('is-loading');
+      if ('disabled' in btn) btn.disabled = false;
+      btn.innerHTML = prevHtml;
+      delete btn.dataset.busy;
+    }
+  }
+}
+
+// 兜底：任何没被 runAction 捕获的异步错误，也要浮出来，不能静默
+window.addEventListener('unhandledrejection', (e) => {
+  const err = e && e.reason;
+  const msg = err && err.message ? err.message : String(err || '未知错误');
+  toast('操作未完成', 'err', msg);
+});
+
 
 // ============================== 图标 / 导航 ==============================
 const ICONS = {
@@ -803,16 +904,14 @@ async function runBacktest() {
   const mode = ($('#bt-mode') || {}).value || 'both';
   const btn = $('#bt-run');
   const st = $('#bt-status');
-  if (btn) btn.disabled = true;
-  if (st) st.textContent = '启动中…';
-  try {
+  const ok = await runAction(btn, async () => {
+    if (st) st.textContent = '启动中…';
     const r = await api('/api/backtest/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start, end, capital, mode }) });
-    if (!r.ok) { if (st) st.textContent = r.error || '启动失败'; if (btn) btn.disabled = false; return; }
+    if (!r.ok) throw new Error(r.error || '启动失败');
     pollBacktest();
-  } catch (e) {
-    if (st) st.textContent = '启动失败：' + e.message;
-    if (btn) btn.disabled = false;
-  }
+    return r;
+  }, { loading: '启动中', success: '回测已启动，正在计算…', error: '启动回测失败' });
+  if (ok === undefined && st) st.textContent = '启动失败，请查看右上角提示';
 }
 
 async function pollBacktest() {
@@ -1120,23 +1219,28 @@ function bindPage(route) {
     const rf = $('#rv-refresh');
     if (rf) rf.addEventListener('click', () => refreshPage());
     const sv = $('#rv-save-note');
-    if (sv) sv.addEventListener('click', async () => {
+    if (sv) sv.addEventListener('click', () => runAction(sv, async () => {
       await api('/api/review/note', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ date: state.reviewDate || '', content: $('#rv-note-text').value }),
       });
-      toast('复盘笔记已保存');
       delete state.pageCache['review'];
-    });
+      return true;
+    }, { loading: '保存中', success: '复盘笔记已保存', error: '笔记保存失败' }));
     const ex = $('#rv-export');
     if (ex) ex.addEventListener('click', async () => {
-      const data = await api('/api/review/overview');
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `复盘总览_${data.date}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      try {
+        const data = await api('/api/review/overview');
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `复盘总览_${data.date}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('复盘已导出为 JSON', 'ok');
+      } catch (e) {
+        toast('导出失败', 'err', e.message);
+      }
     });
   }
 
@@ -1148,10 +1252,11 @@ function bindPage(route) {
       });
     });
     const rf = $('#news-refresh');
-    if (rf) rf.addEventListener('click', async () => {
+    if (rf) rf.addEventListener('click', () => runAction(rf, async () => {
       await api('/api/news?limit=60&force=1');
       refreshPage();
-    });
+      return true;
+    }, { loading: '刷新中', success: '快讯已刷新', error: '新闻刷新失败' }));
     $$('.news-stock-pill').forEach((el) => el.addEventListener('click', () => {
       const code = el.dataset.stock;
       state.newsStockFilter = state.newsStockFilter === code ? '' : code;
@@ -1173,7 +1278,11 @@ function bindPage(route) {
       if (item) openDojiChart(item);
     }));
     const rf = $('#doji-refresh');
-    if (rf) rf.addEventListener('click', () => refreshPage());
+    if (rf) rf.addEventListener('click', () => runAction(rf, async () => {
+      state.pageCache = {};
+      await render();
+      return true;
+    }, { loading: '扫描中', success: '十字星已重新扫描', error: '扫描失败' }));
   }
 
   if (route === 'first-board') {
@@ -1185,19 +1294,24 @@ function bindPage(route) {
       });
     });
     const scan = $('#fb-scan');
-    if (scan) scan.addEventListener('click', async () => {
+    if (scan) scan.addEventListener('click', () => runAction(scan, async () => {
       const r = await api('/api/strategy/scan', { method: 'POST' });
-      toast(`扫描完成：池1 ${r.first_board} 只 / 池2 ${r.yijiner} 只`);
       refreshPage();
-    });
+      return r;
+    }, {
+      loading: '扫描中',
+      success: (r) => `扫描完成：池1 ${r.first_board} 只 / 池2 ${r.yijiner} 只`,
+      error: '重新扫描失败',
+    }));
   }
 
   if (route === 'yijiner') {
     const btn = $('#yj-refresh');
-    if (btn) btn.addEventListener('click', async () => {
+    if (btn) btn.addEventListener('click', () => runAction(btn, async () => {
       await api('/api/ladder/refresh', { method: 'POST' });
       refreshPage();
-    });
+      return true;
+    }, { loading: '刷新中', success: '涨停池缓存已刷新', error: '刷新失败' }));
   }
 
   if (route === 'rank') {
@@ -1207,10 +1321,11 @@ function bindPage(route) {
       auto.addEventListener('change', () => { state.rankAuto = auto.checked; });
     }
     const btn = $('#rank-refresh');
-    if (btn) btn.addEventListener('click', async () => {
+    if (btn) btn.addEventListener('click', () => runAction(btn, async () => {
       await api('/api/ladder/refresh', { method: 'POST' });
       refreshPage();
-    });
+      return true;
+    }, { loading: '刷新中', success: '涨停池缓存已刷新', error: '刷新失败' }));
     scheduleRank();
   }
 
@@ -1247,7 +1362,7 @@ function bindPage(route) {
       const id = Number(card.dataset.id);
       const save = $('[data-save]', card);
       const del = $('[data-del]', card);
-      if (save) save.addEventListener('click', async () => {
+      if (save) save.addEventListener('click', () => {
         const item = {
           name: $('[data-f="name"]', card).value.trim(),
           description: $('[data-f="description"]', card).value.trim(),
@@ -1255,33 +1370,35 @@ function bindPage(route) {
           enabled: $('[data-f="enabled"]', card).checked ? 1 : 0,
           side: card.querySelector('.side-dot').classList.contains('buy') ? 'buy' : 'sell',
         };
-        if (!item.name) return toast('名称不能为空');
-        await api('/api/strategies/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
-        toast('已保存');
-        refreshPage();
+        if (!item.name) { toast('名称不能为空', 'warn'); return; }
+        runAction(save, async () => {
+          await api('/api/strategies/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
+          refreshPage();
+        }, { loading: '保存中', success: '策略已保存', error: '策略保存失败' });
       });
-      if (del) del.addEventListener('click', async () => {
+      if (del) del.addEventListener('click', () => {
         if (!confirm('删除该策略？')) return;
-        await api('/api/strategies/' + id, { method: 'DELETE' });
-        toast('已删除');
-        refreshPage();
+        runAction(del, async () => {
+          await api('/api/strategies/' + id, { method: 'DELETE' });
+          refreshPage();
+        }, { loading: '删除中', success: '策略已删除', error: '删除失败' });
       });
     });
   }
 
   if (route === 'ladder') {
     const btn = $('#ladder-refresh');
-    if (btn) btn.addEventListener('click', async () => {
+    if (btn) btn.addEventListener('click', () => runAction(btn, async () => {
       const r = await api('/api/ladder/refresh', { method: 'POST' });
-      toast(r.message || '已更新');
       refreshPage();
-    });
+      return r;
+    }, { loading: '更新中', success: (r) => (r && r.message) || '已更新', error: '更新梯队失败' }));
   }
 
   if (route === 'mytrades') {
     renderMyTradeCurve(state.mtCurve);
     const save = $('#mt-save');
-    if (save) save.addEventListener('click', async () => {
+    if (save) save.addEventListener('click', () => {
       const body = {
         side: ($('#mt-side') || {}).value || 'buy',
         code: (($('#mt-code') || {}).value || '').trim().toUpperCase(),
@@ -1291,31 +1408,29 @@ function bindPage(route) {
         shares: ($('#mt-shares') || {}).value,
         note: (($('#mt-note') || {}).value || '').trim(),
       };
-      if (!body.code || !body.price) { toast('代码和价格必填'); return; }
-      if (body.date) body.date = body.date.replace(/-/g, '-');
-      try {
+      if (!body.code || !body.price) { toast('代码和价格必填', 'warn'); return; }
+      runAction(save, async () => {
         await api('/api/mytrades', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        toast('已记录');
         refreshPage();
-      } catch (e) { toast('失败：' + e.message); }
+      }, { loading: '保存中', success: '已记录一笔', error: '记录失败' });
     });
-    $$('#view [data-del]').forEach((b) => b.addEventListener('click', async (ev) => {
+    $$('#view [data-del]').forEach((b) => b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       if (!confirm('删除这条记录？')) return;
-      try { await api('/api/mytrades/' + b.dataset.del, { method: 'DELETE' }); refreshPage(); }
-      catch (e) { toast('删除失败：' + e.message); }
+      runAction(b, async () => {
+        await api('/api/mytrades/' + b.dataset.del, { method: 'DELETE' });
+        refreshPage();
+      }, { loading: '删除中', success: '已删除', error: '删除失败' });
     }));
     $$('#view tr[data-id]').forEach((tr) => tr.addEventListener('click', () => {
       showMyTradeDetail(tr.dataset.code, tr.dataset.date);
     }));
     const sv = $('#mt-style-save');
-    if (sv) sv.addEventListener('click', async () => {
-      try {
-        await api('/api/mytrades/style', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: ($('#mt-style') || {}).value || '' }) });
-        toast('已保存');
-      } catch (e) { toast('保存失败：' + e.message); }
-    });
+    if (sv) sv.addEventListener('click', () => runAction(sv, async () => {
+      await api('/api/mytrades/style', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: ($('#mt-style') || {}).value || '' }) });
+      return true;
+    }, { loading: '保存中', success: '操作模式已保存', error: '保存失败' }));
   }
 
   if (route === 'history') {
@@ -1353,15 +1468,20 @@ function bindPage(route) {
     if (imp) imp.addEventListener('change', async () => {
       const f = imp.files[0];
       if (!f) return;
-      const text = await f.text();
       try {
+        const text = await f.text();
+        toast('正在导入 CSV…', 'info');
         const r = await api('/api/import/kline', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code: state.historyCode, period: state.historyPeriod, csv: text }),
         });
-        toast(`导入完成：${r.inserted} 行`);
+        toast(`导入完成：${r.inserted} 行`, 'ok', r.skipped ? `跳过 ${r.skipped} 行` : '');
         refreshPage();
-      } catch (e) { toast('导入失败：' + e.message); }
+      } catch (e) {
+        toast('导入失败', 'err', e.message);
+      } finally {
+        imp.value = '';
+      }
     });
     loadHistoryData();
   }
@@ -1692,16 +1812,17 @@ function openStrategyModal(side) {
   const close = () => mask.remove();
   $$('[data-close]', mask).forEach((b) => b.addEventListener('click', close));
   mask.addEventListener('click', (e) => { if (e.target === mask) close(); });
-  $('#m-save', mask).addEventListener('click', async () => {
+  $('#m-save', mask).addEventListener('click', () => {
     const name = $('#m-name', mask).value.trim();
-    if (!name) return toast('名称不能为空');
-    await api('/api/strategies', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, side, description: $('#m-desc', mask).value.trim(), content: $('#m-content', mask).value, enabled: 1 }),
-    });
-    close();
-    toast('已创建');
-    refreshPage();
+    if (!name) { toast('名称不能为空', 'warn'); return; }
+    runAction($('#m-save', mask), async () => {
+      await api('/api/strategies', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, side, description: $('#m-desc', mask).value.trim(), content: $('#m-content', mask).value, enabled: 1 }),
+      });
+      close();
+      refreshPage();
+    }, { loading: '创建中', success: '策略已创建', error: '创建失败' });
   });
 }
 
@@ -1823,27 +1944,42 @@ async function init() {
     dot.className = 'dot' + (o.market_status === '交易中' ? ' live' : '');
   } catch (e) { console.error(e); }
 
-  $('#btn-sync').addEventListener('click', async () => {
+  const syncBtn = $('#btn-sync');
+  if (syncBtn) syncBtn.addEventListener('click', () => runAction(syncBtn, async () => {
     const r = await api('/api/data/sync', { method: 'POST' });
-    toast(r.message || '开始同步');
-    if (!r.ok) return;
+    if (r && r.ok === false) throw new Error(r.error || '启动失败');
+    const tip = toast(r.message || '同步已开始', 'info', '正在拉取数据，请稍候…');
     const timer = setInterval(async () => {
       try {
         const s = await api('/api/data/sync/status');
-        if (s.error) { clearInterval(timer); toast('同步失败：' + s.error); return; }
-        if (s.running) { toast(`${s.message} ${s.progress}%`); }
-        else { clearInterval(timer); toast(s.message || '同步完成'); refreshPage(); }
+        if (s.error) {
+          clearInterval(timer);
+          toast('同步失败', 'err', s.error);
+          refreshPage();
+          return;
+        }
+        if (s.running) {
+          if (tip && tip.isConnected) {
+            const d = tip.querySelector('.toast-detail');
+            if (d) d.textContent = `${s.message || ''} ${s.progress || 0}%`;
+          }
+        } else {
+          clearInterval(timer);
+          toast(s.message || '同步完成', 'ok');
+          refreshPage();
+        }
       } catch (e) { clearInterval(timer); }
     }, 2000);
-  });
+    return r;
+  }, { loading: '同步中', error: '启动同步失败' }));
 
-  $('#btn-refresh').addEventListener('click', async () => {
-    try {
-      const r = await api('/api/refresh', { method: 'POST' });
-      toast(r.message || '已刷新');
-      refreshPage();
-    } catch (e) { toast('刷新失败'); }
-  });
+  const refreshBtn = $('#btn-refresh');
+  if (refreshBtn) refreshBtn.addEventListener('click', () => runAction(refreshBtn, async () => {
+    const r = await api('/api/refresh', { method: 'POST' });
+    state.pageCache = {};
+    await render();
+    return r;
+  }, { loading: '刷新中', success: (r) => (r && r.message) || '已刷新', error: '刷新失败' }));
 
   startNewsAlerts();
   window.addEventListener('hashchange', () => render());
