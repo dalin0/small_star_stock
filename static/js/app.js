@@ -13,6 +13,9 @@ const state = {
   historyCode: null,
   historyPeriod: '1d',
   historyStocks: [],
+  klineCache: {},
+  profileCache: {},
+  poolCache: null,
   reviewDate: '',
   dojiList: [],
   dojiPending: [],
@@ -1013,10 +1016,16 @@ pages['mytrades'] = async () => {
 };
 
 pages['history'] = async () => {
-  const [fb, yj] = await Promise.all([
-    api('/api/pool/first-board').catch(() => ({ list: [] })),
-    api('/api/pool/yijiner').catch(() => []),
-  ]);
+  let fb, yj;
+  if (state.poolCache && Date.now() - state.poolCache.t < 120000) {
+    ({ fb, yj } = state.poolCache);
+  } else {
+    [fb, yj] = await Promise.all([
+      api('/api/pool/first-board').catch(() => ({ list: [] })),
+      api('/api/pool/yijiner').catch(() => []),
+    ]);
+    state.poolCache = { t: Date.now(), fb, yj };
+  }
   const fList = (fb && fb.list) || [];
   const yList = Array.isArray(yj) ? yj : ((yj && yj.list) || []);
   const map = new Map();
@@ -1044,7 +1053,7 @@ pages['history'] = async () => {
         <div class="stock-list" id="stock-list">${items}</div>
       </div>
       <div class="history-main">
-        ${profile ? profileCard(profile) : '<div class="card empty">请选择股票</div>'}
+        <div id="profile-slot">${profile ? profileCard(profile) : '<div class="card empty">请选择股票</div>'}</div>
         <div class="card" style="margin-top:16px">
           <div class="card-head">
             <div class="tabs" id="period-tabs">${tabs}</div>
@@ -1295,8 +1304,13 @@ function bindPage(route) {
     $('#stock-list').addEventListener('click', (e) => {
       const it = e.target.closest('.stock-item');
       if (!it) return;
-      state.historyCode = it.dataset.code;
-      refreshPage();
+      const code = it.dataset.code;
+      if (code === state.historyCode) return;
+      state.historyCode = code;
+      $$('#stock-list .stock-item').forEach((el) => el.classList.toggle('active', el.dataset.code === code));
+      const exp = $('#btn-export');
+      if (exp) exp.href = `/api/export/kline?code=${encodeURIComponent(code)}&period=${state.historyPeriod}`;
+      loadHistoryDetail(code);
     });
     const hs = $('#hist-search');
     if (hs) {
@@ -1314,7 +1328,8 @@ function bindPage(route) {
     }
     $$('#period-tabs .tab').forEach((t) => t.addEventListener('click', () => {
       state.historyPeriod = t.dataset.period;
-      refreshPage();
+      $$('#period-tabs .tab').forEach((x) => x.classList.toggle('active', x.dataset.period === state.historyPeriod));
+      if (state.historyCode) loadHistoryData();
     }));
     const imp = $('#file-import');
     if (imp) imp.addEventListener('change', async () => {
@@ -1344,6 +1359,21 @@ function scheduleRank() {
 }
 
 // ============================== 历史数据 ==============================
+async function loadHistoryDetail(code) {
+  const slot = $('#profile-slot');
+  if (slot) {
+    let p = state.profileCache[code];
+    if (p === undefined) {
+      try { p = await api('/api/stock/' + encodeURIComponent(code)); }
+      catch (e) { p = null; }
+      if (Object.keys(state.profileCache).length > 200) state.profileCache = {};
+      state.profileCache[code] = p;
+    }
+    slot.innerHTML = p ? profileCard(p) : '<div class="card empty">暂无资料</div>';
+  }
+  loadHistoryData();
+}
+
 async function loadHistoryData() {
   const code = state.historyCode;
   if (!code) return;
@@ -1364,13 +1394,20 @@ async function loadHistoryData() {
   $('#tick-table').innerHTML = '';
   const chartEl = $('#kline-chart');
   chartEl.style.display = '';
-  const d = await api(`/api/kline?code=${encodeURIComponent(code)}&period=${period}`);
-  try { renderKlineChart(d.bars); } catch (e) {
+  const key = code + '|' + period;
+  let bars = state.klineCache[key];
+  if (!bars) {
+    const d = await api(`/api/kline?code=${encodeURIComponent(code)}&period=${period}`);
+    bars = d.bars || [];
+    if (Object.keys(state.klineCache).length > 60) state.klineCache = {};
+    state.klineCache[key] = bars;
+  }
+  try { renderKlineChart(bars); } catch (e) {
     console.error('K线渲染失败', e);
     const el = $('#kline-chart');
     if (el) el.innerHTML = '<div class="empty">图表渲染失败：' + esc(e.message) + '</div>';
   }
-  const last = d.bars.slice(-30).reverse();
+  const last = bars.slice(-30).reverse();
   const rows = last.map((b) => `<tr><td>${b.time}</td><td class="num">${num(b.open)}</td><td class="num">${num(b.high)}</td><td class="num">${num(b.low)}</td><td class="num">${num(b.close)}</td><td class="num">${num(b.volume, 0)}</td><td class="num">${money(b.amount)}</td></tr>`).join('');
   $('#tick-table').innerHTML = `
     <div class="table-wrap"><table class="table">
