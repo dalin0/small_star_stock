@@ -1,5 +1,18 @@
 # 数据源与 Token
 
+## 零、项目已与 StockDB 解耦（2026-11-29）
+
+- 项目运行时**只读本地 SQLite**（`bt_daily` / `bt_min`），不需要启动 stockdb。
+- 需要更新数据时，手动执行一次同步（此时才需要 stockdb 服务在 7899 运行）：
+  ```bash
+  python scripts/sync_from_stockdb.py daily            # 日线（全部主板，2019 起）
+  python scripts/sync_from_stockdb.py minute --start 2025-01-01 --end 2026-11-27
+  python scripts/sync_from_stockdb.py stocks           # 全市场股票清单
+  ```
+- 路由默认 `local,sina,em`：本地没有才去新浪/东财补（分钟数据基本只有本地有）。
+
+# 数据源与 Token
+
 ## 一、可用数据源
 
 | 源 | 地址 | 日线 | 分钟 | Token | 说明 |

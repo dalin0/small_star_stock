@@ -102,7 +102,15 @@ def status():
 
 
 # ---------------------------------------------------------------- 多数据源路由
-SOURCE_ORDER = tuple(os.environ.get("DATA_SOURCES", "stockdb,em,sina,tdx").split(","))
+SOURCE_ORDER = tuple(os.environ.get("DATA_SOURCES", "local,sina,em").split(","))
+
+
+def _norm_date(v):
+    """'20261127' -> '2026-11-27'；已是带横线或空值原样返回。"""
+    s = str(v or "")
+    if len(s) >= 8 and s[:8].isdigit() and "-" not in s:
+        return "%s-%s-%s" % (s[:4], s[4:6], s[6:8])
+    return s
 
 
 def fetch_kline(code, period="1d", limit=240, fq="qfq", start=None, end=None):
@@ -116,7 +124,10 @@ def fetch_kline(code, period="1d", limit=240, fq="qfq", start=None, end=None):
         if not src:
             continue
         try:
-            if src == "stockdb":
+            if src == "local":
+                from . import localkline
+                bars = localkline.bars(code, period, limit, _norm_date(start), _norm_date(end))
+            elif src == "stockdb":
                 bars = _from_stockdb(code, period, limit, fq, start, end)
             elif src == "em":
                 bars = datasources.em_kline(code, period, start, end, fq, limit)
@@ -139,10 +150,19 @@ def source_status():
     """各数据源可用性探测（给页面/接口看）。"""
     out = []
     try:
-        _get_client()
-        out.append({"name": "stockdb", "ok": True, "note": "本地 LGDB 服务"})
+        from . import localkline
+        cov = localkline.coverage()
+        out.append({"name": "local", "ok": True,
+                    "note": "日线 %s~%s / 分钟 %s~%s" % (cov["daily"]["a"], cov["daily"]["b"],
+                                                     cov["minute"]["a"], cov["minute"]["b"])})
     except Exception as e:
-        out.append({"name": "stockdb", "ok": False, "note": str(e)[:60]})
+        out.append({"name": "local", "ok": False, "note": str(e)[:60]})
+    try:
+        ok = bool(_from_stockdb("600519.SH", "1d", 1, "none", None, None))
+        out.append({"name": "stockdb", "ok": ok,
+                    "note": "手动同步源（项目运行不依赖它）" if ok else "未启动（手动同步时再开）"})
+    except Exception as e:
+        out.append({"name": "stockdb", "ok": False, "note": "未启动（手动同步时再开）"})
     try:
         from . import datasources
         b = datasources.em_kline("600519.SH", "1d", None, None, "none", 5)
