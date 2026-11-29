@@ -173,23 +173,27 @@ def recalc():
     for r in rows:
         r = dict(r)
         if r["side"] == "buy":
-            books.setdefault(r["code"], []).append({"shares": r["shares"], "price": r["price"], "id": r["id"]})
+            per_fee = (r["fee"] or 0) / r["shares"] if r["shares"] else 0
+            books.setdefault(r["code"], []).append({"shares": r["shares"], "price": r["price"],
+                                                    "fee_ps": per_fee, "id": r["id"]})
         else:
             left = r["shares"]
             cost = 0.0
+            buy_fee = 0.0
             matched = 0
             q = books.get(r["code"]) or []
             while left > 0 and q:
                 lot = q[0]
                 take = min(left, lot["shares"])
                 cost += take * lot["price"]
+                buy_fee += take * lot["fee_ps"]
                 matched += take
                 lot["shares"] -= take
                 left -= take
                 if lot["shares"] <= 0:
                     q.pop(0)
             if matched:
-                pnl = round((r["price"] - cost / matched) * matched - r["fee"], 2)
+                pnl = round((r["price"] - cost / matched) * matched - r["fee"] - buy_fee, 2)
                 pnl_pct = round((r["price"] / (cost / matched) - 1) * 100, 2)
                 conn.execute("UPDATE my_trades SET pnl=?, pnl_pct=? WHERE id=?", (pnl, pnl_pct, r["id"]))
     conn.commit()
@@ -247,3 +251,31 @@ def style_set(content):
     db.run("INSERT OR REPLACE INTO my_style(id,content,updated_at) VALUES(1,?,?)",
            (content, datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
     return True
+
+
+def curve(capital=100000.0):
+    """按已平仓交易生成收益曲线：equity = 本金 + 累计已实现盈亏。"""
+    init()
+    rows = db.rows("SELECT trade_date, pnl FROM my_trades WHERE pnl IS NOT NULL ORDER BY trade_date, trade_time, id")
+    by = {}
+    for r in rows:
+        if r["trade_date"]:
+            by[r["trade_date"]] = by.get(r["trade_date"], 0.0) + float(r["pnl"] or 0)
+    dates = sorted(by)
+    cum = 0.0
+    curve, peak, mdd = [], capital, 0.0
+    peak_d, trough_d = "", ""
+    for d in dates:
+        cum += by[d]
+        eq = capital + cum
+        if eq > peak:
+            peak, peak_d = eq, d
+        dd = (peak - eq) / peak * 100 if peak else 0
+        if dd > mdd:
+            mdd, trough_d = dd, d
+        curve.append({"date": d, "pnl": round(by[d], 2), "cum": round(cum, 2),
+                      "equity": round(eq, 2), "ret": round((eq / capital - 1) * 100, 2)})
+    return {"capital": capital, "curve": curve, "total_pnl": round(cum, 2),
+            "total_return": round((capital + cum) / capital * 100 - 100, 2),
+            "max_drawdown": round(mdd, 2), "peak_date": peak_d, "trough_date": trough_d,
+            "days": len(curve)}

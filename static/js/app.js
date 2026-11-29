@@ -572,6 +572,58 @@ pages['strategies'] = async () => {
     ${strategySection('卖出策略', 'sell', sell)}`;
 };
 
+function renderMyTradeCurve(cv) {
+  const el = $('#mt-curve');
+  const note = $('#mt-curve-note');
+  if (!el) return;
+  if (!window.echarts) return;
+  const old = echarts.getInstanceByDom(el);
+  if (old) old.dispose();
+  const chart = echarts.init(el);
+  if (!cv || !cv.curve || !cv.curve.length) {
+    if (note) note.textContent = '还没有已平仓交易，先记录买入和卖出';
+    return;
+  }
+  const dates = cv.curve.map((p) => String(p.date).slice(5));
+  const eq = cv.curve.map((p) => p.equity);
+  const pnl = cv.curve.map((p) => p.pnl);
+  let pk = cv.capital, peakIdx = 0, peakAt = 0, troughIdx = 0, mdd = 0;
+  const dd = cv.curve.map((p, i) => {
+    if (p.equity > pk) { pk = p.equity; peakIdx = i; }
+    const v = (p.equity / pk - 1) * 100;
+    if (v < mdd) { mdd = v; troughIdx = i; peakAt = peakIdx; }
+    return +v.toFixed(2);
+  });
+  if (note) {
+    note.textContent = `累计 ${money(cv.total_pnl)}（${pct(cv.total_return)}），已平仓 ${cv.days} 天` +
+      (mdd < 0 ? `；最大回撤 ${mdd.toFixed(2)}%：${cv.curve[peakAt].date} → ${cv.curve[troughIdx].date}` : '');
+  }
+  chart.setOption({
+    animation: false,
+    grid: [{ left: 68, right: 56, top: 26, height: '44%' }, { left: 68, right: 56, top: '64%', height: '16%' }],
+    legend: { top: 0, left: 8, textStyle: { fontSize: 10, color: '#666' }, itemWidth: 14, itemHeight: 8 },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e6e9ee', textStyle: { color: '#333', fontSize: 11 } },
+    axisPointer: { link: [{ xAxisIndex: 'all' }] },
+    xAxis: [
+      { type: 'category', data: dates, gridIndex: 0, boundaryGap: false, axisLabel: { show: false }, axisTick: { show: false }, axisLine: { lineStyle: { color: '#e6e9ee' } } },
+      { type: 'category', data: dates, gridIndex: 1, boundaryGap: false, axisLabel: { color: '#8b94a6', fontSize: 10 }, axisTick: { show: false }, axisLine: { lineStyle: { color: '#e6e9ee' } } },
+    ],
+    yAxis: [
+      { type: 'value', scale: true, gridIndex: 0, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
+      { type: 'value', gridIndex: 1, max: 0, axisLabel: { color: '#8b94a6', fontSize: 10, formatter: '{value}%' }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
+    ],
+    series: [
+      { name: '账户权益', type: 'line', data: eq, smooth: true, symbolSize: 4,
+        lineStyle: { color: '#2f80ed', width: 2 }, itemStyle: { color: '#2f80ed' },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(47,128,237,.24)' }, { offset: 1, color: 'rgba(47,128,237,0)' }]) } },
+      { name: '当日盈亏', type: 'bar', data: pnl, itemStyle: { color: (p) => (p.value >= 0 ? '#e23a3a' : '#1a9c6b') }, barWidth: '45%' },
+      { name: '回撤%', type: 'line', xAxisIndex: 1, yAxisIndex: 1, data: dd, showSymbol: false,
+        lineStyle: { color: '#f0a020', width: 1.2 }, itemStyle: { color: '#f0a020' },
+        areaStyle: { color: 'rgba(240,160,32,.18)' } },
+    ],
+  });
+}
+
 async function showMyTradeDetail(code, date) {
   const box = $('#mt-detail');
   if (!box) return;
@@ -882,7 +934,8 @@ const sideLabel = (s) => (s === 'buy' ? '买入' : '卖出');
 const sideCls = (s) => (s === 'buy' ? 'up' : 'down');
 
 pages['mytrades'] = async () => {
-  const [d, style] = await Promise.all([api('/api/mytrades?limit=200'), api('/api/mytrades/style')]);
+  const [d, style, cv] = await Promise.all([api('/api/mytrades?limit=200'), api('/api/mytrades/style'), api('/api/mytrades/curve')]);
+  state.mtCurve = cv;
   const st = d.stats || {};
   const rows = (d.items || []).map((r) => `
     <tr data-id="${r.id}" data-code="${esc(r.code)}" data-date="${esc(r.trade_date)}">
@@ -920,6 +973,12 @@ pages['mytrades'] = async () => {
         <input class="input" id="mt-note" placeholder="备注/理由" style="width:220px">
         <button class="btn btn-primary" id="mt-save">保存</button>
       </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div class="card-title">收益曲线</div><span class="muted">按已平仓交易累计</span></div>
+      <div id="mt-curve" style="height:320px"></div>
+      <div id="mt-curve-note" class="stat-sub" style="margin-top:6px;color:#8b94a6"></div>
     </div>
 
     <div class="card" style="margin-top:16px">
@@ -1152,6 +1211,7 @@ function bindPage(route) {
   }
 
   if (route === 'mytrades') {
+    renderMyTradeCurve(state.mtCurve);
     const save = $('#mt-save');
     if (save) save.addEventListener('click', async () => {
       const body = {

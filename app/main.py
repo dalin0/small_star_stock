@@ -477,6 +477,11 @@ def mytrades_del(tid: int):
     return {"ok": True}
 
 
+@app.get("/api/mytrades/curve")
+def mytrades_curve(capital: float = 100000.0):
+    return mytrade.curve(capital)
+
+
 @app.get("/api/mytrades/context")
 def mytrades_context(code: str, date: str = ""):
     d = date or (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or ""
