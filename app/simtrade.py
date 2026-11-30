@@ -29,6 +29,9 @@ def init():
       id INTEGER PRIMARY KEY CHECK (id=1),
       code TEXT, name TEXT, volume INTEGER, cost REAL, entry_date TEXT,
       sold_date TEXT, cash REAL, capital REAL)""")
+    db.run("""CREATE TABLE IF NOT EXISTS seal_live (
+      code TEXT, trade_date TEXT, last_seal TEXT, opens INTEGER, at_limit INTEGER,
+      PRIMARY KEY (code, trade_date))""")
     db.run("""CREATE TABLE IF NOT EXISTS sim_orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT, trade_date TEXT, trade_time TEXT,
       side TEXT, code TEXT, name TEXT, price REAL, volume INTEGER, amount REAL, reason TEXT)""")
@@ -171,6 +174,7 @@ def start():
         while True:
             try:
                 tick()
+                track_seals()
             except Exception as e:
                 print("[模拟盘] tick 异常:", e, flush=True)
             time.sleep(WATCH_SEC)
@@ -178,3 +182,43 @@ def start():
     t.start()
     print("[模拟盘] 自动交易线程已启动", flush=True)
     return t
+
+
+def track_seals():
+    """跟踪涨停票的实时封板状态：记录最后一次回到涨停的时间 + 炸板次数。"""
+    now = datetime.datetime.now()
+    if now.weekday() >= 5:
+        return
+    hm = now.hour * 100 + now.minute
+    if hm < 930 or hm > 1500:
+        return
+    today8 = now.strftime("%Y%m%d")
+    today_dash = now.strftime("%Y-%m-%d")
+    codes = [r["code"] for r in db.rows("SELECT code FROM ladder WHERE trade_date=?", (today8,))]
+    if not codes:
+        return
+    now_s = now.strftime("%H:%M:%S")
+    for i in range(0, len(codes), 80):
+        qs = market._sina_quotes(codes[i:i + 80])
+        for code, q in qs.items():
+            price = float(q.get("price") or 0)
+            prev = float(q.get("prev_close") or 0)
+            if price <= 0 or prev <= 0:
+                continue
+            up = round(prev * 1.1, 2)
+            # 离开涨停用 2 分钱判定，避免价格在涨停价附近抖动被误判为反复炸板
+            at = 1 if price >= up - 0.005 else (0 if price < up - 0.02 else None)
+            if at is None:
+                continue
+            row = db.one("SELECT at_limit,opens,last_seal FROM seal_live WHERE code=? AND trade_date=?",
+                         (code, today_dash))
+            if not row:
+                # 首次观察：不把当前时间当成封板时间（可能早就封了）
+                db.run("INSERT INTO seal_live(code,trade_date,last_seal,opens,at_limit) VALUES(?,?,?,?,?)",
+                       (code, today_dash, "", 0, at))
+                continue
+            if at == 1 and row["at_limit"] == 0:
+                db.run("UPDATE seal_live SET at_limit=1,last_seal=?,opens=opens+1 WHERE code=? AND trade_date=?",
+                       (now_s, code, today_dash))
+            elif at == 0 and row["at_limit"] == 1:
+                db.run("UPDATE seal_live SET at_limit=0 WHERE code=? AND trade_date=?", (code, today_dash))

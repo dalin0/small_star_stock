@@ -202,7 +202,7 @@ def pool_first_board(date: str = "", limit: int = 0):
             dct["pct"] = None
             dct["open_pct"] = None
         hit = zt_map.get(dct["code"])
-        dct["seal_time"] = _norm_seal(market.seal_time_seconds(d, dct["code"], hit["seal_time"] if hit else ""))
+        dct["seal_time"] = _norm_seal(market.seal_time_seconds(d, dct["code"], hit["seal_time"] if hit else ""), int(hit.get("open_times") or 0) if hit else 0)
         dct["open_times"] = int(hit.get("open_times") or 0) if hit else 0
         dct["auc_ratio"] = aratio.get(dct["code"])
         tr = dct.get("trigger") or ""
@@ -240,7 +240,7 @@ def pool_yijiner(date: str = ""):
         seal = market.seal_time_seconds(d, r["code"], hit.get("seal_time", ""))
         out.append({"rank": r["rank"], "code": r["code"], "name": r["name"], "sector": r["sector"],
                     "price": r["price"], "pct": r["pct"], "turnover": r["turnover"],
-                    "seal_time": _norm_seal(seal),
+                    "seal_time": _norm_seal(seal, int(hit.get("open_times") or 0)),
                     "open_times": int(hit.get("open_times") or 0),
                     "vol_ratio": r["vol_ratio"],
                     "trigger": "一进二", "board_count": 1,
@@ -284,7 +284,14 @@ def rank_live(limit: int = 0):
     zt = {x["code"]: x for x in (mk.get("ladder") or [])} if _live2 else {}
     for r in items:
         hit = zt.get(r["code"])
-        r["seal_time"] = _norm_seal(hit["seal_time"]) if hit else ""
+        r["seal_time"] = _norm_seal(hit["seal_time"], int(hit.get("open_times") or 0)) if hit else ""
+        if hit:
+            lv = db.one("SELECT last_seal,opens FROM seal_live WHERE code=? AND trade_date=?",
+                        (r["code"], datetime.datetime.now().strftime("%Y-%m-%d")))
+            if lv and lv.get("last_seal"):
+                r["seal_time"] = lv["last_seal"]
+                r["open_times"] = int(lv.get("opens") or 0)
+                r["seal_live"] = True
         r["open_times"] = int(hit.get("open_times") or 0) if hit else 0
         r["open_pct"] = hit.get("open_pct") if hit else None
         r["pct"] = float(r.get("pct") or 0)
@@ -442,10 +449,15 @@ def _held_name():
     return "%s %s" % (r["name"] or r["code"], r["code"])
 
 
-def _norm_seal(t):
-    """09:25:xx 属于集合竞价一字板（交易所公布时间有几秒差异），统一显示 09:25:00。"""
+def _norm_seal(t, open_times=0):
+    """09:25:xx 属于集合竞价一字板（交易所公布时间有几秒差异），统一显示 09:25:00；
+    炸过板又重封的票保留真实重封时间。"""
     s = str(t or "")
-    return "09:25:00" if s.startswith("09:25") else s
+    if not s:
+        return s
+    if int(open_times or 0) == 0 and s.startswith("09:25"):
+        return "09:25:00"
+    return s
 
 
 def _sell_hint(price, prev):

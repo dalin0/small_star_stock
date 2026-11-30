@@ -244,7 +244,11 @@ def fetch_ladder(force=False):
             continue
         suffix = ".SH" if x.get("m") == 1 else ".SZ"
         fbt = x.get("fbt")
-        s = str(fbt).zfill(6) if fbt is not None else ""
+        lbt = x.get("lbt")          # 最后封板时间（炸板后重新封板的时间）
+        zbc = int(x.get("zbc") or 0)
+        # 炸过板的票，显示最后一次封板时间；未炸板显示首次封板时间
+        use = lbt if (zbc > 0 and lbt) else fbt
+        s = str(use).zfill(6) if use is not None else ""
         seal = (s[:2] + ":" + s[2:4] + ":" + s[4:6]) if len(s) >= 6 else ""
         item = {
             "code": code + suffix, "name": x.get("n") or "",

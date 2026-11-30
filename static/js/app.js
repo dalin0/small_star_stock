@@ -390,7 +390,7 @@ pages['rank'] = async () => {
       <td><span class="badge ${r.pool_label === '一进二' ? 'badge-amber' : 'badge-blue'}">${esc(r.pool_label || '首板')}</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
       <td class="num ${clsPct(r.open_pct)}">${pct(r.open_pct)}</td>
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
-      <td class="num"><b>${esc(r.seal_time || '--')}</b></td>
+      <td class="num"><b>${esc(r.seal_time || '--')}</b>${r.seal_time && (r.open_times||0) > 0 && !r.seal_live ? '<i class="si-tag" title="炸板后重新封板，这里显示的是首次封板时间">首封</i>' : ''}</td>
       ${aucCell(r, r.pool_label === '一进二' ? 'yj' : 'fb')}
       <td>${(r.open_times || 0) > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
       <td class="num">${r.fund != null ? num(r.fund, 2) + ' 亿' : '--'}</td>
