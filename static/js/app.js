@@ -79,6 +79,7 @@ const NAV = [
   { key: 'trades', label: '历史成交', sub: '买入卖出留痕 · 盈亏记录' },
   { key: 'mytrades', label: '我的操作', sub: '买入卖出留痕 · 盘面特征 · 操作模式沉淀' },
   { key: 'strategies', label: '策略', sub: '买入 / 卖出模板，可编辑、可新增' },
+  { key: 'blacklist', label: '黑名单', sub: '这些股票不会被买入，也不会出现在选股池' },
   { key: 'ladder', label: '涨停梯队', sub: '连板分组 + 板块涨停汇总' },
   { key: 'news', label: '新闻', sub: '财经快讯 · 含国家关键词 · 关联股票' },
   { key: 'history', label: '历史数据', sub: '日/周/月/分钟/Tick · CSV 导入导出' },
@@ -577,6 +578,38 @@ pages['trades'] = async () => {
     </div>`;
 };
 
+pages['blacklist'] = async () => {
+  const list = await api('/api/blacklist').catch(() => []);
+  const rows = list.map((x) => `
+    <tr data-code="${esc(x.code)}">
+      <td class="code">${esc(x.code)}</td>
+      <td>${esc(x.name || '')}</td>
+      <td>${esc(x.reason || '')}</td>
+      <td class="muted">${esc(x.created_at || '')}</td>
+      <td><button class="btn btn-ghost btn-mini" data-del="${esc(x.code)}">移除</button></td>
+    </tr>`).join('');
+  return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">黑名单数量</div><div class="stat-value">${list.length}</div><div class="stat-sub">不会买入</div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">添加黑名单</div>
+        <div class="card-sub">输入代码（600156 或 600156.SH），加入后选股池、排行、模拟买入都会排除</div></div></div>
+      <div class="row-gap" style="flex-wrap:wrap">
+        <input class="input" id="bl-code" placeholder="代码" style="width:200px">
+        <input class="input" id="bl-reason" placeholder="原因（可选）" style="width:260px">
+        <button class="btn btn-primary" id="bl-add">加入</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div class="card-title">黑名单列表</div></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>代码</th><th>名称</th><th>原因</th><th>加入时间</th><th></th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="5" class="empty">暂无黑名单</td></tr>'}</tbody>
+      </table></div>
+    </div>`;
+};
+
 pages['strategies'] = async () => {
   const [list, win] = await Promise.all([api('/api/strategies'), api('/api/backtest/window').catch(() => ({ min: '', max: '', daily_ready: false }))]);
   let bt = null;
@@ -590,15 +623,6 @@ pages['strategies'] = async () => {
         <div class="card-sub">根据「我的操作」里记录的真实买卖持续沉淀，不影响下方现有策略</div></div>
         <a class="btn btn-ghost" href="#mytrades">去记录 / 编辑</a></div>
       <div id="my-style-preview" class="muted">加载中…</div>
-    </div>
-    <div class="card" id="blacklist-card" style="margin-bottom:16px">
-      <div class="card-head"><div><div class="card-title">黑名单</div>
-        <div class="card-sub">名单内的股票不会出现在选股池、盘中排行，也不会被买入</div></div></div>
-      <div class="row-gap" style="flex-wrap:wrap;margin-bottom:10px">
-        <input class="input" id="bl-code" placeholder="代码 600156.SH 或 600156" style="width:220px">
-        <button class="btn btn-primary" id="bl-add">加入黑名单</button>
-      </div>
-      <div id="bl-list" class="muted">加载中…</div>
     </div>
     <div class="card" id="bt-card">
       <div class="card-head"><div><div class="card-title">策略回测</div><div class="card-sub">日线选池 + 1 分钟撮合 · 9.7% 触发 · 开盘达标不买 · 一进二竞价量>9万手才+0.5% · 非一字竞价卖 · 卖出后可再买 · 月末清仓</div></div>
@@ -1245,35 +1269,26 @@ function bindPage(route) {
     renderEquityChart(state.equity || []);
   }
 
-  if (route === 'strategies') {
-    (async () => {
-      async function loadBL() {
-        const box = $('#bl-list');
-        if (!box) return;
-        try {
-          const list = await api('/api/blacklist');
-          box.innerHTML = list.length
-            ? '<div class="row-gap" style="flex-wrap:wrap">' + list.map((x) =>
-                `<span class="badge badge-amber" style="display:inline-flex;align-items:center;gap:6px">${esc(x.name || x.code)} ${esc(x.code)}
-                  <a href="javascript:void(0)" data-bl="${esc(x.code)}" style="color:#d93025">×</a></span>`).join('') + '</div>'
-            : '<span class="muted">暂无黑名单</span>';
-          box.querySelectorAll('[data-bl]').forEach((a) => a.addEventListener('click', async () => {
-            await api('/api/blacklist/' + a.dataset.bl, { method: 'DELETE' });
-            loadBL();
-          }));
-        } catch (e) { box.innerHTML = '<span class="muted">读取失败</span>'; }
-      }
-      loadBL();
-      const addBtn = $('#bl-add');
-      if (addBtn) addBtn.addEventListener('click', async () => {
-        const v = ($('#bl-code') || {}).value || '';
-        if (!v.trim()) return;
+  if (route === 'blacklist') {
+    const add = $('#bl-add');
+    if (add) add.addEventListener('click', async () => {
+      const code = (($('#bl-code') || {}).value || '').trim();
+      if (!code) return;
+      try {
         await api('/api/blacklist', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code: v.trim() }) });
-        if ($('#bl-code')) $('#bl-code').value = '';
-        loadBL();
-      });
-    })();
+          body: JSON.stringify({ code, reason: (($('#bl-reason') || {}).value || '').trim() }) });
+        toast('已加入黑名单');
+        refreshPage();
+      } catch (e) { toast('失败：' + e.message); }
+    });
+    $$('#view [data-del]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('从黑名单移除 ' + b.dataset.del + '？')) return;
+      try { await api('/api/blacklist/' + b.dataset.del, { method: 'DELETE' }); refreshPage(); }
+      catch (e) { toast('失败：' + e.message); }
+    }));
+  }
+
+  if (route === 'strategies') {
     (async () => {
       const box = $('#my-style-preview');
       if (!box) return;
