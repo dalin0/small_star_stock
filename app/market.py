@@ -101,7 +101,12 @@ def _sina_quotes(codes):
                     price = float(parts[3]) if len(parts) > 3 and parts[3] else 0.0
                     if price <= 0:
                         continue          # 集合竞价未成交/停牌：不给价格，避免算出 -100%
+                    try:
+                        b1v = float(parts[10] or 0) if len(parts) > 10 else 0.0
+                    except Exception:
+                        b1v = 0.0
                     out[full] = {
+                        "bid1_vol": b1v,
                         "price": round(price, 2),
                         "prev_close": round(prev, 2),
                         "open": round(op, 2) if op > 0 else None,

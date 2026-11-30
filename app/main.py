@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -26,6 +26,7 @@ async def lifespan(app):
     db.init_db()
     seed.seed()
     scheduler.start()
+    simtrade.start()
     yield
 
 
@@ -355,10 +356,10 @@ def rank_live(limit: int = 0):
     zt_items.sort(key=lambda r: (-float(r.get("pct") or 0), r["code"]))
     target = zt_items[0] if zt_items else None
     # 有持仓未卖出时没有可用仓位，不产生模拟买入
-    _held = (db.one("SELECT COALESCE(SUM(volume),0) v FROM positions") or {}).get("v") or 0
-    if _held > 0:
+    _st = simtrade.state() or {}
+    if (_st.get("code") or "").strip():
         target = None
-        data["blocked"] = "持仓中（%s），卖出后才开新仓" % _held_name()
+        data["blocked"] = "持仓中（%s %s），卖出后才开新仓" % (_st.get("name") or "", _st.get("code") or "")
     if target is not None and target not in shown:
         shown.append(target)
 
@@ -453,55 +454,63 @@ def _sell_hint(price, prev):
 
 @app.get("/api/positions")
 def positions():
-    # 模拟账户：只在空表时写入初始持仓（不再每次请求覆盖）
-    if not db.one("SELECT COUNT(*) n FROM positions")["n"]:
-        db.run("INSERT INTO positions(code,volume,available,cost,updated_at) VALUES(?,?,?,?,?)",
-               ("603608.SH", 6700, 6700, 14.80, "2026-11-27 14:30:00"))
-    rows = db.rows("SELECT p.code,p.volume,p.available,p.cost,s.name,s.sector,s.price,s.turnover "
-                   "FROM positions p LEFT JOIN stocks s ON s.code=p.code")
-    quotes = market._sina_quotes([r["code"] for r in rows])
+    """持仓来自模拟盘状态（simtrade 自动买卖后更新）。"""
+    simtrade.init()
+    st = simtrade.state() or {}
+    code = (st.get("code") or "").strip()
+    cash = float(st.get("cash") or 0)
+    capital = float(st.get("capital") or 99160)
     items = []
     total_mv = 0.0
     total_cost = 0.0
     total_fee = 0.0
-    for r in rows:
-        q = quotes.get(r["code"]) or {}
-        price = float(q.get("price") or r["price"] or 0)
+    if code:
+        q = market._sina_quotes([code]).get(code) or {}
+        s = db.one("SELECT name,sector,price,turnover FROM stocks WHERE code=?", (code,)) or {}
+        price = float(q.get("price") or s.get("price") or 0)
         prev_px = float(q.get("prev_close") or 0)
-        cost = float(r["cost"] or 0)
-        vol = float(r["volume"] or 0)
-        avail = float(r["available"] or 0)
+        cost = float(st.get("cost") or 0)
+        vol = float(st.get("volume") or 0)
         mv = price * vol
-        fee = round(mv * 0.00008, 2)   # 万 0.8
+        fee = round(mv * 0.00008, 2)
         pnl = (price - cost) * vol - fee
-        pnl_pct = (pnl / (cost * vol) * 100) if cost > 0 else 0
         total_mv += mv
         total_cost += cost * vol
         total_fee += fee
         items.append({
-            "code": r["code"], "name": r["name"] or r["code"], "sector": r["sector"] or "",
-            "volume": vol, "available": avail, "cost": cost, "price": price,
-            "market_value": round(mv, 2), "fee": fee, "pnl": round(pnl, 2), "pnl_pct": round(pnl_pct, 2),
-            "weight": 0, "turnover": r["turnover"] or 0,
-            "available_pct": round(avail / vol * 100, 1) if vol > 0 else 0,
-            "prev_close": prev_px or None,
+            "code": code, "name": (s or {}).get("name") or st.get("name") or code,
+            "sector": (s or {}).get("sector") or "", "volume": vol, "available": vol,
+            "cost": cost, "price": price, "market_value": round(mv, 2), "fee": fee,
+            "pnl": round(pnl, 2), "pnl_pct": round(pnl / (cost * vol) * 100, 2) if cost * vol else 0,
+            "weight": 100.0, "turnover": (s or {}).get("turnover") or 0,
+            "available_pct": 100.0, "prev_close": prev_px or None,
             "sell_decision": _sell_hint(price, prev_px),
         })
-    for it in items:
-        it["weight"] = round(it["market_value"] / total_mv * 100, 2) if total_mv > 0 else 0
-    cash = 0.0
-    total_pnl = total_mv - total_cost - total_fee
+    total_asset = total_mv + cash
+    total_pnl = total_asset - capital
     return {
         "summary": {
-            "total_asset": round(total_mv + cash - total_fee, 2), "total_mv": round(total_mv, 2),
-            "position_pct": round(total_mv / (total_mv + cash) * 100, 1) if (total_mv + cash) > 0 else 0,
+            "total_asset": round(total_asset, 2), "total_mv": round(total_mv, 2),
+            "position_pct": round(total_mv / total_asset * 100, 1) if total_asset > 0 else 0,
             "total_pnl": round(total_pnl, 2),
-            "total_pnl_pct": round(total_pnl / total_cost * 100, 2) if total_cost > 0 else 0,
-            "total_fee": round(total_fee, 2), "fee_rate": 0.00008,
-            "cash": cash,
+            "total_pnl_pct": round(total_pnl / capital * 100, 2) if capital else 0,
+            "total_fee": round(total_fee, 2), "fee_rate": 0.00008, "cash": round(cash, 2),
         },
         "list": items,
     }
+
+
+@app.get("/api/sim/orders")
+def sim_orders(limit: int = 50):
+    simtrade.init()
+    return [dict(r) for r in db.rows(
+        "SELECT * FROM sim_orders ORDER BY id DESC LIMIT ?", (limit,))]
+
+
+@app.get("/api/sim/state")
+def sim_state():
+    simtrade.init()
+    return simtrade.state()
 
 
 @app.get("/api/trades")
@@ -515,7 +524,6 @@ def trades():
 def equity():
     rows = [dict(r) for r in db.rows(
         "SELECT trade_date,total_asset,cash,market_value,pnl FROM equity ORDER BY trade_date")]
-    # 追加今日实时点（用持仓实时价算），避免曲线停在上一交易日
     try:
         s = positions()["summary"]
         today = datetime.datetime.now().strftime("%Y-%m-%d")
