@@ -201,6 +201,13 @@ def _types(daily):
     return out
 
 
+def _blacklist():
+    try:
+        return {r["code"] for r in db.rows("SELECT code FROM blacklist")}
+    except Exception:
+        return set()
+
+
 def _pools(day_idx, daily, types, stocks):
     """扫描日 day 的池1 / 池2。"""
     p1, p2 = [], []
@@ -228,7 +235,8 @@ def _pools(day_idx, daily, types, stocks):
         else:
             if t["t1"][i] or t["t2"][i]:
                 p1.append(code)
-    return p1, p2
+    _bl = _blacklist()
+    return [c for c in p1 if c not in _bl], [c for c in p2 if c not in _bl]
 
 
 # ---------------------------------------------------------------- 撮合

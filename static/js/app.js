@@ -591,6 +591,15 @@ pages['strategies'] = async () => {
         <a class="btn btn-ghost" href="#mytrades">去记录 / 编辑</a></div>
       <div id="my-style-preview" class="muted">加载中…</div>
     </div>
+    <div class="card" id="blacklist-card" style="margin-bottom:16px">
+      <div class="card-head"><div><div class="card-title">黑名单</div>
+        <div class="card-sub">名单内的股票不会出现在选股池、盘中排行，也不会被买入</div></div></div>
+      <div class="row-gap" style="flex-wrap:wrap;margin-bottom:10px">
+        <input class="input" id="bl-code" placeholder="代码 600156.SH 或 600156" style="width:220px">
+        <button class="btn btn-primary" id="bl-add">加入黑名单</button>
+      </div>
+      <div id="bl-list" class="muted">加载中…</div>
+    </div>
     <div class="card" id="bt-card">
       <div class="card-head"><div><div class="card-title">策略回测</div><div class="card-sub">日线选池 + 1 分钟撮合 · 9.7% 触发 · 开盘达标不买 · 一进二竞价量>9万手才+0.5% · 非一字竞价卖 · 卖出后可再买 · 月末清仓</div></div>
         <span class="badge">可回测 ${win.min || '—'} ~ ${win.max || '—'}</span></div>
@@ -1237,6 +1246,34 @@ function bindPage(route) {
   }
 
   if (route === 'strategies') {
+    (async () => {
+      async function loadBL() {
+        const box = $('#bl-list');
+        if (!box) return;
+        try {
+          const list = await api('/api/blacklist');
+          box.innerHTML = list.length
+            ? '<div class="row-gap" style="flex-wrap:wrap">' + list.map((x) =>
+                `<span class="badge badge-amber" style="display:inline-flex;align-items:center;gap:6px">${esc(x.name || x.code)} ${esc(x.code)}
+                  <a href="javascript:void(0)" data-bl="${esc(x.code)}" style="color:#d93025">×</a></span>`).join('') + '</div>'
+            : '<span class="muted">暂无黑名单</span>';
+          box.querySelectorAll('[data-bl]').forEach((a) => a.addEventListener('click', async () => {
+            await api('/api/blacklist/' + a.dataset.bl, { method: 'DELETE' });
+            loadBL();
+          }));
+        } catch (e) { box.innerHTML = '<span class="muted">读取失败</span>'; }
+      }
+      loadBL();
+      const addBtn = $('#bl-add');
+      if (addBtn) addBtn.addEventListener('click', async () => {
+        const v = ($('#bl-code') || {}).value || '';
+        if (!v.trim()) return;
+        await api('/api/blacklist', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: v.trim() }) });
+        if ($('#bl-code')) $('#bl-code').value = '';
+        loadBL();
+      });
+    })();
     (async () => {
       const box = $('#my-style-preview');
       if (!box) return;

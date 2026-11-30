@@ -53,6 +53,13 @@ CREATE TABLE IF NOT EXISTS positions (
   updated_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS blacklist (
+  code TEXT PRIMARY KEY,
+  name TEXT,
+  reason TEXT,
+  created_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS strategies (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT,

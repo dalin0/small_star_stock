@@ -147,6 +147,12 @@ def scan_pools():
     """按 scan_pool1.py 重建池1（首板候选）与池2（一进二候选）。"""
     date = _date()
     stocks = db.rows("SELECT code,name,sector,price,prev_close,pct,turnover,is_st FROM stocks")
+    try:
+        _bl = {r["code"] for r in db.rows("SELECT code FROM blacklist")}
+        if _bl:
+            stocks = [s for s in stocks if s["code"] not in _bl]
+    except Exception:
+        pass
     pool1, pool2, limits_all = [], [], []
     for s in stocks:
         if s["is_st"] or "ST" in s["name"].upper() or "退" in s["name"]:

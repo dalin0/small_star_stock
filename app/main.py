@@ -363,6 +363,10 @@ def rank_live(limit: int = 0):
     zt_items.sort(key=lambda r: (-float(r.get("pct") or 0), r["code"]))
     target = zt_items[0] if zt_items else None
     # 有持仓未卖出时没有可用仓位，不产生模拟买入
+    _bl = {r["code"] for r in db.rows("SELECT code FROM blacklist")}
+    if _bl:
+        shown = [r for r in shown if r["code"] not in _bl]
+        items = [r for r in items if r["code"] not in _bl]
     _st = simtrade.state() or {}
     if (_st.get("code") or "").strip():
         target = None
@@ -622,6 +626,31 @@ def mytrade_style_get():
 @app.post("/api/mytrades/style")
 def mytrade_style_set(body: dict):
     mytrade.style_set(body.get("content") or "")
+    return {"ok": True}
+
+
+@app.get("/api/blacklist")
+def blacklist_list():
+    return [dict(r) for r in db.rows("SELECT code,name,reason,created_at FROM blacklist ORDER BY created_at DESC")]
+
+
+@app.post("/api/blacklist")
+def blacklist_add(body: dict):
+    code = (body.get("code") or "").strip().upper()
+    if not code:
+        return {"ok": False, "error": "缺少代码"}
+    if "." not in code:
+        code = code + (".SH" if code.startswith(("6", "9")) else ".SZ")
+    s = db.one("SELECT name FROM stocks WHERE code=?", (code,))
+    db.run("INSERT OR REPLACE INTO blacklist(code,name,reason,created_at) VALUES(?,?,?,?)",
+           (code, (s or {}).get("name") or "", body.get("reason") or "手动加入",
+            datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+    return {"ok": True, "code": code}
+
+
+@app.delete("/api/blacklist/{code}")
+def blacklist_del(code: str):
+    db.run("DELETE FROM blacklist WHERE code=?", (code.upper(),))
     return {"ok": True}
 
 

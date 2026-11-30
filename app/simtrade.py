@@ -147,6 +147,9 @@ def tick():
         rows = _pools()
         if not rows:
             return
+        _bl = {r["code"] for r in db.rows("SELECT code FROM blacklist")}
+        if _bl:
+            rows = [r for r in rows if r["code"] not in _bl]
         codes = [r["code"] for r in rows]
         best = None
         for i in range(0, len(codes), 80):
