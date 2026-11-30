@@ -183,8 +183,13 @@ def pool_first_board(date: str = "", limit: int = 0):
     aratio = auction.morning_ratios(codes) or auction.ratios(
         codes, (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "", allow_live=False)
     quotes = market._sina_quotes(codes)
-    mk = market.fetch_market()
-    zt_map = {x["code"]: x for x in ((mk or {}).get("ladder") or [])}
+    mk = market.fetch_market() or {}
+    _now = datetime.datetime.now()
+    _preopen = (_now.hour * 100 + _now.minute) < 925
+    _today8 = _now.strftime("%Y%m%d")
+    _mk8 = str(mk.get("date") or "").replace("-", "")
+    _live = (_now.hour * 100 + _now.minute) >= 930 and _mk8 == _today8
+    zt_map = {x["code"]: x for x in (mk.get("ladder") or [])} if _live else {}
     out = []
     for r in rows:
         dct = dict(r)
@@ -192,6 +197,9 @@ def pool_first_board(date: str = "", limit: int = 0):
         dct["open_pct"] = q["open_pct"] if q else None
         if q:
             dct["pct"] = q["pct"]
+        if _preopen:
+            dct["pct"] = None
+            dct["open_pct"] = None
         hit = zt_map.get(dct["code"])
         dct["seal_time"] = market.seal_time_seconds(d, dct["code"], hit["seal_time"] if hit else "")
         dct["open_times"] = int(hit.get("open_times") or 0) if hit else 0
@@ -221,6 +229,8 @@ def pool_yijiner(date: str = ""):
     aratio = auction.morning_ratios(codes) or auction.ratios(
         codes, (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "", allow_live=False)
     qmap = market._sina_quotes(codes)
+    _n2 = datetime.datetime.now()
+    _preopen2 = (_n2.hour * 100 + _n2.minute) < 925
     out = []
     for r in rows:
         hit = lad.get(r["code"]) or {}
@@ -235,7 +245,12 @@ def pool_yijiner(date: str = ""):
                     "trigger": "一进二", "board_count": 1,
                     "both": ("①" in tr and "②" in tr),
                     "fund": None, "open_pct": q.get("open_pct"),
+                    "pct": (q.get("pct") if q.get("pct") is not None else r["pct"]),
                     "auc_ratio": aratio.get(r["code"])})
+    for r in out:
+        if _preopen2:
+            r["pct"] = None
+            r["open_pct"] = None
     # 先按首板涨停时间，同一时间 ①+② 优先
     out.sort(key=lambda r: (r["seal_time"] or "99:99", 0 if r.get("both") else 1, r["code"]))
     for i, r in enumerate(out):
@@ -260,8 +275,12 @@ def rank_live(limit: int = 0):
     yj_label = "一进二" if yj_next else "首板"
     yj_bonus = 0.5 if yj_next else 0.0
 
-    mk = market.fetch_market()
-    zt = {x["code"]: x for x in ((mk or {}).get("ladder") or [])}
+    mk = market.fetch_market() or {}
+    _now2 = datetime.datetime.now()
+    _hm2 = _now2.hour * 100 + _now2.minute
+    _mk8b = str(mk.get("date") or "").replace("-", "")
+    _live2 = _hm2 >= 930 and _mk8b == _now2.strftime("%Y%m%d")
+    zt = {x["code"]: x for x in (mk.get("ladder") or [])} if _live2 else {}
     for r in items:
         hit = zt.get(r["code"])
         r["seal_time"] = hit["seal_time"] if hit else ""
@@ -303,14 +322,26 @@ def rank_live(limit: int = 0):
     quotes = market._sina_quotes([r["code"] for r in shown])
     for r in shown:
         q = quotes.get(r["code"])
-        if q:
+        if q and q.get("pct") is not None:
             r["pct"] = q["pct"]
-            r["open_pct"] = q["open_pct"]
+            if q.get("open_pct") is not None:
+                r["open_pct"] = q["open_pct"]
             r["eff_pct"] = round(float(r["pct"]) + (yj_bonus if r.get("pool") == "yijiner" else 0), 2)
 
-    zt_items = [r for r in shown if r.get("seal_time")
-                and ((r.get("open_pct") is not None and float(r["open_pct"]) < 9.8)
-                     or (r.get("open_pct") is None and (r["seal_time"] or "") > "09:30:00"))]
+    if _hm2 < 925:
+        for r in shown:
+            r["pct"] = None
+            r["open_pct"] = None
+            r["eff_pct"] = None
+    # 9:30 前是集合竞价/尚未开盘，不产生“买入目标”
+    _now_hm = datetime.datetime.now().hour * 100 + datetime.datetime.now().minute
+    zt_items = []
+    if _now_hm >= 930:
+        zt_items = [r for r in shown
+                    if r.get("seal_time")
+                    and (r.get("pct") is not None and float(r["pct"]) >= 9.7)
+                    and ((r.get("open_pct") is not None and float(r["open_pct"]) < 9.8)
+                         or (r.get("open_pct") is None and (r["seal_time"] or "") > "09:30:00"))]
     zt_items.sort(key=lambda r: (r["seal_time"], -float(r.get("eff_pct") or 0), r["code"]))
     target = zt_items[0] if zt_items else None
     if target is not None and target not in shown:

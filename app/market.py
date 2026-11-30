@@ -98,9 +98,11 @@ def _sina_quotes(codes):
                 if prev > 0:
                     market = sym[:2]
                     full = sym[2:] + (".SH" if market == "sh" else (".SZ" if market == "sz" else ".BJ"))
-                    price = float(parts[3]) if len(parts) > 3 and parts[3] else op
+                    price = float(parts[3]) if len(parts) > 3 and parts[3] else 0.0
+                    if price <= 0:
+                        continue          # 集合竞价未成交/停牌：不给价格，避免算出 -100%
                     out[full] = {
-                        "open_pct": round((op - prev) / prev * 100.0, 2),
+                        "open_pct": round((op - prev) / prev * 100.0, 2) if op > 0 else None,
                         "pct": round((price - prev) / prev * 100.0, 2),
                     }
         except Exception:
