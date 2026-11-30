@@ -507,29 +507,32 @@ function renderEquityChart(eq) {
   const old = echarts.getInstanceByDom(el);
   if (old) old.dispose();
   const chart = echarts.init(el);
-  const dates = (eq || []).map((x) => String(x.trade_date).slice(5));
-  const asset = (eq || []).map((x) => x.total_asset);
-  const pnl = (eq || []).map((x) => x.pnl);
+  const rows = eq || [];
+  const dates = rows.map((x) => String(x.trade_date).slice(5));
+  const asset = rows.map((x) => x.total_asset);
+  const pnl = rows.map((x) => x.pnl);
+  // 初始本金 = 第一条的 总资产 - 累计盈亏
+  const cap = rows.length ? (Number(rows[0].total_asset) - Number(rows[0].pnl || 0)) : 0;
   chart.setOption({
     animation: false,
-    grid: { left: 64, right: 24, top: 34, bottom: 30 },
+    grid: { left: 70, right: 24, top: 34, bottom: 30 },
     legend: { top: 2, left: 10, textStyle: { fontSize: 10, color: '#666' }, itemWidth: 14, itemHeight: 8 },
     tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e6e9ee', textStyle: { color: '#333', fontSize: 11 } },
     xAxis: { type: 'category', data: dates, boundaryGap: false, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false }, axisLabel: { color: '#8b94a6', fontSize: 10 } },
-    yAxis: [
-      { type: 'value', scale: true, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
-      { type: 'value', scale: true, axisLabel: { show: false }, splitLine: { show: false } },
-    ],
+    yAxis: [{ type: 'value', scale: true, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } }],
     series: [
       { name: '总资产', type: 'line', data: asset, smooth: true, showSymbol: true, symbolSize: 5,
         lineStyle: { color: '#2f80ed', width: 2 }, itemStyle: { color: '#2f80ed' },
-        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(47,128,237,.28)' }, { offset: 1, color: 'rgba(47,128,237,0)' }]) } },
-      { name: '累计盈亏', type: 'line', yAxisIndex: 1, data: pnl, smooth: true, showSymbol: false,
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(47,128,237,.22)' }, { offset: 1, color: 'rgba(47,128,237,0)' }]) },
+        markLine: cap > 0 ? { symbol: 'none', silent: true, label: { formatter: '本金 ' + num(cap, 0), fontSize: 9, color: '#8b94a6' },
+          lineStyle: { type: 'dashed', color: '#c3cbd8' }, data: [{ yAxis: cap }] } : undefined },
+      { name: '累计盈亏', type: 'line', data: pnl, smooth: true, showSymbol: false,
         lineStyle: { color: '#e23a3a', width: 1.5 }, itemStyle: { color: '#e23a3a' } },
     ],
   });
   window.addEventListener('resize', () => chart.resize(), { once: true });
 }
+
 
 pages['trades'] = async () => {
   const rows = await api('/api/trades');
