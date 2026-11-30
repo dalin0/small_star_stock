@@ -416,20 +416,33 @@ def doji_scan():
     return strategy.scan_doji()
 
 
+def _sell_hint(price, prev):
+    """按当前策略给出今天的卖出动作提示。"""
+    if not price or not prev:
+        return "行情未就绪"
+    up = round(prev * 1.1, 2)
+    if price >= up - 0.005:
+        return "一字/封板：封单≥1000万持有、开板即卖；封单<1000万开盘卖"
+    return "非一字：开盘直接卖"
+
+
 @app.get("/api/positions")
 def positions():
-    # 模拟账户：全仓持有天创股份（2026-11-27 首板买入）
-    db.run("DELETE FROM positions")
-    db.run("INSERT INTO positions(code,volume,available,cost,updated_at) VALUES(?,?,?,?,?)",
-           ("603608.SH", 6700, 6700, 14.80, "2026-11-27 14:30:00"))
+    # 模拟账户：只在空表时写入初始持仓（不再每次请求覆盖）
+    if not db.one("SELECT COUNT(*) n FROM positions")["n"]:
+        db.run("INSERT INTO positions(code,volume,available,cost,updated_at) VALUES(?,?,?,?,?)",
+               ("603608.SH", 6700, 6700, 14.80, "2026-11-27 14:30:00"))
     rows = db.rows("SELECT p.code,p.volume,p.available,p.cost,s.name,s.sector,s.price,s.turnover "
                    "FROM positions p LEFT JOIN stocks s ON s.code=p.code")
+    quotes = market._sina_quotes([r["code"] for r in rows])
     items = []
     total_mv = 0.0
     total_cost = 0.0
     total_fee = 0.0
     for r in rows:
-        price = float(r["price"] or 0)
+        q = quotes.get(r["code"]) or {}
+        price = float(q.get("price") or r["price"] or 0)
+        prev_px = float(q.get("prev_close") or 0)
         cost = float(r["cost"] or 0)
         vol = float(r["volume"] or 0)
         avail = float(r["available"] or 0)
@@ -444,8 +457,10 @@ def positions():
             "code": r["code"], "name": r["name"] or r["code"], "sector": r["sector"] or "",
             "volume": vol, "available": avail, "cost": cost, "price": price,
             "market_value": round(mv, 2), "fee": fee, "pnl": round(pnl, 2), "pnl_pct": round(pnl_pct, 2),
-            "weight": 0, "sell_decision": "", "turnover": r["turnover"] or 0,
+            "weight": 0, "turnover": r["turnover"] or 0,
             "available_pct": round(avail / vol * 100, 1) if vol > 0 else 0,
+            "prev_close": prev_px or None,
+            "sell_decision": _sell_hint(price, prev_px),
         })
     for it in items:
         it["weight"] = round(it["market_value"] / total_mv * 100, 2) if total_mv > 0 else 0

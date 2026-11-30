@@ -102,6 +102,9 @@ def _sina_quotes(codes):
                     if price <= 0:
                         continue          # 集合竞价未成交/停牌：不给价格，避免算出 -100%
                     out[full] = {
+                        "price": round(price, 2),
+                        "prev_close": round(prev, 2),
+                        "open": round(op, 2) if op > 0 else None,
                         "open_pct": round((op - prev) / prev * 100.0, 2) if op > 0 else None,
                         "pct": round((price - prev) / prev * 100.0, 2),
                     }
