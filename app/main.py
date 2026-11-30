@@ -335,14 +335,24 @@ def rank_live(limit: int = 0):
             r["eff_pct"] = None
     # 9:30 前是集合竞价/尚未开盘，不产生“买入目标”
     _now_hm = datetime.datetime.now().hour * 100 + datetime.datetime.now().minute
+    # 严格按策略：涨幅≥9.7% 触发、未封死（<9.8%）、开盘涨幅<9.7%（开盘已达标不买）
     zt_items = []
     if _now_hm >= 930:
-        zt_items = [r for r in shown
-                    if r.get("seal_time")
-                    and (r.get("pct") is not None and float(r["pct"]) >= 9.7)
-                    and ((r.get("open_pct") is not None and float(r["open_pct"]) < 9.8)
-                         or (r.get("open_pct") is None and (r["seal_time"] or "") > "09:30:00"))]
-    zt_items.sort(key=lambda r: (r["seal_time"], -float(r.get("eff_pct") or 0), r["code"]))
+        for r in shown:
+            p = r.get("pct")
+            op = r.get("open_pct")
+            if p is None:
+                continue
+            try:
+                p = float(p)
+            except Exception:
+                continue
+            if p < 9.7 or p >= 9.8:          # 未触发 / 已封死买不到
+                continue
+            if op is not None and float(op) >= 9.7:   # 开盘已达标，当天不买
+                continue
+            zt_items.append(r)
+    zt_items.sort(key=lambda r: (-float(r.get("pct") or 0), r["code"]))
     target = zt_items[0] if zt_items else None
     if target is not None and target not in shown:
         shown.append(target)
@@ -414,6 +424,9 @@ def doji_pending():
 @app.get("/api/doji/scan")
 def doji_scan():
     return strategy.scan_doji()
+
+
+_TRIG = {"date": "", "items": []}   # 今日首次达到 9.7% 的记录（时间, 代码）
 
 
 def _sell_hint(price, prev):
@@ -488,8 +501,21 @@ def trades():
 
 @app.get("/api/equity")
 def equity():
-    return [dict(r) for r in db.rows(
+    rows = [dict(r) for r in db.rows(
         "SELECT trade_date,total_asset,cash,market_value,pnl FROM equity ORDER BY trade_date")]
+    # 追加今日实时点（用持仓实时价算），避免曲线停在上一交易日
+    try:
+        s = positions()["summary"]
+        today = datetime.datetime.now().strftime("%Y-%m-%d")
+        pt = {"trade_date": today, "total_asset": s["total_asset"], "cash": s["cash"],
+              "market_value": s["total_mv"], "pnl": s["total_pnl"]}
+        if rows and rows[-1]["trade_date"] == today:
+            rows[-1] = pt
+        else:
+            rows.append(pt)
+    except Exception:
+        pass
+    return rows
 
 
 @app.get("/api/strategies")
