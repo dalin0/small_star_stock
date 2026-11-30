@@ -404,7 +404,7 @@ pages['rank'] = async () => {
       <div class="stat"><div class="stat-label">一进二</div><div class="stat-value">${second}</div><div class="stat-sub">池2</div></div>
       <div class="stat"><div class="stat-label">炸板</div><div class="stat-value">${broken}</div><div class="stat-sub">开板过的</div></div>
     </div>
-    ${data.target ? `<div class="buy-banner">盘中模拟买入：<b>${esc(data.target.name)}</b> ${esc(data.target.code)} · ${esc(data.target.pool_label)} · 首封 ${esc(data.target.seal_time || '--')} · 开盘 ${pct(data.target.open_pct)} / 收盘 ${pct(data.target.pct)}</div>` : ''}
+    ${data.target ? `<div class="buy-banner">盘中模拟买入：<b>${esc(data.target.name)}</b> ${esc(data.target.code)} · ${esc(data.target.pool_label)} · 首封 ${esc(data.target.seal_time || '--')} · 开盘 ${pct(data.target.open_pct)} / 收盘 ${pct(data.target.pct)}</div>` : (data.blocked ? `<div class="buy-banner" style="background:#fff7e6;border-color:#ffe0a3;color:#8a5a00">${esc(data.blocked)}</div>` : '')}
     <div class="card">
       <div class="card-head">
         <div><div class="card-title">盘中实时排行</div><div class="card-sub">首板 + 一进二 · 按有效涨幅排序（一进二 +0.5%）· 工作日开盘阶段实时刷新</div></div>
@@ -509,29 +509,43 @@ function renderEquityChart(eq) {
   const chart = echarts.init(el);
   const rows = eq || [];
   const dates = rows.map((x) => String(x.trade_date).slice(5));
-  const asset = rows.map((x) => x.total_asset);
-  const pnl = rows.map((x) => x.pnl);
-  // 初始本金 = 第一条的 总资产 - 累计盈亏
+  const asset = rows.map((x) => Number(x.total_asset));
+  // 初始本金
   const cap = rows.length ? (Number(rows[0].total_asset) - Number(rows[0].pnl || 0)) : 0;
+  // 收益率（同花顺式）
+  const ret = asset.map((v) => (cap > 0 ? +(((v / cap) - 1) * 100).toFixed(2) : 0));
   chart.setOption({
     animation: false,
-    grid: { left: 70, right: 24, top: 34, bottom: 30 },
+    grid: { left: 70, right: 60, top: 34, bottom: 30 },
     legend: { top: 2, left: 10, textStyle: { fontSize: 10, color: '#666' }, itemWidth: 14, itemHeight: 8 },
-    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e6e9ee', textStyle: { color: '#333', fontSize: 11 } },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'cross' }, backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e6e9ee', textStyle: { color: '#333', fontSize: 11 },
+      formatter: (ps) => {
+        if (!ps || !ps.length) return '';
+        const i = ps[0].dataIndex;
+        const a = asset[i], r = ret[i];
+        return `<div style="line-height:1.7">${rows[i].trade_date}<br>总资产 <b>${Number(a).toFixed(0)}</b><br>收益率 <b style="color:${r >= 0 ? '#e23a3a' : '#1a9c6b'}">${r >= 0 ? '+' : ''}${r}%</b></div>`;
+      } },
     xAxis: { type: 'category', data: dates, boundaryGap: false, axisLine: { lineStyle: { color: '#e6e9ee' } }, axisTick: { show: false }, axisLabel: { color: '#8b94a6', fontSize: 10 } },
-    yAxis: [{ type: 'value', scale: true, axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } }],
+    yAxis: [
+      { type: 'value', scale: true, name: '总资产', nameTextStyle: { fontSize: 9, color: '#8b94a6' },
+        axisLabel: { color: '#8b94a6', fontSize: 10 }, splitLine: { lineStyle: { color: '#f0f2f5' } } },
+      { type: 'value', scale: true, name: '收益率', nameTextStyle: { fontSize: 9, color: '#8b94a6' },
+        axisLabel: { color: '#8b94a6', fontSize: 10, formatter: '{value}%' }, splitLine: { show: false } },
+    ],
     series: [
       { name: '总资产', type: 'line', data: asset, smooth: true, showSymbol: true, symbolSize: 5,
         lineStyle: { color: '#2f80ed', width: 2 }, itemStyle: { color: '#2f80ed' },
-        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(47,128,237,.22)' }, { offset: 1, color: 'rgba(47,128,237,0)' }]) },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(47,128,237,.18)' }, { offset: 1, color: 'rgba(47,128,237,0)' }]) },
         markLine: cap > 0 ? { symbol: 'none', silent: true, label: { formatter: '本金 ' + num(cap, 0), fontSize: 9, color: '#8b94a6' },
           lineStyle: { type: 'dashed', color: '#c3cbd8' }, data: [{ yAxis: cap }] } : undefined },
-      { name: '累计盈亏', type: 'line', data: pnl, smooth: true, showSymbol: false,
-        lineStyle: { color: '#e23a3a', width: 1.5 }, itemStyle: { color: '#e23a3a' } },
+      { name: '收益率', type: 'line', yAxisIndex: 1, data: ret, smooth: true, showSymbol: false,
+        lineStyle: { color: '#e23a3a', width: 1.6 }, itemStyle: { color: '#e23a3a' },
+        markLine: { symbol: 'none', silent: true, label: { show: false }, lineStyle: { type: 'dotted', color: '#d9dee7' }, data: [{ yAxis: 0 }] } },
     ],
   });
   window.addEventListener('resize', () => chart.resize(), { once: true });
 }
+
 
 
 pages['trades'] = async () => {

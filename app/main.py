@@ -354,6 +354,11 @@ def rank_live(limit: int = 0):
             zt_items.append(r)
     zt_items.sort(key=lambda r: (-float(r.get("pct") or 0), r["code"]))
     target = zt_items[0] if zt_items else None
+    # 有持仓未卖出时没有可用仓位，不产生模拟买入
+    _held = (db.one("SELECT COALESCE(SUM(volume),0) v FROM positions") or {}).get("v") or 0
+    if _held > 0:
+        target = None
+        data["blocked"] = "持仓中（%s），卖出后才开新仓" % _held_name()
     if target is not None and target not in shown:
         shown.append(target)
 
@@ -427,6 +432,13 @@ def doji_scan():
 
 
 _TRIG = {"date": "", "items": []}   # 今日首次达到 9.7% 的记录（时间, 代码）
+
+
+def _held_name():
+    r = db.one("SELECT p.code, s.name FROM positions p LEFT JOIN stocks s ON s.code=p.code WHERE p.volume>0 LIMIT 1")
+    if not r:
+        return ""
+    return "%s %s" % (r["name"] or r["code"], r["code"])
 
 
 def _sell_hint(price, prev):
