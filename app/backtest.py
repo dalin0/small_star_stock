@@ -330,11 +330,161 @@ def _sim_sell(bars, prev_close, up):
 
 
 # ---------------------------------------------------------------- 主流程
-POOL_MODES = ("both", "first", "yijiner", "risk", "yj_ratio")
+POOL_MODES = ("both", "first", "yijiner", "risk", "yj_ratio", "v2")
 YJ_RATIO_MIN, YJ_RATIO_MAX = 0.10, 0.25   # 一进二竞价占比最优区间
 RISK_FRAC = 0.5          # 风控版：单票基础仓位
 RISK_THROTTLE_DD = 15.0  # 账户回撤达到 15% -> 仓位减半
 RISK_RECOVER_DD = 8.0    # 回撤收窄到 8% 以内 -> 恢复
+
+
+
+
+def _run_v2(start, end, capital, max_pos=2):
+    """新规则回测（双仓）：
+    - 买入：涨幅>=9.7% 触发，挂涨停价；开盘即涨停（一字）当天拉黑；最多同时持有 2 只，每只用一半权益
+    - 卖出：次日一字板持有到炸板；非一字 9:24 挂跌停价（按开盘价成交）；月末未封板清仓
+    """
+    STATUS["msg"] = "计算特征"
+    _MISS["n"] = 0
+    daily = _load_daily()
+    types = _types(daily)
+    stocks = {r["code"]: r for r in db.rows("SELECT code,name,is_st FROM stocks")}
+    all_days = _trading_days(daily)
+    month_end = {all_days[k] for k in range(len(all_days))
+                 if k == len(all_days) - 1 or all_days[k][:7] != all_days[k + 1][:7]}
+    i0 = next((k for k, d in enumerate(all_days) if d >= start), None)
+    if i0 is None:
+        raise RuntimeError("起始日期超出数据范围")
+    i1 = max(k for k, d in enumerate(all_days) if d <= end)
+    days = all_days[max(0, i0 - 1):i1 + 1]
+
+    cash = float(capital)
+    pos = {}            # code -> dict(shares, cost, fee, buy_date, buy_time, pool, price)
+    orders, curve = [], []
+    total = len(days) - 1
+    for i in range(total):
+        D, B = days[i], days[i + 1]
+        # ---------- 卖出 ----------
+        for code in list(pos):
+            p = pos[code]
+            b = daily.get(code); j = b["idx"].get(B) if b else None
+            if j is None or j < 1 or not b["c"][j]:
+                continue
+            prev = b["c"][j - 1]
+            bars = load_min(code, B, B)
+            up = _limit_price(bars, prev)
+            res = _sim_sell(bars, prev, up)
+            if res.get("sold"):
+                amt = res["price"] * p["shares"]; fee = amt * FEE_RATE
+                cash += amt - fee
+                pnl = (res["price"] - p["cost"]) * p["shares"] - fee - p["fee"]
+                orders.append({**p, "sell_date": B, "sell_time": res["time"][11:16],
+                               "sell_price": res["price"], "pnl": round(pnl, 2),
+                               "ret": round(pnl / (p["cost"] * p["shares"]) * 100, 2),
+                               "reason": res["reason"]})
+                del pos[code]
+        # 月末清仓
+        if B in month_end and pos:
+            for code in list(pos):
+                p = pos[code]; b = daily.get(code); j = b["idx"].get(B) if b else None
+                if j is None or not b["c"][j]:
+                    continue
+                price = round(b["c"][j], 2); amt = price * p["shares"]; fee = amt * FEE_RATE
+                cash += amt - fee
+                pnl = (price - p["cost"]) * p["shares"] - fee - p["fee"]
+                orders.append({**p, "sell_date": B, "sell_time": "15:00", "sell_price": price,
+                               "pnl": round(pnl, 2),
+                               "ret": round(pnl / (p["cost"] * p["shares"]) * 100, 2),
+                               "reason": "月末清仓"})
+                del pos[code]
+        # ---------- 买入 ----------
+        if B not in month_end and len(pos) < max_pos:
+            p1, p2 = _pools(D, daily, types, stocks)
+            cand = {c: "首板候选" for c in p1}
+            cand.update({c: "一进二" for c in p2})
+            picks = []
+            for code in cand:
+                if code in pos:
+                    continue
+                b = daily.get(code); j = b["idx"].get(B) if b else None
+                if j is None or j <= 0:
+                    continue
+                prev = b["c"][j - 1]; high = b["h"][j]
+                if not prev or not high or high / prev - 1 < TRIGGER_PCT / 100:
+                    continue
+                bars = load_min(code, B, B)
+                if not bars:
+                    continue
+                up = _limit_price(bars, prev)
+                tk = _trigger(bars, prev, up)
+                if not tk:
+                    continue
+                pct = b["c"][j] / prev - 1
+                bonus = YIJINER_BONUS if (cand[code] == "一进二"
+                                          and auction_hand(code, B) > YIJINER_MIN_AUCTION_HAND) else 0.0
+                seal = ""
+                for x in bars:
+                    if x[4] and x[4] >= up - LIMIT_EPS:
+                        seal = x[0][11:16]; break
+                picks.append({"code": code, "pool": cand[code], **tk, "prev": prev,
+                              "seal_time": seal, "eff": round((pct + bonus) * 100, 2)})
+            picks.sort(key=lambda x: (x["time"], -x["eff"]))
+            for pk in picks:
+                if len(pos) >= max_pos:
+                    break
+                price = pk["price"]
+                mv = 0.0
+                for c2, p2 in pos.items():
+                    bb = daily.get(c2); jj = bb["idx"].get(B) if bb else None
+                    if jj is not None and bb["c"][jj]:
+                        mv += bb["c"][jj] * p2["shares"]
+                budget = (cash + mv) / max_pos
+                lots = int(min(budget, cash) / (price * 100)) if price > 0 else 0
+                if lots <= 0:
+                    continue
+                vol = lots * 100; amt = price * vol; fee = amt * FEE_RATE
+                if amt + fee > cash:
+                    continue
+                cash -= amt + fee
+                info = stocks.get(pk["code"]) or {}
+                pos[pk["code"]] = {"buy_date": B, "buy_time": pk["time"][11:16] + ":00",
+                                   "code": pk["code"], "name": info.get("name") or pk["code"],
+                                   "pool": pk["pool"], "buy_price": price, "cost": price,
+                                   "fee": round(fee, 2), "shares": vol,
+                                   "seal_time": pk.get("seal_time") or "",
+                                   "trigger_pct": round((price / pk["prev"] - 1) * 100, 2)}
+        # ---------- 净值 ----------
+        mv = 0.0
+        for c3, p3 in pos.items():
+            b = daily.get(c3); j = b["idx"].get(B) if b else None
+            if j is None and b:
+                le = [k for k, d0 in enumerate(b["dates"]) if d0 <= B]
+                j = le[-1] if le else None
+            if j is not None and b["c"][j]:
+                mv += b["c"][j] * p3["shares"]
+        equity = cash + mv
+        curve.append({"date": B, "equity": round(equity, 2), "pnl": round(equity - capital, 2),
+                      "ret": round((equity / capital - 1) * 100, 2)})
+
+    peak, mdd = capital, 0.0
+    for p in curve:
+        peak = max(peak, p["equity"])
+        mdd = max(mdd, (peak - p["equity"]) / peak * 100)
+    final = curve[-1]["equity"] if curve else capital
+    wins = [o for o in orders if o["pnl"] > 0]
+    return {
+        "start": curve[0]["date"] if curve else days[0], "end": days[-1], "capital": round(capital, 2),
+        "final": round(final, 2), "total_return": round((final / capital - 1) * 100, 2),
+        "total_pnl": round(final - capital, 2), "trades": len(orders),
+        "win_rate": round(len(wins) / len(orders) * 100, 1) if orders else 0.0,
+        "avg_return": round(sum(o["ret"] for o in orders) / len(orders), 2) if orders else 0.0,
+        "max_drawdown": round(mdd, 2),
+        "max_win": round(max((o["pnl"] for o in orders), default=0), 2),
+        "max_loss": round(min((o["pnl"] for o in orders), default=0), 2),
+        "profit_factor": None, "orders": orders, "curve": curve, "holding": bool(pos),
+        "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "mode": "v2",
+        "minute_misses": _MISS["n"], "max_positions": max_pos,
+    }
 
 
 def run(start=None, end=None, capital=100000.0, mode="both"):
@@ -344,7 +494,7 @@ def run(start=None, end=None, capital=100000.0, mode="both"):
             return {"ok": False, "error": "回测正在运行"}
         STATUS.update(running=True, progress=0, msg="加载日线", error=None, result=None)
     try:
-        res = _run(start, end, capital, mode)
+        res = _run_v2(start, end, capital) if mode == "v2" else _run(start, end, capital, mode)
         STATUS.update(result=res, msg="完成", progress=100)
         try:
             with open(RESULT_PATH, "w", encoding="utf-8") as f:
