@@ -28,7 +28,8 @@ def init():
     db.run("""CREATE TABLE IF NOT EXISTS sim_state (
       id INTEGER PRIMARY KEY CHECK (id=1),
       code TEXT, name TEXT, volume INTEGER, cost REAL, entry_date TEXT,
-      sold_date TEXT, cash REAL, capital REAL)""")
+      sold_date TEXT, cash REAL, capital REAL,
+      open_date TEXT, sealed INTEGER, buy_date TEXT)""")
     db.run("""CREATE TABLE IF NOT EXISTS seal_live (
       code TEXT, trade_date TEXT, last_seal TEXT, opens INTEGER, at_limit INTEGER,
       PRIMARY KEY (code, trade_date))""")
@@ -37,8 +38,8 @@ def init():
       side TEXT, code TEXT, name TEXT, price REAL, volume INTEGER, amount REAL, reason TEXT)""")
     r = db.one("SELECT * FROM sim_state WHERE id=1")
     if not r:
-        db.run("INSERT INTO sim_state(id,code,name,volume,cost,entry_date,sold_date,cash,capital)"
-               " VALUES(1,'603608.SH','天创股份',6700,14.80,'2026-11-27','',0,99160)")
+        db.run("INSERT INTO sim_state(id,code,name,volume,cost,entry_date,sold_date,cash,capital,open_date,sealed,buy_date)"
+               " VALUES(1,'603608.SH','天创股份',6700,14.80,'2026-11-27','',0,99160,'',0,'')")
     return True
 
 
@@ -122,24 +123,38 @@ def tick():
         st = state()
         today = now.strftime("%Y-%m-%d")
 
-        # ---------- 卖出 ----------
+        # ---------- 卖出（每天只在开盘判定一次；之后只在开板时卖） ----------
         if st.get("code") and st.get("sold_date") != today:
             q = _quote(st["code"])
             price = float(q.get("price") or 0)
             up = _limit_of(q)
             if price > 0 and up > 0:
                 at_limit = price >= up - 0.005
-                if at_limit:
-                    seal = float(q.get("bid1_vol") or 0) * up
-                    if seal < SEAL_MIN:
-                        _sell(st, q, "一字板 封单%.0f万 < 1000万" % (seal / 1e4))
+                if st.get("open_date") != today:
+                    # 开盘判定：9:30 后做一次
+                    if hm >= 930:
+                        seal = float(q.get("bid1_vol") or 0) * up
+                        if at_limit and seal <= 0 and hm < 940:
+                            return          # 买一数据还没出来，稍后再判
+                        if at_limit:
+                            if seal > 0 and seal < SEAL_MIN:
+                                _sell(st, q, "一字板 封单%.0f万 < 1000万" % (seal / 1e4))
+                            else:
+                                db.run("UPDATE sim_state SET open_date=?, sealed=1 WHERE id=1", (today,))
+                        else:
+                            _sell(st, q, "非一字 开盘卖（现价%.2f 涨停%.2f）" % (price, up))
                 else:
-                    # 非一字 或 开板
-                    _sell(st, q, "非一字/开板 卖出（现价%.2f 涨停%.2f）" % (price, up))
+                    # 已判定：只有封过板、现在开板才卖
+                    if int(st.get("sealed") or 0) == 1 and not at_limit:
+                        _sell(st, q, "开板卖出（现价%.2f 涨停%.2f）" % (price, up))
+                    elif at_limit and not int(st.get("sealed") or 0):
+                        db.run("UPDATE sim_state SET sealed=1 WHERE id=1")
 
-        # ---------- 买入 ----------
+        # ---------- 买入（空仓 + 今天还没买过 + 9:30~14:55） ----------
         st = state()
         if st.get("code") or hm < 930 or hm > 1455:
+            return
+        if st.get("buy_date") == today:
             return
         if time.time() - _last_scan["t"] < SCAN_SEC:
             return
