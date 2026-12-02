@@ -855,3 +855,7 @@ body::before {
 .index-item { padding: 5px 9px; }
 .temp-item { padding: 5px 9px; }
 .gate-left { padding: 10px 12px; }
+
+/* 指数为空时不留空白：指标区固定 3 列 6 格 */
+.gate-metrics { grid-template-columns: repeat(3, 1fr); }
+.index-grid { grid-template-columns: repeat(3, 1fr); }

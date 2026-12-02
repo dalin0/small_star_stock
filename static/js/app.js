@@ -170,6 +170,7 @@ pages['review'] = async () => {
           <div class="gm"><span>炸板</span><b>${g.broken}</b><i>${g.limit_up + g.broken ? (g.broken / (g.limit_up + g.broken) * 100).toFixed(1) + '%' : '--'}</i></div>
           <div class="gm"><span>连板高度</span><b>${g.height} 板</b><i>梯队最高</i></div>
           <div class="gm"><span>首板 / 2板+</span><b>${g.first_board} / ${g.two_plus}</b><i>晋级 ${t.promotion}%</i></div>
+          <div class="gm"><span>两市成交额</span><b>${num(e.amount, 0)} 亿</b><i>${e.amount_sh ? '沪 ' + num(e.amount_sh, 0) + ' · 深 ' + num(e.amount_sz, 0) : '两市合计'}</i></div>
         </div>
         <div class="gate-actions">
           <div class="ga"><span>总仓位上限</span><b>${g.position_limit}/100</b></div>
@@ -179,10 +180,9 @@ pages['review'] = async () => {
         </div>
       </div>
       <div class="gate-extra">
-        <div class="index-grid">
+        ${e.indexes && e.indexes.length ? `<div class="index-grid">
           ${e.indexes.map((x) => `<div class="index-item"><span>${x.name}</span><b class="${clsPct(x.pct)}">${num(x.value, 2)}</b><i class="${clsPct(x.pct)}">${x.change >= 0 ? '+' : ''}${num(x.change, 2)}（${pct(x.pct)}）</i></div>`).join('')}
-          <div class="index-item"><span>两市成交额</span><b>${num(e.amount, 0)} 亿</b><i>沪 ${num(e.amount_sh, 0)} · 深 ${num(e.amount_sz, 0)}</i></div>
-        </div>
+        </div>` : ''}
         <div class="breadth">
           <div class="breadth-head"><span>涨跌家数（两市）</span><span>上涨 <b class="up">${e.up}</b> · 平盘 <b class="flat">${e.flat}</b> · 下跌 <b class="down">${e.down}</b></span></div>
           <div class="breadth-bar">
