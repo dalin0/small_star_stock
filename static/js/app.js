@@ -417,6 +417,7 @@ pages['rank'] = async () => {
       <div class="stat"><div class="stat-label">一进二</div><div class="stat-value">${second}</div><div class="stat-sub">池2</div></div>
       <div class="stat"><div class="stat-label">炸板</div><div class="stat-value">${broken}</div><div class="stat-sub">开板过的</div></div>
     </div>
+    <div id="rank-book" data-code="${data.target ? esc(data.target.code) : ''}"></div>
     ${data.target ? `<div class="buy-banner">盘中模拟买入：<b>${esc(data.target.name)}</b> ${esc(data.target.code)} · ${esc(data.target.pool_label)} · 首封 ${esc(data.target.seal_time || '--')} · 开盘 ${pct(data.target.open_pct)} / 收盘 ${pct(data.target.pct)}</div>` : (data.blocked ? `<div class="buy-banner" style="background:#fff7e6;border-color:#ffe0a3;color:#8a5a00">${esc(data.blocked)}</div>` : '')}
     <div class="card">
       <div class="card-head">
@@ -1344,6 +1345,31 @@ function bindPage(route) {
       await api('/api/ladder/refresh', { method: 'POST' });
       refreshPage();
     });
+    const renderBook = async (code) => {
+      const box = $('#rank-book');
+      if (!box) return;
+      if (!code) { box.innerHTML = ''; return; }
+      try {
+        const d = await api('/api/orderbook/one?code=' + encodeURIComponent(code));
+        const r = d.item;
+        if (!r) { box.innerHTML = ''; return; }
+        const seal = r.seal_amt > 0 ? (r.seal_amt / 1e4).toFixed(0) + ' 万' : '--';
+        const bidSum = r.bids.reduce((a, b) => a + (b.price > 0 ? b.vol : 0), 0);
+        const askSum = r.asks.reduce((a, b) => a + (b.price > 0 ? b.vol : 0), 0);
+        const ratio = (bidSum + askSum) > 0 ? ((bidSum - askSum) / (bidSum + askSum) * 100).toFixed(1) + '%' : '--';
+        box.innerHTML = `<div class="rank-book">
+          <div class="rb-title">当前标的盘口 · ${esc(r.name)} ${esc(r.code)}</div>
+          <div class="rb-body">
+            <div>${[4, 3, 2, 1, 0].map((i) => obRow(r.asks[i], '卖' + (i + 1), 'ask')).join('')}</div>
+            <div class="rb-mid">现价 ${r.price.toFixed(2)} · 封单 <b>${seal}</b> · 委比 <b>${ratio}</b></div>
+            <div>${[0, 1, 2, 3, 4].map((i) => obRow(r.bids[i], '买' + (i + 1), 'bid')).join('')}</div>
+          </div>
+        </div>`;
+      } catch (e) { box.innerHTML = ''; }
+    };
+    window.__rankBook = renderBook;
+    const _rb = $('#rank-book');
+    if (_rb && _rb.dataset.code) renderBook(_rb.dataset.code);
     scheduleRank();
   }
 

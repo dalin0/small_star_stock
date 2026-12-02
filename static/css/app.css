@@ -804,3 +804,9 @@ body::before {
 .ob-vol { width:74px; text-align:right; color:#5b6472; }
 .ob-mid { text-align:center; font-size:11px; color:#8b94a6; padding:4px 0; border-top:1px dashed #eef1f5; border-bottom:1px dashed #eef1f5; margin:3px 0; }
 .ob-foot { font-size:11px; margin-top:6px; }
+
+/* 排行页迷你盘口 */
+.rank-book { margin: 10px 0; border:1px solid #e8edf3; border-radius:10px; padding:10px 12px; background:#fbfdff; }
+.rb-title { font-size:12px; color:#8b94a6; margin-bottom:6px; }
+.rb-body { max-width: 420px; font-size:12px; font-variant-numeric: tabular-nums; }
+.rb-mid { text-align:center; font-size:12px; color:#5b6472; padding:4px 0; border-top:1px dashed #eef1f5; border-bottom:1px dashed #eef1f5; margin:3px 0; }

@@ -641,6 +641,15 @@ def mytrade_style_set(body: dict):
     return {"ok": True}
 
 
+@app.get("/api/orderbook/one")
+def api_orderbook_one(code: str = ""):
+    code = (code or "").strip().upper()
+    if not code:
+        return {"item": None}
+    items = orderbook.fetch([code])
+    return {"item": items[0] if items else None}
+
+
 @app.get("/api/orderbook")
 def api_orderbook(scope: str = "yijiner", limit: int = 40):
     return {"scope": scope, "items": orderbook.snapshot(scope, limit),
