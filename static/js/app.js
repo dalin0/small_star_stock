@@ -81,6 +81,7 @@ const NAV = [
   { key: 'strategies', label: '策略', sub: '买入 / 卖出模板，可编辑、可新增' },
   { key: 'blacklist', label: '黑名单', sub: '这些股票不会被买入，也不会出现在选股池' },
   { key: 'zslt', label: '指数蓝图', sub: '全市场股票 / 板块 / 概念的加权与平权指数' },
+  { key: 'dkb', label: '多周期视图', sub: '单只股票的多周期数据表，支持导出' },
   { key: 'ticks', label: '实时行情', sub: '全市场逐笔快照，可按板块/市场筛选' },
   { key: 'orderbook', label: '五档盘口', sub: '一进二池的买卖五档、封单与委比' },
   { key: 'ladder', label: '涨停梯队', sub: '连板分组 + 板块涨停汇总' },
@@ -646,6 +647,16 @@ pages['ticks'] = async () => `
       <a class="btn btn-ghost" href="/ticks/" target="_blank">新窗口打开 ↗</a>
     </div>
     <iframe src="/ticks/" style="width:100%;height:calc(100vh - 170px);border:0;display:block"></iframe>
+  </div>`;
+
+pages['dkb'] = async () => `
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eef1f5">
+      <div><b>多周期股票数据视图</b>
+        <span class="muted" style="margin-left:8px;font-size:12px">数据由本机 StockDB（127.0.0.1:7899）提供</span></div>
+      <a class="btn btn-ghost" href="/dkb/" target="_blank">新窗口打开 ↗</a>
+    </div>
+    <iframe src="/dkb/" style="width:100%;height:calc(100vh - 170px);border:0;display:block"></iframe>
   </div>`;
 
 pages['zslt'] = async () => `

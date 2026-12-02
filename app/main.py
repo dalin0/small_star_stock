@@ -1009,6 +1009,10 @@ _TK = os.path.join(STATIC, "ticks")
 if os.path.isdir(_TK):
     app.mount("/ticks", StaticFiles(directory=_TK, html=True), name="ticks")
 
+_DKB = os.path.join(STATIC, "dkb")
+if os.path.isdir(_DKB):
+    app.mount("/dkb", StaticFiles(directory=_DKB, html=True), name="dkb")
+
 
 if __name__ == "__main__":
     import uvicorn
