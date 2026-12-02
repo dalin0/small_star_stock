@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A股全市场实时行情</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --border-subtle: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --up-color: #ef4444;       /* 现代明亮红 */
+            --down-color: #10b981;     /* 现代翡翠绿 */
+            --flat-color: #64748b;
+            --accent-color: #3b82f6;   /* 现代克莱因蓝 */
+            --accent-light: #eff6ff;
+            --hover-row-bg: #f8fafc;
+            --active-item-bg: #eff6ff;
+            --speed-bg: #fafafa;
+            --row-height: 38px;
+            --font-mono: "JetBrains Mono", "SF Mono", Consolas, "Roboto Mono", Menlo, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scrollbar-width: none !important; /* Firefox 隐藏滚动条 */
+            -ms-overflow-style: none !important; /* IE/Edge 隐藏滚动条 */
+        }
+
+        /* 全局彻底隐藏 Chrome/Edge/Safari Webkit 滚动条视觉轨道 (保留滚轮正常滑动) */
+        ::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 10px 12px;
+            font-size: 13px;
+            height: 100vh;
+            max-width: 1450px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 顶部导航面板 */
+        .header-panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .title-group h1 {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            letter-spacing: -0.2px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--down-color);
+            display: inline-block;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .status-badge {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            font-family: var(--font-mono);
+        }
+
+        .stats-summary {
+            display: flex;
+            gap: 14px;
+            font-size: 12px;
+            background: #f8fafc;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+        }
+
+        .stat-item span {
+            font-weight: 700;
+            font-family: var(--font-mono);
+        }
+
+        .stat-up { color: var(--up-color); }
+        .stat-down { color: var(--down-color); }
+        .stat-flat { color: var(--flat-color); }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-input {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: var(--text-primary);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+            width: 140px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+            width: 165px;
+        }
+
+        .btn {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
+        .btn-active {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #fff;
+            box-shadow: 0 1px 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-active:hover {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        /* 市场类型快捷分段栏 */
+        .market-bar {
+            padding: 7px 12px;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-shrink: 0;
+        }
+
+        .market-tabs {
+            display: flex;
+            background-color: #f1f5f9;
+            padding: 2.5px;
+            border-radius: 7px;
+            gap: 2px;
+        }
+
+        .mkt-tab {
+            padding: 3.5px 10px;
+            font-size: 11.5px;
+            font-weight: 500;
+            border-radius: 5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+
+        .mkt-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .mkt-tab.active {
+            background-color: #ffffff;
+            color: var(--accent-color);
+            font-weight: 700;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 主体布局：左侧板块 + 右侧表格 */
+        .main-layout {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* 左侧板块导航面板 */
+        .sidebar-panel {
+            width: 250px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #ffffff;
+        }
+
+        .sidebar-title {
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            min-height: 24px;
+        }
+
+        .active-bk-btn {
+            display: inline-flex;
+            align-items: center;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            padding: 2.5px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 1px 2px rgba(59, 130, 246, 0.08);
+        }
+
+        .active-bk-btn:hover {
+            background-color: #fee2e2;
+            border-color: #fca5a5;
+            color: #b91c1c;
+        }
+
+        .tag-close-x {
+            margin-left: 5px;
+            font-weight: bold;
+            font-size: 11px;
+            color: #ef4444;
+        }
+
+        /* 现代 iOS/macOS 胶囊分段控制器 */
+        .category-tabs {
+            display: flex;
+            background-color: #f1f5f9;
+            padding: 2.5px;
+            border-radius: 7px;
+            gap: 2px;
+            margin-bottom: 0;
+        }
+
+        .cat-tab {
+            flex: 1;
+            text-align: center;
+            padding: 4px 0;
+            font-size: 11.5px;
+            font-weight: 500;
+            border-radius: 5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+
+        .cat-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .cat-tab.active {
+            background-color: #ffffff;
+            color: var(--accent-color);
+            font-weight: 700;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .sidebar-footer {
+            padding: 8px 10px;
+            border-top: 1px solid var(--border-color);
+            background-color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .bk-search-box {
+            width: 100%;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: var(--text-primary);
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+            transition: all 0.15s ease;
+        }
+
+        .bk-search-box:focus {
+            background-color: #ffffff;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        }
+
+        .bk-list-container {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+            overflow-anchor: none;
+        }
+
+        .bk-item {
+            height: 34px;
+            padding: 0 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-subtle);
+            user-select: none;
+            transition: background-color 0.12s ease;
+        }
+
+        .bk-item:hover {
+            background-color: var(--hover-row-bg);
+        }
+
+        .bk-item.active {
+            background-color: var(--active-item-bg);
+            border-left: 3px solid var(--accent-color);
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .bk-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow: hidden;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .bk-name {
+            font-size: 12.5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: inherit;
+        }
+
+        .bk-count {
+            font-size: 11px;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            background-color: #f1f5f9;
+            padding: 1px 5px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .bk-pct {
+            font-size: 12px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            min-width: 58px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* 右侧表格面板 */
+        .content-panel {
+            flex: 1;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+        }
+
+        .table-scroll {
+            flex: 1;
+            overflow-x: hidden;
+            overflow-y: auto;
+            position: relative;
+            overflow-anchor: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+            table-layout: fixed;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: #f8fafc;
+            z-index: 10;
+            border-bottom: 1.5px solid var(--border-color);
+        }
+
+        th {
+            height: 36px;
+            padding: 0 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+            box-sizing: border-box;
+        }
+
+        th:hover {
+            color: var(--text-primary);
+            background-color: #f1f5f9;
+        }
+
+        th.sorted {
+            color: var(--accent-color);
+            background-color: #eff6ff;
+            font-weight: 700;
+        }
+
+        th .sort-icon {
+            display: inline-block;
+            font-size: 10px;
+            margin-left: 2px;
+            opacity: 0.85;
+        }
+
+        /* 严格统一的对齐规范 (12 列百分比响应式自适应，0 横向滚动条) */
+        /* 1. 代码/名称 -> 严格左对齐 */
+        th:nth-child(1), td:nth-child(1) { width: 8.0%; text-align: left; padding-left: 12px; } /* 代码 */
+        th:nth-child(2), td:nth-child(2) { width: 11.0%; text-align: left; }                     /* 名称 */
+        
+        /* 2. 基础行情数值列 -> 严格右对齐 */
+        th:nth-child(3), td:nth-child(3) { width: 8.0%; text-align: right; }                     /* 最新价 */
+        th:nth-child(4), td:nth-child(4) { width: 8.0%; text-align: right; }                     /* 涨跌幅 */
+        th:nth-child(5), td:nth-child(5) { width: 7.5%; text-align: right; }                     /* 涨跌额 */
+        th:nth-child(6), td:nth-child(6) { width: 9.5%; text-align: right; }                     /* 成交量 */
+        th:nth-child(7), td:nth-child(7) { width: 10.0%; text-align: right; }                    /* 成交额 */
+        th:nth-child(8), td:nth-child(8) { width: 7.0%; text-align: right; }                     /* 换手率 */
+        th:nth-child(9), td:nth-child(9) { width: 7.0%; text-align: right; }                     /* 振幅 */
+
+        /* 3. 多周期涨速列 -> 严格右对齐 */
+        th:nth-child(10), td:nth-child(10) { width: 8.0%; text-align: right; }                   /* 15s */
+        th:nth-child(11), td:nth-child(11) { width: 8.0%; text-align: right; }                   /* 30s */
+        th:nth-child(12), td:nth-child(12) { width: 8.0%; text-align: right; padding-right: 12px; } /* 1m */
+
+        /* 涨速列高质感背景轻量区分 */
+        th.speed-col, td.speed-col {
+            background-color: rgba(59, 130, 246, 0.02);
+            font-family: var(--font-mono);
+            font-weight: 700;
+        }
+
+        /* 占位行：彻底消除默认行高与边框 */
+        #tableSpacerTop, #tableSpacerBottom {
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        #tableSpacerTop td, #tableSpacerBottom td {
+            height: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            line-height: 0 !important;
+            font-size: 0 !important;
+        }
+
+        tr {
+            height: var(--row-height);
+        }
+
+        td {
+            height: var(--row-height);
+            padding: 0 8px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background-color: var(--hover-row-bg) !important;
+        }
+
+        td.col-code {
+            font-weight: 700;
+            color: #2563eb;
+            letter-spacing: 0.2px;
+        }
+
+        td.col-name {
+            font-family: var(--font-sans);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        td.col-time {
+            color: var(--text-muted);
+            font-size: 11.5px;
+        }
+
+        .up {
+            color: var(--up-color);
+            font-weight: 700;
+        }
+
+        .down {
+            color: var(--down-color);
+            font-weight: 700;
+        }
+
+        .flat {
+            color: var(--flat-color);
+        }
+
+        /* 现代平滑异动闪烁动画 */
+        @keyframes flashRedRow {
+            0% { background-color: rgba(239, 68, 68, 0.22); }
+            100% { background-color: transparent; }
+        }
+
+        @keyframes flashGreenRow {
+            0% { background-color: rgba(16, 185, 129, 0.22); }
+            100% { background-color: transparent; }
+        }
+
+        tr.flash-up td {
+            animation: flashRedRow 1.2s ease-out;
+        }
+
+        tr.flash-down td {
+            animation: flashGreenRow 1.2s ease-out;
+        }
+
+        /* 底部状态栏 */
+        .footer-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<script>((f,o,r)=>(window.fetch=(u,c)=>f(u instanceof Request?new Request(r(u.url),u):r(u),c),XMLHttpRequest.prototype.open=function(m,u,...a){return o.call(this,m,r(u),...a)}))(window.fetch,XMLHttpRequest.prototype.open,u=>(typeof u==='string'&&u.includes('127.0.0.1:7899/')&&!u.includes('json=1'))?u+(u.includes('?')?'&':'?')+'json=1':u);</script>
+
+<body>
+
+    <!-- 顶部状态与控制条 -->
+    <div class="header-panel">
+        <div class="title-group">
+            <h1><span class="status-dot" id="statusDot"></span> A股全市场实时ticks (<span id="headerTickTime" style="font-family: var(--font-mono); font-weight: 700;">--:--:--</span>)</h1>
+            <div class="status-badge" id="statusText">检测中...</div>
+        </div>
+
+        <div class="stats-summary" id="statsSummary">
+            <div class="stat-item">总计 <span id="totalCount">0</span></div>
+            <div class="stat-item">上涨 <span id="upCount" class="stat-up">0</span></div>
+            <div class="stat-item">平盘 <span id="flatCount" class="stat-flat">0</span></div>
+            <div class="stat-item">下跌 <span id="downCount" class="stat-down">0</span></div>
+            <div class="stat-item" style="border-left: 1px solid #cbd5e1; padding-left: 10px; margin-left: 2px;">平均涨幅 <span id="mktAvgPct" class="stat-flat">-</span></div>
+            <div class="stat-item">中位涨幅 <span id="mktMedianPct" class="stat-flat">-</span></div>
+            <div class="stat-item" style="border-left: 1px solid #cbd5e1; padding-left: 10px; margin-left: 2px;">30s涨速 <span id="mktSpeed30s" class="stat-flat">-</span></div>
+            <div class="stat-item">1分涨速 <span id="mktSpeed1m" class="stat-flat">-</span></div>
+        </div>
+
+        <div class="control-group">
+            <input type="text" id="searchInput" class="search-input" placeholder="输入代码或名称...">
+            <button class="btn" id="btnToggleAuto">暂停</button>
+            <button class="btn" id="btnManualRefresh">刷新</button>
+        </div>
+    </div>
+
+    <!-- 主体左右分栏 -->
+    <div class="main-layout">
+        <!-- 左侧板块导航 -->
+        <div class="sidebar-panel">
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <div id="bkDefaultTitle" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                        <span>板块导航</span>
+                        <span id="bkTotalCount" style="font-size: 11px; color: var(--text-muted); font-weight: 500;">加载中...</span>
+                    </div>
+                    <div id="bkActiveTagContainer" style="display: none; align-items: center; justify-content: space-between; width: 100%;">
+                        <button class="active-bk-btn" id="btnActiveBkTag" title="点击取消板块筛选并显示全部">
+                            <span id="tagBkName">-</span> (<span id="tagBkCount">0</span>) <span class="tag-close-x">✕</span>
+                        </button>
+                        <span style="font-size: 11px; color: var(--accent-color); font-weight: 600; cursor: pointer;" id="btnResetBk">全部</span>
+                    </div>
+                </div>
+                <!-- 板块分类 Tabs (胶囊分段器) -->
+                <div class="category-tabs" id="categoryTabs">
+                    <div class="cat-tab active" data-cat="申万一级">申万1</div>
+                    <div class="cat-tab" data-cat="申万二级">申万2</div>
+                    <div class="cat-tab" data-cat="申万三级">申万3</div>
+                    <div class="cat-tab" data-cat="概念">概念</div>
+                </div>
+            </div>
+
+            <!-- 板块列表容器 -->
+            <div class="bk-list-container" id="bkListContainer">
+                <div id="bkSpacerTop" style="height: 0px;"></div>
+                <div id="bkPoolContainer"></div>
+                <div id="bkSpacerBottom" style="height: 0px;"></div>
+            </div>
+
+            <!-- 板块底部搜索栏 -->
+            <div class="sidebar-footer">
+                <input type="text" id="bkSearchInput" class="bk-search-box" placeholder="搜索板块...">
+            </div>
+        </div>
+
+        <!-- 右侧行情列表 -->
+        <div class="content-panel">
+            <!-- 市场类型快捷分段栏 -->
+            <div class="market-bar">
+                <div class="market-tabs" id="marketTabs">
+                    <div class="mkt-tab active" data-mkt="all">全部</div>
+                    <div class="mkt-tab" data-mkt="main">主板</div>
+                    <div class="mkt-tab" data-mkt="cyb">创业板</div>
+                    <div class="mkt-tab" data-mkt="kcb">科创板</div>
+                    <div class="mkt-tab" data-mkt="etf">ETF</div>
+                </div>
+                <div class="market-tabs" style="color: #833232;margin-left: 150px;font-weight: 700;padding: 3px 20px;">仅展示last.js数据，界面可按需改造。 </div>
+            </div>
+
+            <div class="table-scroll" id="tableScrollContainer">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-key="code">代码 <span class="sort-icon"></span></th>
+                            <th data-key="name">名称 <span class="sort-icon"></span></th>
+                            <th data-key="price">最新价 <span class="sort-icon"></span></th>
+                            <th data-key="pctChg">涨跌幅 <span class="sort-icon"></span></th>
+                            <th data-key="chg">涨跌额 <span class="sort-icon"></span></th>
+                            <th data-key="volume">成交量(手) <span class="sort-icon"></span></th>
+                            <th data-key="amount">成交额 <span class="sort-icon"></span></th>
+                            <th data-key="turnover">换手率 <span class="sort-icon"></span></th>
+                            <th data-key="amplitude">振幅 <span class="sort-icon"></span></th>
+                            <th class="speed-col" data-key="speed_15s" title="5个Tick(15秒)前对比">15秒涨速 <span class="sort-icon"></span></th>
+                            <th class="speed-col" data-key="speed_30s" title="10个Tick(30秒)前对比">30秒涨速 <span class="sort-icon"></span></th>
+                            <th class="speed-col" data-key="speed_1m" title="20个Tick(1分钟)前对比">1分涨速 <span class="sort-icon"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr id="tableSpacerTop" style="height: 0px;"><td colspan="12" style="padding:0;border:0;"></td></tr>
+                        <!-- 45 个静态常驻 DOM 节点池 (永远不销毁重建) -->
+                        <tr id="tableSpacerBottom" style="height: 0px;"><td colspan="12" style="padding:0;border:0;"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 底部极简状态统计栏 -->
+            <div class="footer-status-bar">
+                <div>
+                    当前展示: <span id="visibleRange" style="font-family: var(--font-mono); font-weight: 600;">0-0</span> / 筛选: <span id="filteredCount" style="font-family: var(--font-mono); font-weight: 600;">0</span> 条 / 全市场: <span id="totalStocksCount" style="font-family: var(--font-mono); font-weight: 600;">0</span> 条
+                    <span id="filterDesc" style="margin-left: 8px; color: var(--accent-color); font-weight: 600;"></span>
+                </div>
+                <div style="color: var(--text-muted);">
+                    <span>⚡ 节点池复用架构 (0 DOM 销毁)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 离线本地板块数据备选 -->
+    <script src="bk_data.js"></script>
+
+    <script>
+        // 常量配置
+        const ROW_HEIGHT = 38;          // 股票表格每行固定高度 (px)
+        const BK_ROW_HEIGHT = 34;       // 左侧板块列表每行固定高度 (px)
+        const TABLE_POOL_SIZE = 45;     // 右侧表格常驻 DOM 节点数
+        const BK_POOL_SIZE = 30;        // 左侧板块常驻 DOM 节点数
+        const MAX_HISTORY_TICKS = 20;   // 历史 Tick 缓存深度 (覆盖1分钟)
+        const REFRESH_INTERVAL_MS = 3000;
+
+        // ----------------- 1. 板块数据与股票名称映射 -----------------
+        let allBlockList = [];
+        let filteredBlockList = [];
+        let currentBkCategory = '申万一级';
+        let selectedBlock = null;
+        let selectedSymbolsSet = null;
+        let lastBkAvgCalcTime = 0; // 记录上次板块平均涨幅计算时间戳 (6秒1次)
+        const stockNameMap = new Map(); // code -> name 映射表
+        let currentMarketFilter = 'all'; // 当前市场/板块类型快捷过滤器
+
+        function matchMarketType(code, mkt) {
+            if (!mkt || mkt === 'all') return true;
+            if (mkt === 'main') return code.startsWith('60') || code.startsWith('00');
+            if (mkt === 'cyb') return code.startsWith('30');
+            if (mkt === 'kcb') return code.startsWith('68');
+            if (mkt === 'etf') return code.startsWith('15') || code.startsWith('16') || code.startsWith('51') || code.startsWith('56') || code.startsWith('58');
+            return true;
+        }
+
+        // ----------------- 2. 股票数据池与历史 -----------------
+        let stockItemPool = [];         // 预分配的 8000 个股票对象池，生命周期中只创建一次，原地更新属性，0 GC
+        let rawTicks = [];              // 行情首次返回前保持为空，避免板块数据先加载时访问未声明变量
+        let filteredIndices = [];       // 满足筛选条件的索引数组
+        const allPctBuffer = new Float64Array(10000); // 预分配涨跌幅内存缓冲，用于 0 GC 快速计算中位涨幅
+        
+        const tickHistoryMap = new Map(); // code -> Float64Array (环形历史价格)
+        const changedFlashMap = new Map(); // code -> 'flash-up' | 'flash-down'
+
+        // 默认排序字段：涨跌幅 降序 (打开第一眼即为当日领涨榜)
+        let sortKey = 'pctChg'; 
+        let sortOrder = 'desc'; 
+
+        // 刷新控制
+        let isAutoRefresh = true;
+        let isFetching = false;
+        let refreshTimer = null;
+
+        // ----------------- 3. DOM 节点池初始化 (只创建一次，永不销毁) -----------------
+        const tableRowPool = [];
+        const tbody = document.getElementById('tableBody');
+        const tableSpacerTop = document.getElementById('tableSpacerTop');
+        const tableSpacerBottom = document.getElementById('tableSpacerBottom');
+
+        for (let i = 0; i < TABLE_POOL_SIZE; i++) {
+            const tr = document.createElement('tr');
+            tr.style.display = 'none';
+            // 12 个 td (包含名称列)
+            for (let c = 0; c < 12; c++) {
+                const td = document.createElement('td');
+                if (c === 0) td.className = 'col-code';
+                else if (c === 1) td.className = 'col-name';
+                else if (c === 9 || c === 10 || c === 11) td.className = 'speed-col';
+                tr.appendChild(td);
+            }
+            tbody.insertBefore(tr, tableSpacerBottom);
+            tableRowPool.push(tr);
+        }
+
+        const bkItemPool = [];
+        const bkPoolContainer = document.getElementById('bkPoolContainer');
+        for (let i = 0; i < BK_POOL_SIZE; i++) {
+            const div = document.createElement('div');
+            div.className = 'bk-item';
+            div.style.display = 'none';
+            div.innerHTML = `
+                <div class="bk-left">
+                    <span class="bk-name"></span>
+                    <span class="bk-count"></span>
+                </div>
+                <span class="bk-pct"></span>
+            `;
+            bkPoolContainer.appendChild(div);
+            bkItemPool.push(div);
+        }
+
+        // ----------------- 4. 极速数值格式化 -----------------
+        function formatTime(str) {
+            if (!str || str.length < 14) return str || '-';
+            return str.substring(8, 10) + ':' + str.substring(10, 12) + ':' + str.substring(12, 14);
+        }
+
+        function formatSpeed(num) {
+            if (!num || isNaN(num)) return '-';
+            const pct = (num * 100).toFixed(2);
+            return (num > 0 ? '+' : '') + pct + '%';
+        }
+
+        function formatAmount(num) {
+            if (!num || isNaN(num)) return '-';
+            if (num >= 100000000) return (num / 100000000).toFixed(2) + ' 亿';
+            if (num >= 10000) return (num / 10000).toFixed(2) + ' 万';
+            return num.toLocaleString();
+        }
+
+        function formatVol(num) {
+            if (!num || isNaN(num)) return '-';
+            if (num >= 10000) return (num / 10000).toFixed(2) + ' 万';
+            return num.toLocaleString();
+        }
+
+        function getColorClass(num) {
+            if (!num || isNaN(num) || num === 0) return 'flat';
+            return num > 0 ? 'up' : 'down';
+        }
+
+        // ----------------- 5. 右侧股票表格：原地更新 DOM (0 innerHTML) -----------------
+        const tableContainer = document.getElementById('tableScrollContainer');
+        let tableScrollRaf = null;
+
+        tableContainer.addEventListener('scroll', () => {
+            if (tableScrollRaf) return;
+            tableScrollRaf = requestAnimationFrame(() => {
+                renderDOMPoolTable();
+                tableScrollRaf = null;
+            });
+        }, { passive: true });
+
+        function renderDOMPoolTable() {
+            const total = filteredIndices.length;
+            document.getElementById('filteredCount').innerText = total;
+
+            if (total === 0) {
+                tableSpacerTop.style.height = '0px';
+                tableSpacerBottom.style.height = '0px';
+                tableRowPool.forEach(tr => tr.style.display = 'none');
+                document.getElementById('visibleRange').innerText = '0-0';
+                return;
+            }
+
+            const scrollTop = tableContainer.scrollTop;
+            let startIndex = Math.max(0, Math.min(total - 1, Math.floor(scrollTop / ROW_HEIGHT)));
+            let endIndex = Math.min(total, startIndex + TABLE_POOL_SIZE);
+
+            document.getElementById('visibleRange').innerText = `${startIndex + 1}-${endIndex}`;
+
+            const topSpacerHeight = startIndex * ROW_HEIGHT;
+            const bottomSpacerHeight = Math.max(0, (total - endIndex) * ROW_HEIGHT);
+
+            if (topSpacerHeight > 0) {
+                tableSpacerTop.style.display = '';
+                tableSpacerTop.style.height = `${topSpacerHeight}px`;
+            } else {
+                tableSpacerTop.style.display = 'none';
+            }
+
+            if (bottomSpacerHeight > 0) {
+                tableSpacerBottom.style.display = '';
+                tableSpacerBottom.style.height = `${bottomSpacerHeight}px`;
+            } else {
+                tableSpacerBottom.style.display = 'none';
+            }
+
+            const renderCount = endIndex - startIndex;
+
+            // 原地修改已有的 45 个 tr 节点，0 DOM 销毁
+            for (let i = 0; i < TABLE_POOL_SIZE; i++) {
+                const tr = tableRowPool[i];
+                if (i >= renderCount) {
+                    tr.style.display = 'none';
+                    continue;
+                }
+
+                tr.style.display = '';
+                const itemIndex = filteredIndices[startIndex + i];
+                const item = stockItemPool[itemIndex];
+                const cells = tr.children;
+
+                // 设置行异动闪烁 class
+                const flashCls = changedFlashMap.get(item.code) || '';
+                tr.className = flashCls;
+
+                const priceCls = getColorClass(item.pctChg);
+                const speed15sCls = getColorClass(item.speed_15s);
+                const speed30sCls = getColorClass(item.speed_30s);
+                const speed1mCls = getColorClass(item.speed_1m);
+
+                // 纯 textContent 原地赋值，严格按列对齐
+                cells[0].textContent = item.code;
+                cells[1].textContent = item.name || '-';
+                cells[2].textContent = item.priceStr;
+                cells[2].className = priceCls;
+
+                cells[3].textContent = item.pctChgStr;
+                cells[3].className = priceCls;
+
+                cells[4].textContent = item.chgStr;
+                cells[4].className = priceCls;
+
+                cells[5].textContent = formatVol(item.volume);
+                cells[6].textContent = formatAmount(item.amount);
+                cells[7].textContent = item.turnoverStr;
+                cells[8].textContent = item.amplitudeStr;
+
+                cells[9].textContent = formatSpeed(item.speed_15s);
+                cells[9].className = `speed-col ${speed15sCls}`;
+
+                cells[10].textContent = formatSpeed(item.speed_30s);
+                cells[10].className = `speed-col ${speed30sCls}`;
+
+                cells[11].textContent = formatSpeed(item.speed_1m);
+                cells[11].className = `speed-col ${speed1mCls}`;
+            }
+        }
+
+        // ----------------- 6. 数据入库：原地属性修改 (0 内存分配) -----------------
+        function processIncomingTicks(newTicks) {
+            rawTicks = newTicks;
+            changedFlashMap.clear();
+
+            const count = newTicks.length;
+            while (stockItemPool.length < count) {
+                stockItemPool.push({});
+            }
+
+            let up = 0, down = 0, flat = 0;
+            let sumSpeed30s = 0, sumSpeed1m = 0, validSpeedCount = 0;
+            let sumPct = 0, validPctCount = 0;
+
+            for (let i = 0; i < count; i++) {
+                const row = newTicks[i];
+                const item = stockItemPool[i];
+
+                // [0时间, 1code, 2价格, 3涨跌幅, 4涨跌额, 5成交量, 6成交额, 7换手率, 8振幅]
+                const code = row[1] || '';
+                const price = row[2] ? parseFloat(row[2]) : NaN;
+                const pctChg = row[3] ? parseFloat(row[3]) : 0;
+                const chg = row[4] ? parseFloat(row[4]) : 0;
+                const volume = row[5] ? parseFloat(row[5]) : 0;
+                const amount = row[6] ? parseFloat(row[6]) : 0;
+                const turnover = row[7] ? parseFloat(row[7]) : 0;
+                const amplitude = row[8] ? parseFloat(row[8]) : 0;
+
+                if (pctChg > 0) up++;
+                else if (pctChg < 0) down++;
+                else flat++;
+
+                if (!isNaN(pctChg) && !isNaN(price) && price > 0) {
+                    sumPct += pctChg;
+                    allPctBuffer[validPctCount++] = pctChg;
+                }
+
+                // 历史 Tick 队列
+                let history = tickHistoryMap.get(code);
+                if (!history) {
+                    history = [];
+                    tickHistoryMap.set(code, history);
+                }
+
+                // 异动闪烁比对
+                if (history.length > 0 && !isNaN(price)) {
+                    const lastP = history[history.length - 1];
+                    if (price > lastP) changedFlashMap.set(code, 'flash-up');
+                    else if (price < lastP) changedFlashMap.set(code, 'flash-down');
+                }
+
+                // 压入历史价格
+                if (!isNaN(price)) {
+                    history.push(price);
+                    if (history.length > MAX_HISTORY_TICKS) history.shift();
+                }
+
+                // 计算各周期涨速 (15秒、30秒、1分钟)
+                const len = history.length;
+                let speed_15s = 0, speed_30s = 0, speed_1m = 0;
+                if (!isNaN(price) && len >= 2) {
+                    const p5 = len >= 6 ? history[len - 6] : history[0];
+                    if (p5 > 0) speed_15s = (price - p5) / p5;
+
+                    const p10 = len >= 11 ? history[len - 11] : history[0];
+                    if (p10 > 0) speed_30s = (price - p10) / p10;
+
+                    const p20 = history[0];
+                    if (p20 > 0) speed_1m = (price - p20) / p20;
+                }
+
+                if (!isNaN(price) && price > 0) {
+                    sumSpeed30s += speed_30s;
+                    sumSpeed1m += speed_1m;
+                    validSpeedCount++;
+                }
+
+                // 原地覆写已有对象属性，0 对象创建
+                item.index = i;
+                item.code = code;
+                item.name = stockNameMap.get(code) || item.name || '';
+                item.price = price;
+                item.priceStr = !isNaN(price) ? price.toFixed(2) : '-';
+                item.pctChg = pctChg;
+                item.pctChgStr = !isNaN(pctChg) ? (pctChg > 0 ? '+' : '') + (pctChg * 100).toFixed(2) + '%' : '-';
+                item.chg = chg;
+                item.chgStr = !isNaN(chg) ? (chg > 0 ? '+' : '') + chg.toFixed(2) : '-';
+                item.volume = volume;
+                item.amount = amount;
+                item.turnover = turnover;
+                item.turnoverStr = turnover ? (turnover * 100).toFixed(2) + '%' : '-';
+                item.amplitude = amplitude;
+                item.amplitudeStr = amplitude ? (amplitude * 100).toFixed(2) + '%' : '-';
+                item.time = row[0] || '';
+                item.timeStr = formatTime(row[0]);
+                item.speed_15s = speed_15s;
+                item.speed_30s = speed_30s;
+                item.speed_1m = speed_1m;
+            }
+
+            document.getElementById('totalCount').innerText = count;
+            document.getElementById('totalStocksCount').innerText = count;
+            document.getElementById('upCount').innerText = up;
+            document.getElementById('flatCount').innerText = flat;
+            document.getElementById('downCount').innerText = down;
+
+            // 全市场 平均涨幅 与 中位涨幅
+            const avgPct = validPctCount > 0 ? (sumPct / validPctCount) : 0;
+            let medianPct = 0;
+            if (validPctCount > 0) {
+                const sortedPcts = allPctBuffer.subarray(0, validPctCount).sort();
+                const mid = Math.floor(validPctCount / 2);
+                medianPct = (validPctCount % 2 !== 0) ? sortedPcts[mid] : (sortedPcts[mid - 1] + sortedPcts[mid]) / 2;
+            }
+
+            const elAvgPct = document.getElementById('mktAvgPct');
+            if (elAvgPct) {
+                elAvgPct.innerText = !isNaN(avgPct) ? (avgPct > 0 ? '+' : '') + (avgPct * 100).toFixed(2) + '%' : '-';
+                elAvgPct.className = `stat-${getColorClass(avgPct)}`;
+            }
+
+            const elMedianPct = document.getElementById('mktMedianPct');
+            if (elMedianPct) {
+                elMedianPct.innerText = !isNaN(medianPct) ? (medianPct > 0 ? '+' : '') + (medianPct * 100).toFixed(2) + '%' : '-';
+                elMedianPct.className = `stat-${getColorClass(medianPct)}`;
+            }
+
+            // 全市场 30s 与 1分 平均涨速
+            const avgSpeed30s = validSpeedCount > 0 ? (sumSpeed30s / validSpeedCount) : 0;
+            const avgSpeed1m = validSpeedCount > 0 ? (sumSpeed1m / validSpeedCount) : 0;
+
+            const elSpeed30s = document.getElementById('mktSpeed30s');
+            if (elSpeed30s) {
+                elSpeed30s.innerText = formatSpeed(avgSpeed30s);
+                elSpeed30s.className = `stat-${getColorClass(avgSpeed30s)}`;
+            }
+
+            const elSpeed1m = document.getElementById('mktSpeed1m');
+            if (elSpeed1m) {
+                elSpeed1m.innerText = formatSpeed(avgSpeed1m);
+                elSpeed1m.className = `stat-${getColorClass(avgSpeed1m)}`;
+            }
+
+            // 更新顶部大标题中的实时 Tick 时间戳
+            if (count > 0 && newTicks[0][0]) {
+                const timeEl = document.getElementById('headerTickTime');
+                if (timeEl) timeEl.innerText = formatTime(newTicks[0][0]);
+            }
+
+            // 板块平均涨幅：6 秒计算一次
+            const nowTime = Date.now();
+            if (nowTime - lastBkAvgCalcTime >= 6000 || lastBkAvgCalcTime === 0) {
+                lastBkAvgCalcTime = nowTime;
+                updateBlockAvgPct();
+            }
+
+            applyFilterAndSort();
+        }
+
+        // ----------------- 7. 纯索引极速过滤与排序 -----------------
+        function applyFilterAndSort() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const count = rawTicks.length;
+
+            filteredIndices = [];
+            for (let i = 0; i < count; i++) {
+                const item = stockItemPool[i];
+                if (selectedSymbolsSet && !selectedSymbolsSet.has(item.code)) continue;
+                if (!matchMarketType(item.code, currentMarketFilter)) continue;
+                if (query && !item.code.toLowerCase().includes(query) && (!item.name || !item.name.toLowerCase().includes(query))) continue;
+                filteredIndices.push(i);
+            }
+
+            if (sortKey) {
+                const key = sortKey;
+                const isAsc = (sortOrder === 'asc');
+
+                if (key === 'code' || key === 'name' || key === 'time') {
+                    filteredIndices.sort((idxA, idxB) => {
+                        const a = stockItemPool[idxA][key] || '';
+                        const b = stockItemPool[idxB][key] || '';
+                        return isAsc ? a.localeCompare(b, 'zh') : b.localeCompare(a, 'zh');
+                    });
+                } else {
+                    filteredIndices.sort((idxA, idxB) => {
+                        const a = stockItemPool[idxA][key] || 0;
+                        const b = stockItemPool[idxB][key] || 0;
+                        return isAsc ? a - b : b - a;
+                    });
+                }
+            }
+
+            renderDOMPoolTable();
+        }
+
+        // ----------------- 8. 股票代码与名称映射初始化 -----------------
+        async function initStockNameData() {
+            let rawData = null;
+            const urls = [
+                'http://127.0.0.1:7899/?cmd=get&t=%E6%97%A5k&k1=all:&k2=key:20260824&ap=get.code,name',
+                '/?cmd=get&t=%E6%97%A5k&k1=all:&k2=key:20260930&ap=get.code,name'
+            ];
+
+            for (const url of urls) {
+                try {
+                    const res = await fetch(url, { method: 'GET', cache: 'default' });
+                    if (res.ok) {
+                        rawData = await res.json();
+                        break;
+                    }
+                } catch (_) {}
+            }
+
+            if (rawData && Array.isArray(rawData)) {
+                for (let i = 0; i < rawData.length; i++) {
+                    const item = rawData[i];
+                    if (item && item[1] && Array.isArray(item[1])) {
+                        const code = item[1][0];
+                        const name = item[1][1];
+                        if (code && name) {
+                            stockNameMap.set(String(code).padStart(6, '0'), name);
+                        }
+                    }
+                }
+                for (let i = 0; i < stockItemPool.length; i++) {
+                    const item = stockItemPool[i];
+                    if (item.code) {
+                        item.name = stockNameMap.get(item.code) || item.name || '';
+                    }
+                }
+                renderDOMPoolTable();
+            }
+        }
+
+        // ----------------- 9. 左侧板块数据与 DOM 原地复用 -----------------
+        async function initBlockData() {
+            let rawData = null;
+            const blockUrls = [
+                'http://127.0.0.1:7899/?cmd=get&t=%E6%9D%BF%E5%9D%97*',
+                '/?cmd=get&t=%E6%9D%BF%E5%9D%97*',
+            ];
+
+            for (const url of blockUrls) {
+                try {
+                    const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                    if (res.ok) {
+                        rawData = await res.json();
+                        break;
+                    }
+                } catch (_) {}
+            }
+
+            if (!rawData && window.bk_data && Array.isArray(window.bk_data)) {
+                rawData = window.bk_data;
+            }
+
+            if (rawData && Array.isArray(rawData)) {
+                allBlockList = [];
+                for (let i = 0; i < rawData.length; i++) {
+                    const item = rawData[i];
+                    if (!item || !item[1]) continue;
+                    const info = item[1];
+                    const symbolsArr = Array.isArray(info.symbols) ? info.symbols : [];
+                    allBlockList.push({
+                        code: info.code || '',
+                        name: info.name || '',
+                        category: info.category || '其它',
+                        symbols: new Set(symbolsArr),
+                        symbolsCount: symbolsArr.length,
+                        avgPctChg: 0,
+                        avgPctStr: '-'
+                    });
+                }
+                document.getElementById('bkTotalCount').innerText = `共 ${allBlockList.length} 个板块`;
+                updateBlockAvgPct();
+            }
+        }
+
+        // 计算所有板块旗下成分股的平均涨跌幅
+        function updateBlockAvgPct() {
+            if (!allBlockList.length || typeof rawTicks === 'undefined' || !rawTicks.length) return;
+
+            const stockPctMap = new Map();
+            const count = rawTicks.length;
+            for (let i = 0; i < count; i++) {
+                stockPctMap.set(stockItemPool[i].code, stockItemPool[i].pctChg);
+            }
+
+            for (let i = 0; i < allBlockList.length; i++) {
+                const bk = allBlockList[i];
+                let sumPct = 0;
+                let matched = 0;
+
+                for (const code of bk.symbols) {
+                    const pct = stockPctMap.get(code);
+                    if (pct !== undefined && !isNaN(pct)) {
+                        sumPct += pct;
+                        matched++;
+                    }
+                }
+
+                bk.avgPctChg = matched > 0 ? (sumPct / matched) : 0;
+                bk.avgPctStr = matched > 0 ? (bk.avgPctChg > 0 ? '+' : '') + (bk.avgPctChg * 100).toFixed(2) + '%' : '-';
+            }
+
+            applyBlockFilter();
+        }
+
+        function applyBlockFilter() {
+            const query = document.getElementById('bkSearchInput').value.trim().toLowerCase();
+            filteredBlockList = allBlockList.filter(item => {
+                if (item.category !== currentBkCategory) return false;
+                if (query && !item.name.toLowerCase().includes(query) && !item.code.toLowerCase().includes(query)) {
+                    return false;
+                }
+                return true;
+            });
+
+            filteredBlockList.sort((a, b) => (b.avgPctChg || 0) - (a.avgPctChg || 0));
+            renderDOMPoolBlockList();
+        }
+
+        const bkContainer = document.getElementById('bkListContainer');
+        let bkScrollRaf = null;
+
+        bkContainer.addEventListener('scroll', () => {
+            if (bkScrollRaf) return;
+            bkScrollRaf = requestAnimationFrame(() => {
+                renderDOMPoolBlockList();
+                bkScrollRaf = null;
+            });
+        }, { passive: true });
+
+        function renderDOMPoolBlockList() {
+            const total = filteredBlockList.length;
+            const topSpacer = document.getElementById('bkSpacerTop');
+            const bottomSpacer = document.getElementById('bkSpacerBottom');
+
+            if (total === 0) {
+                topSpacer.style.height = '0px';
+                bottomSpacer.style.height = '0px';
+                bkItemPool.forEach(div => div.style.display = 'none');
+                return;
+            }
+
+            const scrollTop = bkContainer.scrollTop;
+            let startIndex = Math.max(0, Math.min(total - 1, Math.floor(scrollTop / BK_ROW_HEIGHT)));
+            let endIndex = Math.min(total, startIndex + BK_POOL_SIZE);
+
+            topSpacer.style.height = `${startIndex * BK_ROW_HEIGHT}px`;
+            bottomSpacer.style.height = `${Math.max(0, (total - endIndex) * BK_ROW_HEIGHT)}px`;
+
+            const renderCount = endIndex - startIndex;
+
+            // 原地修改已有的 30 个 div 节点，0 innerHTML
+            for (let i = 0; i < BK_POOL_SIZE; i++) {
+                const div = bkItemPool[i];
+                if (i >= renderCount) {
+                    div.style.display = 'none';
+                    continue;
+                }
+
+                div.style.display = 'flex';
+                const actualIndex = startIndex + i;
+                const bk = filteredBlockList[actualIndex];
+                const isSelected = selectedBlock && selectedBlock.code === bk.code;
+
+                div.className = isSelected ? 'bk-item active' : 'bk-item';
+                div.setAttribute('data-index', actualIndex);
+                div.title = `${bk.name} (${bk.symbolsCount}只) ${bk.avgPctStr || '-'}`;
+
+                const bkLeft = div.children[0];
+                bkLeft.children[0].textContent = bk.name;
+                bkLeft.children[1].textContent = bk.symbolsCount;
+
+                const pctEl = div.children[1];
+                pctEl.textContent = bk.avgPctStr || '-';
+                pctEl.className = `bk-pct ${getColorClass(bk.avgPctChg)}`;
+            }
+        }
+
+        // 单事件委托
+        document.getElementById('bkListContainer').addEventListener('click', (e) => {
+            const itemEl = e.target.closest('.bk-item');
+            if (!itemEl) return;
+            const idx = parseInt(itemEl.getAttribute('data-index'), 10);
+            const bk = filteredBlockList[idx];
+            if (!bk) return;
+
+            if (selectedBlock && selectedBlock.code === bk.code) {
+                clearSelectedBlock();
+            } else {
+                selectedBlock = bk;
+                selectedSymbolsSet = bk.symbols;
+                document.getElementById('bkDefaultTitle').style.display = 'none';
+                document.getElementById('bkActiveTagContainer').style.display = 'flex';
+                document.getElementById('tagBkName').innerText = bk.name;
+                document.getElementById('tagBkCount').innerText = `${bk.symbolsCount}只`;
+                document.getElementById('filterDesc').innerText = `[板块: ${bk.name}]`;
+                renderDOMPoolBlockList();
+                tableContainer.scrollTop = 0;
+                applyFilterAndSort();
+            }
+        });
+
+        function clearSelectedBlock() {
+            selectedBlock = null;
+            selectedSymbolsSet = null;
+            document.getElementById('bkDefaultTitle').style.display = 'flex';
+            document.getElementById('bkActiveTagContainer').style.display = 'none';
+            document.getElementById('filterDesc').innerText = '';
+            renderDOMPoolBlockList();
+            applyFilterAndSort();
+        }
+
+        document.getElementById('btnActiveBkTag').addEventListener('click', clearSelectedBlock);
+        const btnResetBk = document.getElementById('btnResetBk');
+        if (btnResetBk) btnResetBk.addEventListener('click', clearSelectedBlock);
+
+        // 板块分类 Tabs
+        document.querySelectorAll('.cat-tab').forEach(tab => {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentBkCategory = this.getAttribute('data-cat');
+                applyBlockFilter();
+            });
+        });
+
+        // 市场/板块类型 Tabs (主板60/00, 创业板, 科创板, 北交所, ETF)
+        document.querySelectorAll('.mkt-tab').forEach(tab => {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.mkt-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentMarketFilter = this.getAttribute('data-mkt');
+                tableContainer.scrollTop = 0;
+                applyFilterAndSort();
+            });
+        });
+
+        // 板块搜索防抖
+        let bkSearchTimer = null;
+        document.getElementById('bkSearchInput').addEventListener('input', () => {
+            clearTimeout(bkSearchTimer);
+            bkSearchTimer = setTimeout(applyBlockFilter, 120);
+        });
+
+        // 股票代码搜索防抖
+        let searchTimer = null;
+        document.getElementById('searchInput').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                tableContainer.scrollTop = 0;
+                applyFilterAndSort();
+            }, 120);
+        });
+
+        // ----------------- 10. 表头点击排序 -----------------
+        document.querySelectorAll('th[data-key]').forEach(th => {
+            th.addEventListener('click', function () {
+                const key = this.getAttribute('data-key');
+                if (sortKey === key) {
+                    sortOrder = (sortOrder === 'desc') ? 'asc' : 'desc';
+                } else {
+                    sortKey = key;
+                    sortOrder = (key === 'code' || key === 'name' || key === 'time') ? 'asc' : 'desc';
+                }
+
+                document.querySelectorAll('th').forEach(h => {
+                    h.classList.remove('sorted');
+                    const icon = h.querySelector('.sort-icon');
+                    if (icon) icon.innerText = '';
+                });
+
+                this.classList.add('sorted');
+                const icon = this.querySelector('.sort-icon');
+                if (icon) icon.innerText = (sortOrder === 'asc' ? '▲' : '▼');
+
+                applyFilterAndSort();
+            });
+        });
+
+        const defaultTh = document.querySelector(`th[data-key="${sortKey}"]`);
+        if (defaultTh) {
+            defaultTh.classList.add('sorted');
+            defaultTh.querySelector('.sort-icon').innerText = (sortOrder === 'asc' ? '▲' : '▼');
+        }
+
+        // ----------------- 11. 交易时段检测与自适应轮询 -----------------
+        function isTradingTime() {
+            const now = new Date();
+            const day = now.getDay();
+            if (day === 0 || day === 6) return false; // 周末休市
+
+            const timeVal = now.getHours() * 10000 + now.getMinutes() * 100 + now.getSeconds();
+            // 上午 09:30:00 - 11:30:05 / 下午 13:00:00 - 15:00:05
+            const isMorning = (timeVal >= 93000 && timeVal <= 113005);
+            const isAfternoon = (timeVal >= 130000 && timeVal <= 150005);
+            return isMorning || isAfternoon;
+        }
+
+        function fetchTicksJsonp() {
+            if (isFetching) return;
+            isFetching = true;
+
+            const oldScript = document.getElementById('jsonp-ticker-script');
+            if (oldScript) oldScript.remove();
+
+            const script = document.createElement('script');
+            script.id = 'jsonp-ticker-script';
+            script.src = `../last.js?_t=${Date.now()}`;
+
+            script.onload = function () {
+                isFetching = false;
+                if (window.ticks && Array.isArray(window.ticks)) {
+                    processIncomingTicks(window.ticks);
+                    const inTrading = isTradingTime();
+                    const statusTextEl = document.getElementById('statusText');
+                    const statusDotEl = document.getElementById('statusDot');
+
+                    if (inTrading) {
+                        statusTextEl.innerText = '盘中实时';
+                        statusDotEl.style.backgroundColor = '#10b981';
+                    } else {
+                        statusTextEl.innerText = '休市中';
+                        statusDotEl.style.backgroundColor = '#94a3b8';
+                    }
+                }
+                script.remove();
+                if (isAutoRefresh) {
+                    // 交易时段 3 秒高频轮询，非交易时段休眠探测(30秒)大幅节约带宽
+                    const delay = isTradingTime() ? REFRESH_INTERVAL_MS : 30000;
+                    refreshTimer = setTimeout(fetchTicksJsonp, delay);
+                }
+            };
+
+            script.onerror = function () {
+                isFetching = false;
+                document.getElementById('statusText').innerText = '拉取失败';
+                document.getElementById('statusDot').style.backgroundColor = '#ef4444';
+                script.remove();
+                if (isAutoRefresh) {
+                    const delay = isTradingTime() ? REFRESH_INTERVAL_MS : 30000;
+                    refreshTimer = setTimeout(fetchTicksJsonp, delay);
+                }
+            };
+
+            document.head.appendChild(script);
+        }
+
+        // 刷新与暂停控制
+        document.getElementById('btnManualRefresh').addEventListener('click', () => {
+            clearTimeout(refreshTimer);
+            fetchTicksJsonp();
+        });
+
+        document.getElementById('btnToggleAuto').addEventListener('click', function () {
+            isAutoRefresh = !isAutoRefresh;
+            if (isAutoRefresh) {
+                this.innerText = '暂停';
+                this.classList.remove('btn-active');
+                fetchTicksJsonp();
+            } else {
+                this.innerText = '启动';
+                this.classList.add('btn-active');
+                clearTimeout(refreshTimer);
+            }
+        });
+
+        // 启动执行
+        initStockNameData();
+        initBlockData();
+        fetchTicksJsonp();
+    </script>
+</body>
+</html>

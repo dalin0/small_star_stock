@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -641,6 +641,13 @@ def mytrade_style_set(body: dict):
     return {"ok": True}
 
 
+@app.get("/last.js")
+def last_js():
+    from fastapi import Response
+    return Response(tickfeed.build(), media_type="application/javascript",
+                    headers={"Cache-Control": "no-store"})
+
+
 @app.get("/api/blacklist")
 def blacklist_list():
     return [dict(r) for r in db.rows("SELECT code,name,reason,created_at FROM blacklist ORDER BY created_at DESC")]
@@ -895,6 +902,10 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 _ZS = os.path.join(STATIC, "zslt")
 if os.path.isdir(_ZS):
     app.mount("/zslt", StaticFiles(directory=_ZS, html=True), name="zslt")
+
+_TK = os.path.join(STATIC, "ticks")
+if os.path.isdir(_TK):
+    app.mount("/ticks", StaticFiles(directory=_TK, html=True), name="ticks")
 
 
 if __name__ == "__main__":
