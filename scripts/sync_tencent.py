@@ -15,7 +15,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import db, tencent  # noqa: E402
+from app import db, tencent, sina_kline  # noqa: E402
 
 
 def main():
@@ -38,10 +38,16 @@ def main():
     print("本地最新日线 %s，回补起点 %s，待处理 %d 只" % (mx, cutoff, len(codes)))
     total, t0, err = 0, time.time(), 0
     for i, code in enumerate(codes, 1):
+        bars = []
         try:
-            bars = tencent.daily(code, "1d", "none", count=max(30, args.days + 10))
+            bars = sina_kline.daily(code, 1023)
         except Exception:
             bars = []
+        if not bars:
+            try:
+                bars = tencent.daily(code, "1d", "none", count=max(30, args.days + 10))
+            except Exception:
+                bars = []
         if not bars:
             err += 1
         for b in bars:

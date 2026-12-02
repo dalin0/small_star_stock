@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk, multi_kline, tencent, idxblueprint
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk, multi_kline, tencent, idxblueprint, sina_kline
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -313,10 +313,11 @@ def pool_first_board(date: str = "", limit: int = 0):
         dct["both"] = ("①" in tr and "②" in tr)
         out.append(dct)
     # ①+② 同时满足的排最前，其次看涨幅
-    out.sort(key=lambda x: (0 if x.get("both") else 1,
-                            1 if "①" not in (x.get("trigger") or "") else 0,
-                            1 if "②" not in (x.get("trigger") or "") else 0,
-                            -(x.get("pct") or 0)))
+    out.sort(key=lambda x: (
+        0 if x.get("seal_time") else 1,          # 有涨停时间的排前面
+        x.get("seal_time") or "99:99:99",         # 按涨停时间升序
+        0 if x.get("both") else 1,
+        -(x.get("pct") or 0)))
     return {"total": total, "list": out}
 
 
@@ -984,6 +985,15 @@ def kline_multi(code: str, period: str = "1d", fq: str = "qfq",
         bars = []
     if not bars:
         try:
+            bars = sina_kline.kline(code, period, limit or 320)
+            if bars:
+                source = "sina"
+                if period != "1d" and (fq or "none") != "none":
+                    warn = "分钟线不带复权"
+        except Exception:
+            bars = []
+    if not bars:
+        try:
             bars = tencent.kline(code, period, fq or "qfq", limit or 320, start or None, end or None)
             if bars:
                 for b in bars:
@@ -1034,6 +1044,11 @@ def kline(code: str, period: str = "1d", limit: int = 240):
         bars = stockdb_source.fetch_kline(code, period, limit)
     except Exception:
         bars = []
+    if not bars:
+        try:
+            bars = sina_kline.kline(code, period, limit or 320)
+        except Exception:
+            bars = []
     if not bars:
         try:
             bars = tencent.kline(code, period, "qfq", limit or 320)
