@@ -81,7 +81,8 @@ def _sina_quotes(codes):
         q = ",".join(("sh" if c.endswith(".SH") else ("sz" if c.endswith(".SZ") else "bj")) + c[:6] for c in batch)
         try:
             r = requests.get("https://hq.sinajs.cn/list=" + q, headers={
-                "Referer": "https://finance.sina.com.cn/", "User-Agent": "Mozilla/5.0"}, timeout=4)
+                "Referer": "https://finance.sina.com.cn/", "User-Agent": "Mozilla/5.0"},
+                timeout=4, proxies={"http": None, "https": None})
             r.encoding = "gbk"
             for line in r.text.splitlines():
                 if '="' not in line:
@@ -114,7 +115,7 @@ def _sina_quotes(codes):
                         "pct": round((price - prev) / prev * 100.0, 2),
                     }
         except Exception:
-            _SINA_DOWN_UNTIL = time.time() + 60
+            _SINA_DOWN_UNTIL = time.time() + 20
             break
     return out
 
@@ -419,3 +420,28 @@ def fetch_market():
     }
     _CACHE.update(t=now, data=data)
     return data
+
+
+_PRICE_CACHE = {}
+
+
+def live_price(code, ttl=5.0):
+    """单只实时价（5 秒缓存 + 失败重试一次），供持仓/复盘共用，保证两处一致。"""
+    c = _PRICE_CACHE.get(code)
+    now = time.time()
+    if c and now - c[0] < ttl:
+        return c[1]
+    p = 0.0
+    for _ in range(2):
+        q = _sina_quotes([code]).get(code) or {}
+        try:
+            p = float(q.get("price") or 0)
+        except Exception:
+            p = 0.0
+        if p > 0:
+            break
+        time.sleep(0.3)
+    if p <= 0 and c:
+        return c[1]
+    _PRICE_CACHE[code] = (now, p)
+    return p

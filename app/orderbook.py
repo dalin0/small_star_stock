@@ -76,7 +76,7 @@ def fetch(codes):
         batch = codes[i:i + 100]
         url = "https://hq.sinajs.cn/list=" + ",".join(_sym(c) for c in batch)
         try:
-            r = requests.get(url, headers=_HEAD, timeout=5)
+            r = requests.get(url, headers=_HEAD, timeout=5, proxies={"http": None, "https": None})
             r.encoding = "gbk"
         except Exception:
             continue

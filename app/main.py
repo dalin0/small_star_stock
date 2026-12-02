@@ -501,7 +501,7 @@ def positions():
     if code:
         q = market._sina_quotes([code]).get(code) or {}
         s = db.one("SELECT name,sector,price,turnover FROM stocks WHERE code=?", (code,)) or {}
-        price = float(q.get("price") or s.get("price") or 0)
+        price = market.live_price(code) or float(s.get("price") or 0)
         prev_px = float(q.get("prev_close") or 0)
         cost = float(st.get("cost") or 0)
         vol = float(st.get("volume") or 0)

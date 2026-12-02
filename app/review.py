@@ -40,6 +40,37 @@ def _allow(score):
     return "70-100%", "高潮期，注意次日兑现"
 
 
+def _trade_stats():
+    """交易统计与「持仓」页同源：模拟盘状态 + 实时价。"""
+    try:
+        from . import simtrade, market
+        st = simtrade.state() or {}
+        code = (st.get("code") or "").strip()
+        if not code:
+            return {"positions": 0, "total_pv": 0.0, "total_pnl": 0.0, "pnl_pct": 0.0, "win_rate": 0.0}
+        vol = float(st.get("volume") or 0)
+        cost = float(st.get("cost") or 0)
+        price = market.live_price(code) or cost
+        mv = price * vol
+        pnl = (price - cost) * vol
+        return {"positions": 1, "code": code, "name": st.get("name") or code,
+                "price": round(price, 2), "total_pv": round(mv, 2),
+                "total_pnl": round(pnl, 2),
+                "pnl_pct": round(pnl / (cost * vol) * 100, 2) if cost and vol else 0.0,
+                "win_rate": 100.0 if pnl > 0 else 0.0}
+    except Exception:
+        pos = db.rows("SELECT pos.code,s.name,pos.volume,pos.cost,s.price FROM positions pos "
+                      "JOIN stocks s ON s.code=pos.code")
+        if not pos:
+            return {"positions": 0, "total_pv": 0.0, "total_pnl": 0.0, "pnl_pct": 0.0, "win_rate": 0.0}
+        mv = sum(float(p["volume"]) * float(p["price"]) for p in pos)
+        pnl = sum(float(p["volume"]) * (float(p["price"]) - float(p["cost"])) for p in pos)
+        wins = len([p for p in pos if float(p["price"]) > float(p["cost"])])
+        return {"positions": len(pos), "total_pv": round(mv, 2), "total_pnl": round(pnl, 2),
+                "pnl_pct": round(pnl / (mv - pnl) * 100, 2) if (mv - pnl) else 0,
+                "win_rate": round(wins / len(pos) * 100, 1)}
+
+
 def build_review(date=""):
     d = date or _date()
     stocks = db.rows("SELECT code,name,sector,price,prev_close,pct,turnover,amount,market FROM stocks")
@@ -70,7 +101,7 @@ def build_review(date=""):
     total_m = up_m + down_m + flat_m
     red_rate = up_m / total_m if total_m else 0
     big_loss = 0.0
-    avg_index = sum(x["pct"] for x in indexes) / len(indexes)
+    avg_index = (sum(x["pct"] for x in indexes) / len(indexes)) if indexes else 0.0
 
     ladder = db.rows("SELECT code,name,sector,board_count,seal_time,open_times,gain "
                      "FROM ladder WHERE trade_date=? ORDER BY board_count DESC, seal_time", (d,))
@@ -124,17 +155,7 @@ def build_review(date=""):
             })
 
     note = db.one("SELECT content FROM review_notes WHERE date=?", (d,))
-    pos = db.rows("SELECT pos.code,s.name,pos.volume,pos.cost,s.price FROM positions pos "
-                  "JOIN stocks s ON s.code=pos.code")
-    trade = {"positions": len(pos), "total_pv": 0.0, "total_pnl": 0.0, "win_rate": 0.0}
-    if pos:
-        mv = sum(float(p["volume"]) * float(p["price"]) for p in pos)
-        pnl = sum(float(p["volume"]) * (float(p["price"]) - float(p["cost"])) for p in pos)
-        wins = len([p for p in pos if float(p["price"]) > float(p["cost"])])
-        trade = {"positions": len(pos), "total_pv": round(mv, 2),
-                 "total_pnl": round(pnl, 2),
-                 "pnl_pct": round(pnl / (mv - pnl) * 100, 2) if (mv - pnl) else 0,
-                 "win_rate": round(wins / len(pos) * 100, 1)}
+    trade = _trade_stats()
 
     return {
         "date": d,

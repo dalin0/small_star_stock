@@ -15,7 +15,7 @@ from . import db
 _STOCKDB = "http://127.0.0.1:7899/?cmd=get&t=%E6%9D%BF%E5%9D%97*&json=1"
 _HEAD = {"Referer": "https://finance.sina.com.cn/", "User-Agent": "Mozilla/5.0"}
 _CACHE = {"t": 0.0, "body": "", "codes": [], "codes_t": 0.0}
-TTL = 8          # last.js 缓存秒数
+TTL = 15         # last.js 缓存秒数
 CODES_TTL = 3600
 
 
@@ -57,7 +57,7 @@ def _quotes(codes):
         batch = codes[i:i + 600]
         url = "https://hq.sinajs.cn/list=" + ",".join(_sina_symbol(c) for c in batch)
         try:
-            r = requests.get(url, headers=_HEAD, timeout=8)
+            r = requests.get(url, headers=_HEAD, timeout=8, proxies={"http": None, "https": None})
             r.encoding = "gbk"
         except Exception:
             continue
@@ -96,9 +96,14 @@ def build():
         return _CACHE["body"]
     codes = universe()
     q = _quotes(codes) if codes else {}
+    # 行情源抖动时，宁可给上一份快照，也不要给空列表
+    if len(q) < 100 and _CACHE["body"] and _CACHE.get("rows", 0) > 100:
+        _CACHE["t"] = now
+        return _CACHE["body"]
     rows = list(q.values())
     rows.sort(key=lambda x: (-(x[3] or -9), x[1]))
     body = "window.ticks = " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";"
     _CACHE["body"] = body
     _CACHE["t"] = now
+    _CACHE["rows"] = len(rows)
     return body
