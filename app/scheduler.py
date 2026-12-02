@@ -14,7 +14,7 @@ import time
 
 from . import market, strategy, tushare_source, engine, tencent
 
-SCHEDULE = {"pool": "08:00", "ladder_doji": "15:01", "tencent": "15:10"}
+SCHEDULE = {"pool": "08:00", "ladder_doji": "15:01", "tencent": "15:10", "minute": "15:20"}
 
 _BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_PATH = os.path.join(_BASE, "data", "scheduler.log")
@@ -88,7 +88,7 @@ def _run_job(name):
             return
         STATE["running"][name] = True
     try:
-        {"pool": run_pool, "ladder_doji": run_ladder_doji, "tencent": run_tencent}.get(name, run_ladder_doji)()
+        {"pool": run_pool, "ladder_doji": run_ladder_doji, "tencent": run_tencent, "minute": run_minute}.get(name, run_ladder_doji)()
         with _LOCK:
             STATE["last"][name] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             STATE["errors"].pop(name, None)
@@ -126,6 +126,45 @@ def run_tencent(days=10):
         if i % 500 == 0:
             _log("腾讯日线进度 %d/%d，新增 %d" % (i, len(codes), n))
     _log("腾讯日线完成：新增 %d 条，失败 %d 只" % (n, err))
+    return n
+
+
+def run_minute(days=1):
+    """15:20：用腾讯补当日 1 分钟线（限速 + 失败重试），供竞价占比等指标使用。"""
+    from . import db
+    codes = [r["code"] for r in db.rows("SELECT code FROM stocks ORDER BY code")]
+    n, t0 = 0, datetime.datetime.now()
+    conn = db.connect()
+    for i, code in enumerate(codes, 1):
+        full = tencent._full(code)
+        bars = []
+        for attempt in range(3):
+            try:
+                bars = tencent.minute(code, "1m", 320)
+            except Exception:
+                bars = []
+            if bars:
+                break
+            time.sleep(1.0 + attempt)
+        for b in bars:
+            tt = str(b.get("date") or "")[:16]
+            if not tt:
+                continue
+            try:
+                conn.execute("INSERT OR REPLACE INTO bt_min(code,time,open,high,low,close,volume)"
+                             " VALUES(?,?,?,?,?,?,?)",
+                             (full, tt, b["open"], b["high"], b["low"], b["close"],
+                              round(float(b.get("volume") or 0) * 100, 0)))
+                n += 1
+            except Exception:
+                pass
+        if i % 200 == 0:
+            conn.commit()
+            _log("分钟线进度 %d/%d，写入 %d" % (i, len(codes), n))
+        time.sleep(0.3)
+    conn.commit()
+    conn.close()
+    _log("分钟线完成：写入 %d 行，用时 %.0f 秒" % (n, (datetime.datetime.now() - t0).total_seconds()))
     return n
 
 def _worker():

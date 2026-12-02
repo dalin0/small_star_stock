@@ -270,8 +270,9 @@ def pool_first_board(date: str = "", limit: int = 0):
     else:
         rows = db.rows(sql, (d,))
     codes = [r["code"] for r in rows]
-    aratio = auction.morning_ratios(codes) or auction.ratios(
-        codes, (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "", allow_live=False)
+    aratio, _auc_date = auction.ratios_nearest(codes, _d_iso(d))
+    if not aratio:
+        aratio = auction.morning_ratios(codes)
     _ZB = zhaban.get_map(codes)
     quotes = market._sina_quotes(codes)
     mk = market.fetch_market() or {}
@@ -293,9 +294,16 @@ def pool_first_board(date: str = "", limit: int = 0):
             dct["pct"] = None
             dct["open_pct"] = None
         hit = zt_map.get(dct["code"])
-        dct["seal_time"] = _norm_seal(market.seal_time_seconds(d, dct["code"], hit["seal_time"] if hit else ""), int(hit.get("open_times") or 0) if hit else 0)
+        _st = market.seal_time_seconds(d, dct["code"], hit["seal_time"] if hit else "")
+        if not _st:
+            # 池1 是未涨停候选：兜底显示最近一次涨停时间
+            row = db.one("SELECT seal_time FROM ladder WHERE code=? AND seal_time<>'' "
+                         "ORDER BY trade_date DESC LIMIT 1", (dct["code"],))
+            _st = (row or {}).get("seal_time") or ""
+        dct["seal_time"] = _norm_seal(_st, int(hit.get("open_times") or 0) if hit else 0)
         dct["open_times"] = int(hit.get("open_times") or 0) if hit else 0
         dct["auc_ratio"] = aratio.get(dct["code"])
+        dct["auc_date"] = _auc_date
         _z = _ZB.get(dct["code"]) or {}
         dct["zhaban_rate"] = _z.get("rate")
         dct["seal_rate"] = _z.get("seal_rate")
@@ -323,8 +331,7 @@ def pool_yijiner(date: str = ""):
     lad = {x["code"]: x for x in db.rows(
         "SELECT code,seal_time,open_times FROM ladder WHERE trade_date=?", (d,))}
     codes = [r["code"] for r in rows]
-    aratio = auction.morning_ratios(codes) or auction.ratios(
-        codes, (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "", allow_live=False)
+    aratio = auction.morning_ratios(codes) or auction.ratios(codes, d, allow_live=False)
     qmap = market._sina_quotes(codes)
     _ZB2 = zhaban.get_map(codes)
     _n2 = datetime.datetime.now()
@@ -438,7 +445,7 @@ def rank_live(limit: int = 0):
                 r["open_pct"] = q["open_pct"]
             r["eff_pct"] = round(float(r["pct"]) + (yj_bonus if r.get("pool") == "yijiner" else 0), 2)
 
-    if _hm2 < 925:
+    if 915 <= _hm2 < 925:
         for r in shown:
             r["pct"] = None
             r["open_pct"] = None
@@ -555,6 +562,14 @@ def _held_name():
     if not r:
         return ""
     return "%s %s" % (r["name"] or r["code"], r["code"])
+
+
+def _d_iso(d):
+    """20261130 -> 2026-11-30"""
+    s = str(d or "")
+    if "-" in s:
+        return s
+    return "%s-%s-%s" % (s[:4], s[4:6], s[6:8]) if len(s) >= 8 else ""
 
 
 def _norm_seal(t, open_times=0):

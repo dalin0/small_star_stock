@@ -23,7 +23,7 @@ def main():
     ap.add_argument("--days", type=int, default=10)
     ap.add_argument("--codes", default="")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--sleep", type=float, default=0.05)
+    ap.add_argument("--sleep", type=float, default=0.25)
     args = ap.parse_args()
 
     if args.codes:

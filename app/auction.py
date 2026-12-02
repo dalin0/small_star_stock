@@ -55,18 +55,26 @@ def _sina_auction(codes):
     return out
 
 
-_MAP_CACHE = {"t": 0.0, "date": "", "data": {}}
-_MAP_TTL = 600
+_MAP_CACHE = {"t": 0.0, "date": "", "data": {}, "n": -1}
+_MAP_TTL = 120
 
 
 def _full_map(date):
     """一次性批量算出该日全市场的占比，避免逐只查询（每条 2 次 SQL -> 2 条聚合 SQL）。"""
     now = time.time()
-    if _MAP_CACHE["date"] == date and now - _MAP_CACHE["t"] < _MAP_TTL:
+    iso0 = date if "-" in date else "%s-%s-%s" % (date[:4], date[4:6], date[6:])
+    cnt = (db.one("SELECT COUNT(*) n FROM bt_min WHERE time LIKE ? || '%'", (iso0,)) or {}).get("n", 0)
+    if (_MAP_CACHE["date"] == date and _MAP_CACHE.get("n") == cnt
+            and now - _MAP_CACHE["t"] < _MAP_TTL):
         return _MAP_CACHE["data"]
     iso = date if "-" in date else "%s-%s-%s" % (date[:4], date[4:6], date[6:])
     hands = {}
-    for r in db.rows("SELECT code, volume FROM bt_min WHERE time LIKE ? || ' 09:30%'", (iso,)):
+    # 取每只股票当日第一根分钟线（有的源首根是 09:31 而不是 09:30）
+    sql = ("SELECT code, volume FROM ("
+           "  SELECT code, volume, ROW_NUMBER() OVER (PARTITION BY code ORDER BY time) rn"
+           "  FROM bt_min WHERE time LIKE ? || '%'"
+           ") WHERE rn=1")
+    for r in db.rows(sql, (iso,)):
         v = r["volume"] or 0
         if v:
             hands[r["code"]] = v / 100.0
@@ -81,7 +89,7 @@ def _full_map(date):
         pv = prev.get(c, 0)
         if pv > 0 and hand > 0:
             data[c] = round(hand / pv, 4)
-    _MAP_CACHE.update({"t": now, "date": date, "data": data})
+    _MAP_CACHE.update({"t": now, "date": date, "data": data, "n": cnt})
     return data
 
 
@@ -127,3 +135,19 @@ def morning_ratios(codes):
         if pv > 0 and hand > 0:
             out[c] = round(hand / pv, 4)
     return out
+
+def ratios_nearest(codes, date):
+    """竞价占比：优先当日；当日无分钟数据时向前找最近一个有数据的交易日。
+
+    返回 (map, 实际使用的日期)
+    """
+    d = date
+    for _ in range(6):
+        m = _full_map(d)
+        if m:
+            return {c: m[c] for c in codes if c in m}, d
+        row = db.one("SELECT MAX(substr(time,1,10)) d FROM bt_min WHERE substr(time,1,10)<?", (d,))
+        if not row or not row["d"]:
+            break
+        d = row["d"]
+    return {}, date
