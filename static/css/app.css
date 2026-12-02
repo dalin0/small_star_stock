@@ -789,3 +789,18 @@ body::before {
 .ar-good { color: #12a150; font-weight: 600; }
 .ar-warn { color: #d93025; font-weight: 600; }
 .ar-dim { color: #98a2b3; }
+
+/* 五档盘口 */
+.ob-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+.ob-card { border:1px solid #e8edf3; border-radius:10px; padding:10px 12px; background:#fff; }
+.ob-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+.ob-ladder { font-size:12px; font-variant-numeric:tabular-nums; }
+.ob-line { display:flex; justify-content:space-between; padding:1px 4px; border-radius:3px; }
+.ob-line.ob-empty { opacity:.45; }
+.ob-line.ob-ask .ob-price { color:#1a9c6b; }
+.ob-line.ob-bid .ob-price { color:#d93025; }
+.ob-side { color:#8b94a6; width:34px; }
+.ob-price { flex:1; text-align:right; font-weight:600; }
+.ob-vol { width:74px; text-align:right; color:#5b6472; }
+.ob-mid { text-align:center; font-size:11px; color:#8b94a6; padding:4px 0; border-top:1px dashed #eef1f5; border-bottom:1px dashed #eef1f5; margin:3px 0; }
+.ob-foot { font-size:11px; margin-top:6px; }

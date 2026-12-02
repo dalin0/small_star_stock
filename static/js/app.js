@@ -82,6 +82,7 @@ const NAV = [
   { key: 'blacklist', label: '黑名单', sub: '这些股票不会被买入，也不会出现在选股池' },
   { key: 'zslt', label: '指数蓝图', sub: '全市场股票 / 板块 / 概念的加权与平权指数' },
   { key: 'ticks', label: '实时行情', sub: '全市场逐笔快照，可按板块/市场筛选' },
+  { key: 'orderbook', label: '五档盘口', sub: '一进二池的买卖五档、封单与委比' },
   { key: 'ladder', label: '涨停梯队', sub: '连板分组 + 板块涨停汇总' },
   { key: 'news', label: '新闻', sub: '财经快讯 · 含国家关键词 · 关联股票' },
   { key: 'history', label: '历史数据', sub: '日/周/月/分钟/Tick · CSV 导入导出' },
@@ -590,6 +591,51 @@ pages['trades'] = async () => {
         <thead><tr><th>日期</th><th>代码</th><th>名称</th><th>方向</th><th class="num">价格</th><th class="num">数量</th><th class="num">金额</th><th class="num">手续费</th><th class="num">盈亏</th><th>备注</th></tr></thead>
         <tbody>${body || '<tr><td colspan="9" class="empty">暂无成交</td></tr>'}</tbody>
       </table></div>
+    </div>`;
+};
+
+function obRow(lv, label, side) {
+  const has = lv && lv.price > 0;
+  const cls = side === 'bid' ? 'ob-bid' : 'ob-ask';
+  return `<div class="ob-line ${has ? cls : 'ob-empty'}">
+    <span class="ob-side">${label}</span>
+    <span class="ob-price">${has ? lv.price.toFixed(2) : '--'}</span>
+    <span class="ob-vol">${has ? Math.round(lv.vol).toLocaleString() : ''}</span>
+  </div>`;
+}
+
+function obCard(r) {
+  const pct = r.pct == null ? '--' : (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) + '%';
+  const cls = r.pct > 0 ? 'up' : (r.pct < 0 ? 'down' : '');
+  const seal = r.seal_amt > 0 ? (r.seal_amt / 1e4).toFixed(0) + ' 万' : '--';
+  const bidSum = r.bids.reduce((a, b) => a + (b.price > 0 ? b.vol : 0), 0);
+  const askSum = r.asks.reduce((a, b) => a + (a2 => a2)(b.price > 0 ? b.vol : 0), 0);
+  const ratio = (bidSum + askSum) > 0 ? ((bidSum - askSum) / (bidSum + askSum) * 100).toFixed(1) + '%' : '--';
+  return `<div class="ob-card">
+    <div class="ob-head">
+      <div><b>${esc(r.name)}</b> <span class="muted">${esc(r.code)}</span></div>
+      <div class="${cls}"><b>${r.price.toFixed(2)}</b> <span>${pct}</span></div>
+    </div>
+    <div class="ob-ladder">
+      ${[4,3,2,1,0].map((i) => obRow(r.asks[i], '卖' + (i + 1), 'ask')).join('')}
+      <div class="ob-mid">现价 ${r.price.toFixed(2)} · 封单 ${seal} · 委比 ${ratio}</div>
+      ${[0,1,2,3,4].map((i) => obRow(r.bids[i], '买' + (i + 1), 'bid')).join('')}
+    </div>
+    <div class="ob-foot muted">高 ${r.high.toFixed(2)} 低 ${r.low.toFixed(2)} · ${esc(r.time || '')}</div>
+  </div>`;
+}
+
+pages['orderbook'] = async () => {
+  const data = await api('/api/orderbook?scope=yijiner');
+  const items = data.items || [];
+  return `
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">一进二池 · 五档盘口</div>
+          <div class="card-sub">买卖五档实时快照，每 5 秒刷新 · 更新时间 ${esc(data.ts || '--')}</div></div>
+        <button class="btn btn-ghost" id="ob-refresh">刷新</button>
+      </div>
+      <div class="ob-grid">${items.length ? items.map(obCard).join('') : '<div class="empty">暂无数据</div>'}</div>
     </div>`;
 };
 
@@ -1303,6 +1349,16 @@ function bindPage(route) {
 
   if (route === 'positions') {
     renderEquityChart(state.equity || []);
+  }
+
+  if (route === 'orderbook') {
+    const btn = $('#ob-refresh');
+    if (btn) btn.addEventListener('click', () => refreshPage());
+    clearInterval(window.__obTimer);
+    window.__obTimer = setInterval(() => {
+      if (location.hash !== '#orderbook') { clearInterval(window.__obTimer); return; }
+      refreshPage();
+    }, 5000);
   }
 
   if (route === 'blacklist') {

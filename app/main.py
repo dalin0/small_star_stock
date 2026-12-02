@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -639,6 +639,12 @@ def mytrade_style_get():
 def mytrade_style_set(body: dict):
     mytrade.style_set(body.get("content") or "")
     return {"ok": True}
+
+
+@app.get("/api/orderbook")
+def api_orderbook(scope: str = "yijiner", limit: int = 40):
+    return {"scope": scope, "items": orderbook.snapshot(scope, limit),
+            "ts": datetime.datetime.now().strftime("%H:%M:%S")}
 
 
 @app.get("/last.js")
