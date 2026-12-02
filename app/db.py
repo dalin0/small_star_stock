@@ -171,8 +171,11 @@ def init_db():
 
 
 def rows(sql, params=()):
-    with connect() as c:
+    c = connect()
+    try:
         return [dict(r) for r in c.execute(sql, params).fetchall()]
+    finally:
+        c.close()
 
 
 def one(sql, params=()):
@@ -181,13 +184,19 @@ def one(sql, params=()):
 
 
 def run(sql, params=()):
-    with connect() as c:
+    c = connect()
+    try:
         cur = c.execute(sql, params)
         c.commit()
         return cur.lastrowid
+    finally:
+        c.close()
 
 
 def executemany(sql, seq):
-    with connect() as c:
+    c = connect()
+    try:
         c.executemany(sql, seq)
         c.commit()
+    finally:
+        c.close()

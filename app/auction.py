@@ -56,6 +56,7 @@ def _sina_auction(codes):
 
 
 _MAP_CACHE = {"t": 0.0, "date": "", "data": {}, "n": -1}
+_CNT_CACHE = {}
 _MAP_TTL = 120
 
 
@@ -63,7 +64,13 @@ def _full_map(date):
     """一次性批量算出该日全市场的占比，避免逐只查询（每条 2 次 SQL -> 2 条聚合 SQL）。"""
     now = time.time()
     iso0 = date if "-" in date else "%s-%s-%s" % (date[:4], date[4:6], date[6:])
-    cnt = (db.one("SELECT COUNT(*) n FROM bt_min WHERE time LIKE ? || '%'", (iso0,)) or {}).get("n", 0)
+    global _CNT_CACHE
+    _now0 = time.time()
+    if _CNT_CACHE.get("d") == iso0 and _now0 - _CNT_CACHE.get("t", 0) < 30:
+        cnt = _CNT_CACHE["n"]
+    else:
+        cnt = (db.one("SELECT COUNT(*) n FROM bt_min WHERE time LIKE ? || '%'", (iso0,)) or {}).get("n", 0)
+        _CNT_CACHE = {"d": iso0, "t": _now0, "n": cnt}
     if (_MAP_CACHE["date"] == date and _MAP_CACHE.get("n") == cnt
             and now - _MAP_CACHE["t"] < _MAP_TTL):
         return _MAP_CACHE["data"]

@@ -50,6 +50,15 @@ async def lifespan(app):
             market._sina_quotes(codes)
         except Exception:
             pass
+        import requests as _rq
+        time.sleep(3)          # 等 uvicorn 真正监听
+        for path in ("/api/rank/live?limit=50", "/api/pool/first-board?limit=500",
+                     "/api/pool/yijiner", "/api/doji/pending", "/api/doji/scan"):
+            try:
+                _rq.get("http://127.0.0.1:8008" + path, timeout=90,
+                        proxies={"http": None, "https": None})
+            except Exception:
+                pass
         print("[预热] 完成", flush=True)
 
     threading.Thread(target=_warm, daemon=True, name="warmup").start()
@@ -372,6 +381,55 @@ def pool_yijiner(date: str = ""):
 
 
 # ============================== 盘中排行 ==============================
+_POOL_META = {"t": 0.0, "d": "", "data": {}}
+
+
+def _pool_meta():
+    """每只股票最近一次入池的形态字段（缓存 5 分钟）。"""
+    now = time.time()
+    d = (db.one("SELECT MAX(trade_date) d FROM pool") or {}).get("d") or ""
+    if _POOL_META["d"] == d and now - _POOL_META["t"] < 300:
+        return _POOL_META["data"]
+    data = {}
+    for row in db.rows(
+            "SELECT p.code,p.pullback,p.box30,p.box60,p.trigger,p.turnover FROM pool p "
+            "JOIN (SELECT code, MAX(trade_date) d FROM pool GROUP BY code) m "
+            "  ON p.code=m.code AND p.trade_date=m.d"):
+        data[row["code"]] = row
+    _POOL_META.update({"t": now, "d": d, "data": data})
+    return data
+
+
+_SHAPE_CACHE = {}
+
+
+def _shape_meta(code, d):
+    """从日线算 回撤/箱30/箱60（池2 未存这些字段时兜底）。"""
+    key = (code, d)
+    if key in _SHAPE_CACHE:
+        return _SHAPE_CACHE[key]
+    res = {"pullback": None, "box30": None, "box60": None}
+    try:
+        rows = db.rows("SELECT high,low,close FROM bt_daily WHERE code=? AND trade_date<=? "
+                       "ORDER BY trade_date DESC LIMIT 60", (code, d))
+    except Exception:
+        rows = []
+    if len(rows) >= 30:
+        closes = [r["close"] for r in rows if r["close"]]
+        if closes:
+            res["pullback"] = round((max(closes) - closes[0]) / max(closes), 4) if max(closes) else None
+        for n, k in ((30, "box30"), (60, "box60")):
+            seg = rows[:n]
+            if len(seg) >= n:
+                hi = max(r["high"] for r in seg)
+                lo = min(r["low"] for r in seg)
+                res[k] = round((hi - lo) / lo, 4) if lo else None
+    _SHAPE_CACHE[key] = res
+    if len(_SHAPE_CACHE) > 5000:
+        _SHAPE_CACHE.clear()
+    return res
+
+
 @app.get("/api/rank/live")
 def rank_live(limit: int = 0):
     data = strategy.rank_buy(100000.0)
@@ -401,7 +459,11 @@ def rank_live(limit: int = 0):
         else:
             row = db.one("SELECT seal_time,open_times FROM ladder WHERE code=? AND trade_date=?",
                          (r["code"], strategy._prev_pool_date()))
-            r["seal_time"] = _norm_seal((row or {}).get("seal_time") or "", int((row or {}).get("open_times") or 0))
+            if not row or not (row or {}).get("seal_time"):
+                row = db.one("SELECT seal_time,open_times FROM ladder WHERE code=? AND seal_time<>'' "
+                             "ORDER BY trade_date DESC LIMIT 1", (r["code"],))
+            r["seal_time"] = _norm_seal((row or {}).get("seal_time") or "",
+                                        int((row or {}).get("open_times") or 0))
         if hit:
             lv = db.one("SELECT last_seal,opens FROM seal_live WHERE code=? AND trade_date=?",
                         (r["code"], datetime.datetime.now().strftime("%Y-%m-%d")))
@@ -433,11 +495,7 @@ def rank_live(limit: int = 0):
     # 补齐首板池里的同款指标：炸板率/封板率/活跃度 + 池内形态字段
     _codes_all = [r["code"] for r in items]
     _zb = zhaban.get_map(_codes_all)
-    _pool_rows = {}
-    _latest_pool = (db.one("SELECT MAX(trade_date) d FROM pool") or {}).get("d") or _pd
-    for row in db.rows("SELECT code,pullback,box30,box60,trigger,turnover,trade_date FROM pool "
-                       "WHERE trade_date IN (?, ?) ORDER BY trade_date DESC", (_latest_pool, _pd)):
-        _pool_rows.setdefault(row["code"], row)
+    _pool_rows = _pool_meta()
     for r in items:
         r["auc_ratio"] = aratio.get(r["code"])
         _z = _zb.get(r["code"]) or {}
@@ -449,6 +507,11 @@ def rank_live(limit: int = 0):
         r["pullback"] = _pr.get("pullback")
         r["box30"] = _pr.get("box30")
         r["box60"] = _pr.get("box60")
+        if r["pullback"] is None or r["box30"] is None:
+            _sm = _shape_meta(r["code"], _pd)
+            r["pullback"] = r["pullback"] if r["pullback"] is not None else _sm["pullback"]
+            r["box30"] = r["box30"] if r["box30"] is not None else _sm["box30"]
+            r["box60"] = r["box60"] if r["box60"] is not None else _sm["box60"]
         if not r.get("trigger"):
             r["trigger"] = _pr.get("trigger")
     items = [r for r in items

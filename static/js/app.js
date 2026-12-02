@@ -405,7 +405,7 @@ pages['rank'] = async () => {
       <td>${(r.open_times || 0) > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
       <td class="num">${r.fund != null ? num(r.fund, 2) + ' 亿' : '--'}</td>
       <td class="num">${r.amount != null ? num(r.amount, 2) + ' 亿' : '--'}</td>
-      <td>${r.is_leader ? '<span class="lc-king">龙头</span>' : ''}</td>
+      <td>${r.is_leader ? '<span class="lc-king">龙头</span>' : '<span class="muted">—</span>'}</td>
     </tr>`).join('');
   return `
     <div class="stat-row">
