@@ -1,5 +1,6 @@
 """Small Star Stock —— 股票后台面板监控系统（FastAPI 后端）。"""
 import csv
+import os
 import threading
 import datetime
 import io
@@ -889,6 +890,11 @@ def index():
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+# 指数蓝图（从 stockdb docs 移植，功能与原页一致；数据仍由本机 StockDB 7899 提供）
+_ZS = os.path.join(STATIC, "zslt")
+if os.path.isdir(_ZS):
+    app.mount("/zslt", StaticFiles(directory=_ZS, html=True), name="zslt")
 
 
 if __name__ == "__main__":
