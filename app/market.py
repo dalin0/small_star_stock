@@ -78,7 +78,8 @@ def _fetch_dragon(date_iso):
 _SINA_DOWN_UNTIL = 0.0
 _QCACHE = {}          # code -> (ts, quote) 逐码缓存，5 秒有效
 _POOL_DOWN_UNTIL = 0.0
-_MK_DOWN_UNTIL = 0.0    # 指数接口熔断（失败后 120 秒内不再尝试）  # 涨停池接口熔断（失败后 60 秒内不再尝试）
+_MK_DOWN_UNTIL = 0.0    # 指数接口熔断（失败后 120 秒内不再尝试）
+_SEAL_CACHE = {}        # date8 -> (ts, {code: 首封时间})
 
 
 def _sina_quotes(codes, ttl=5.0):
