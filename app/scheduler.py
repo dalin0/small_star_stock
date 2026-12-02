@@ -12,7 +12,7 @@ import os
 import threading
 import time
 
-from . import market, strategy, tushare_source
+from . import market, strategy, tushare_source, engine
 
 SCHEDULE = {"pool": "08:00", "ladder_doji": "15:01"}
 
@@ -37,6 +37,9 @@ def _log(msg):
 
 
 def run_pool():
+    if not engine.is_on():
+        _log("跳过（自动模式已关闭）")
+        return
     """20:00：同步日线 → 重建首板/一进二池 → 刷新十字星。"""
     _log("开始：同步日线 + 更新首板选股池")
     tushare_source.sync(days=130)

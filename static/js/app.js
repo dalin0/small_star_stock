@@ -109,7 +109,7 @@ function navigate(route) {
 const pages = {};
 
 pages['review'] = async () => {
-  const d = await api('/api/review/overview');
+  const [d, eng] = await Promise.all([api('/api/review/overview'), api('/api/engine').catch(() => ({ on: true }))]);
   state.reviewDate = d.date;
   const g = d.gate, e = d.emotion, t = d.temperature;
   const totalLadder = d.ladder.reduce((a, g) => a + g.stocks.length, 0) || 1;
@@ -152,6 +152,7 @@ pages['review'] = async () => {
       <div class="row-gap">
         <span class="trade-date">本地 ${d.date} · 行情 ${e.market_date || ''} ${e.updated_at || '样例'}</span>
         <button class="btn btn-ghost" id="rv-refresh">刷新</button>
+        <button class="btn ${eng.on ? 'btn-ghost' : 'btn-primary'}" id="rv-toggle-engine" title="关闭后模拟盘自动买卖与定时任务暂停，网页仍可正常浏览">${eng.on ? '⏸ 暂停自动运行' : '▶ 恢复自动运行'}</button>
         <button class="btn btn-ghost" id="rv-export">导出复盘</button>
       </div>
     </div>
@@ -1250,6 +1251,15 @@ function bindPage(route) {
       const el = document.getElementById(t.dataset.anchor);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
+    const tg = $('#rv-toggle-engine');
+    if (tg) tg.addEventListener('click', async () => {
+      const cur = (await api('/api/engine')).on;
+      await api('/api/engine', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ on: !cur }) });
+      toast(!cur ? '已恢复自动运行' : '已暂停自动运行（网页仍可浏览）');
+      delete state.pageCache['review'];
+      refreshPage();
+    });
     const rf = $('#rv-refresh');
     if (rf) rf.addEventListener('click', () => refreshPage());
     const sv = $('#rv-save-note');

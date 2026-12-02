@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -509,6 +509,27 @@ def _sell_hint(price, prev):
     if price >= up - 0.005:
         return "一字/封板：封单≥2000万持有、开板即卖；封单<2000万卖出"
     return "非一字：开盘直接卖"
+
+
+@app.get("/api/engine")
+def api_engine():
+    st = engine.status()
+    try:
+        import os
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024)
+    except Exception:
+        rss = 0
+    ps = simtrade.positions()
+    st.update({"mem_mb": round(rss, 1), "positions": len(ps)})
+    return st
+
+
+@app.post("/api/engine")
+def api_engine_set(body: dict):
+    on = bool(body.get("on"))
+    engine.set_on(on)
+    return engine.status()
 
 
 @app.get("/api/positions")

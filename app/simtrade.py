@@ -9,7 +9,7 @@ import datetime
 import threading
 import time
 
-from . import db, market
+from . import db, market, engine
 
 SEAL_MIN = 2e7          # 封单 <2000 万卖出
 TRIGGER = 9.7
@@ -132,6 +132,8 @@ def _month_end(now):
 def tick():
     with _lock:
         init()
+        if not engine.is_on():
+            return
         now = datetime.datetime.now()
         if now.weekday() >= 5:
             return
