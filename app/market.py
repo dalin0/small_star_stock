@@ -34,14 +34,21 @@ def clear_ladder_cache():
 
 
 def _fetch_pool(kind, date, pagesize=1):
+    global _POOL_DOWN_UNTIL
+    if time.time() < _POOL_DOWN_UNTIL:
+        return {}
     try:
         r = requests.get(_POOL_URL.format(kind), params={
             "ut": _UT, "dpt": "wz.ztzt", "Pageindex": 0,
             "pagesize": pagesize, "sort": "fbt:asc", "date": date,
-        }, timeout=5, headers=_HEADERS)
+        }, timeout=3, headers=_HEADERS)
         r.raise_for_status()
-        return r.json().get("data") or {}
+        data = r.json().get("data") or {}
+        if not data:
+            _POOL_DOWN_UNTIL = time.time() + 60
+        return data
     except Exception:
+        _POOL_DOWN_UNTIL = time.time() + 60
         return {}
 
 
@@ -69,15 +76,28 @@ def _fetch_dragon(date_iso):
 
 
 _SINA_DOWN_UNTIL = 0.0
+_QCACHE = {}          # code -> (ts, quote) 逐码缓存，5 秒有效
+_POOL_DOWN_UNTIL = 0.0
+_MK_DOWN_UNTIL = 0.0    # 指数接口熔断（失败后 120 秒内不再尝试）  # 涨停池接口熔断（失败后 60 秒内不再尝试）
 
 
-def _sina_quotes(codes):
+def _sina_quotes(codes, ttl=5.0):
     global _SINA_DOWN_UNTIL
-    if time.time() < _SINA_DOWN_UNTIL:
-        return {}
+    now = time.time()
     out = {}
-    for i in range(0, len(codes), 100):
-        batch = codes[i:i + 100]
+    need = []
+    for c in codes:
+        v = _QCACHE.get(c)
+        if v and now - v[0] < ttl:
+            out[c] = v[1]
+        else:
+            need.append(c)
+    if not need:
+        return out
+    if now < _SINA_DOWN_UNTIL:
+        return out
+    for i in range(0, len(need), 600):
+        batch = need[i:i + 600]
         q = ",".join(("sh" if c.endswith(".SH") else ("sz" if c.endswith(".SZ") else "bj")) + c[:6] for c in batch)
         try:
             r = requests.get("https://hq.sinajs.cn/list=" + q, headers={
@@ -106,6 +126,13 @@ def _sina_quotes(codes):
                         b1v = float(parts[10] or 0) if len(parts) > 10 else 0.0
                     except Exception:
                         b1v = 0.0
+                    _QCACHE[full] = (now, {
+                        "bid1_vol": b1v, "price": round(price, 2),
+                        "prev_close": round(prev, 2),
+                        "open": round(op, 2) if op > 0 else None,
+                        "open_pct": round((op - prev) / prev * 100.0, 2) if op > 0 else None,
+                        "pct": round((price - prev) / prev * 100.0, 2),
+                    })
                     out[full] = {
                         "bid1_vol": b1v,
                         "price": round(price, 2),
@@ -326,17 +353,24 @@ def fetch_market():
     if _CACHE["data"] is not None and now - _CACHE["t"] < _TTL:
         return _CACHE["data"]
 
+    global _MK_DOWN_UNTIL
     diff = None
-    for _ in range(2):
-        try:
-            r = requests.get(_URL, params=_PARAMS, timeout=3, headers=_HEADERS)
-            r.raise_for_status()
-            diff = r.json()["data"]["diff"]
-            break
-        except Exception:
-            time.sleep(0.3)
+    if time.time() >= _MK_DOWN_UNTIL:
+        for _ in range(2):
+            try:
+                r = requests.get(_URL, params=_PARAMS, timeout=3, headers=_HEADERS,
+                                 proxies={"http": None, "https": None})
+                r.raise_for_status()
+                diff = r.json()["data"]["diff"]
+                break
+            except Exception:
+                time.sleep(0.2)
+        if diff is None:
+            _MK_DOWN_UNTIL = time.time() + 120
     if diff is None:
-        # 指数接口失败时，仍返回本地涨停梯队，避免盘中排行/复盘拿不到涨停票
+        # 指数接口失败：有旧快照就直接复用，避免每次卡在重建梯队上
+        if _CACHE["data"] is not None:
+            return _CACHE["data"]
         lad = current_ladder()
         if lad is None:
             return _CACHE["data"]

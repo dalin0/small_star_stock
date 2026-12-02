@@ -459,7 +459,6 @@ pages['yijiner'] = async () => {
       <td class="num">${r.seal_rate == null ? '--' : Number(r.seal_rate).toFixed(2) + '%'}</td>
       <td>${levelBadge(r.level)}</td>
       ${aucCell(r, 'yj')}
-      <td class="num">${r.zhaban_rate == null ? '--' : Number(r.zhaban_rate).toFixed(2) + '%'}</td>
       <td>${r.open_times > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
       <td class="num">${num(r.vol_ratio, 2)}</td>
       <td><span class="badge badge-line">${esc(r.trigger || '--')}</span></td>

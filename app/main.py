@@ -28,6 +28,29 @@ async def lifespan(app):
     seed.seed()
     scheduler.start()
     simtrade.start()
+
+    def _warm():
+        """启动后后台预热：涨停梯队、竞价占比、池内报价，避免首屏卡顿。"""
+        import time as _t
+        try:
+            market.fetch_market()
+        except Exception:
+            pass
+        try:
+            d = (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d")
+            if d:
+                auction.ratios([], d, allow_live=False)
+                auction._full_map(d)
+        except Exception:
+            pass
+        try:
+            codes = [r["code"] for r in db.rows("SELECT code FROM stocks")]
+            market._sina_quotes(codes)
+        except Exception:
+            pass
+        print("[预热] 完成", flush=True)
+
+    threading.Thread(target=_warm, daemon=True, name="warmup").start()
     yield
 
 

@@ -55,32 +55,60 @@ def _sina_auction(codes):
     return out
 
 
+_MAP_CACHE = {"t": 0.0, "date": "", "data": {}}
+_MAP_TTL = 600
+
+
+def _full_map(date):
+    """一次性批量算出该日全市场的占比，避免逐只查询（每条 2 次 SQL -> 2 条聚合 SQL）。"""
+    now = time.time()
+    if _MAP_CACHE["date"] == date and now - _MAP_CACHE["t"] < _MAP_TTL:
+        return _MAP_CACHE["data"]
+    iso = date if "-" in date else "%s-%s-%s" % (date[:4], date[4:6], date[6:])
+    hands = {}
+    for r in db.rows("SELECT code, volume FROM bt_min WHERE time LIKE ? || ' 09:30%'", (iso,)):
+        v = r["volume"] or 0
+        if v:
+            hands[r["code"]] = v / 100.0
+    prev = {}
+    for r in db.rows("SELECT code, volume FROM bt_daily WHERE trade_date=("
+                     "SELECT MAX(trade_date) FROM bt_daily WHERE trade_date<?)", (date,)):
+        pv = (r["volume"] or 0) / 100.0
+        if pv > 0:
+            prev[r["code"]] = pv
+    data = {}
+    for c, hand in hands.items():
+        pv = prev.get(c, 0)
+        if pv > 0 and hand > 0:
+            data[c] = round(hand / pv, 4)
+    _MAP_CACHE.update({"t": now, "date": date, "data": data})
+    return data
+
+
 def ratios(codes, date, allow_live=True):
     """返回 {code: 竞价占比(0~1)}，未知的不返回。"""
-    global _CACHE
-    now = time.time()
-    if now - _CACHE["t"] > _TTL:
-        _CACHE = {"t": now, "data": {}}
-    res, missing = {}, []
+    m = _full_map(date)
+    out = {c: m[c] for c in codes if c in m}
+    if out or not allow_live:
+        return out
+    # 当天没有 09:30 分钟数据（如盘中实时）：退回新浪竞价量估算
+    res = {}
     for c in codes:
         v = _CACHE["data"].get((c, date))
-        if v is None:
-            v = _from_bt_min(c, date)
-        if v is None:
-            missing.append(c)
-        elif v > 0:
+        if v is not None and v > 0:
             res[c] = v
-    if missing and allow_live:
-        live = _sina_auction(missing)
+    if not res and allow_live:
+        live = _sina_auction(codes)
         for c, v in live.items():
             _CACHE["data"][(c, date)] = v
             res[c] = v
-    out = {}
-    for c, hand in res.items():
-        pv = _prev_volume_hand(c, date)
-        if pv > 0 and hand > 0:
-            out[c] = round(hand / pv, 4)
-    return out
+    prev = {}
+    for r in db.rows("SELECT code, volume FROM bt_daily WHERE trade_date=("
+                     "SELECT MAX(trade_date) FROM bt_daily WHERE trade_date<?)", (date,)):
+        pv = (r["volume"] or 0) / 100.0
+        if pv > 0:
+            prev[r["code"]] = pv
+    return {c: round(h / prev[c], 4) for c, h in res.items() if prev.get(c, 0) > 0}
 
 
 def morning_ratios(codes):
