@@ -332,7 +332,9 @@ def pool_yijiner(date: str = ""):
     lad = {x["code"]: x for x in db.rows(
         "SELECT code,seal_time,open_times FROM ladder WHERE trade_date=?", (d,))}
     codes = [r["code"] for r in rows]
-    aratio = auction.morning_ratios(codes) or auction.ratios(codes, d, allow_live=False)
+    aratio, _auc_date = auction.ratios_nearest(codes, _d_iso(d))
+    if not aratio:
+        aratio = auction.morning_ratios(codes)
     qmap = market._sina_quotes(codes)
     _ZB2 = zhaban.get_map(codes)
     _n2 = datetime.datetime.now()
@@ -394,7 +396,12 @@ def rank_live(limit: int = 0):
     zt = {x["code"]: x for x in (mk.get("ladder") or [])} if _live2 else {}
     for r in items:
         hit = zt.get(r["code"])
-        r["seal_time"] = _norm_seal(hit["seal_time"], int(hit.get("open_times") or 0)) if hit else ""
+        if hit:
+            r["seal_time"] = _norm_seal(hit["seal_time"], int(hit.get("open_times") or 0))
+        else:
+            row = db.one("SELECT seal_time,open_times FROM ladder WHERE code=? AND trade_date=?",
+                         (r["code"], strategy._prev_pool_date()))
+            r["seal_time"] = _norm_seal((row or {}).get("seal_time") or "", int((row or {}).get("open_times") or 0))
         if hit:
             lv = db.one("SELECT last_seal,opens FROM seal_live WHERE code=? AND trade_date=?",
                         (r["code"], datetime.datetime.now().strftime("%Y-%m-%d")))
@@ -408,16 +415,42 @@ def rank_live(limit: int = 0):
         r["pool_label"] = yj_label if r.get("pool") == "yijiner" else "首板"
         r["eff_pct"] = round(float(r["pct"]) + (yj_bonus if r.get("pool") == "yijiner" else 0), 2)
         r["is_limit"] = bool(hit)
-        r["fund"] = hit.get("fund") if hit else None
-        r["amount"] = hit.get("amount") if hit else None
+        if hit:
+            r["fund"] = hit.get("fund")
+            r["amount"] = hit.get("amount")
+        else:
+            row = db.one("SELECT fund,amount FROM ladder WHERE code=? AND trade_date=?",
+                         (r["code"], strategy._prev_pool_date()))
+            r["fund"] = (row or {}).get("fund")
+            r["amount"] = (row or {}).get("amount")
         r["is_leader"] = bool(hit.get("is_leader")) if hit else False
 
     # 一进二竞价占比不在 10%~25% 的，不进盘中实时排行
-    aratio = auction.morning_ratios([r["code"] for r in items]) or auction.ratios(
-        [r["code"] for r in items],
-        (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "", allow_live=False)
+    _pd = strategy._prev_pool_date()
+    aratio, _auc_date = auction.ratios_nearest([r["code"] for r in items], _d_iso(_pd))
+    if not aratio:
+        aratio = auction.morning_ratios([r["code"] for r in items])
+    # 补齐首板池里的同款指标：炸板率/封板率/活跃度 + 池内形态字段
+    _codes_all = [r["code"] for r in items]
+    _zb = zhaban.get_map(_codes_all)
+    _pool_rows = {}
+    _latest_pool = (db.one("SELECT MAX(trade_date) d FROM pool") or {}).get("d") or _pd
+    for row in db.rows("SELECT code,pullback,box30,box60,trigger,turnover,trade_date FROM pool "
+                       "WHERE trade_date IN (?, ?) ORDER BY trade_date DESC", (_latest_pool, _pd)):
+        _pool_rows.setdefault(row["code"], row)
     for r in items:
         r["auc_ratio"] = aratio.get(r["code"])
+        _z = _zb.get(r["code"]) or {}
+        r["zhaban_rate"] = _z.get("rate")
+        r["seal_rate"] = _z.get("seal_rate")
+        r["touch_rate"] = _z.get("touch_rate")
+        r["level"] = _z.get("level")
+        _pr = _pool_rows.get(r["code"]) or {}
+        r["pullback"] = _pr.get("pullback")
+        r["box30"] = _pr.get("box30")
+        r["box60"] = _pr.get("box60")
+        if not r.get("trigger"):
+            r["trigger"] = _pr.get("trigger")
     items = [r for r in items
              if not (r.get("pool_label") == "一进二" and r.get("auc_ratio") is not None
                      and not (backtest.YJ_RATIO_MIN <= r["auc_ratio"] <= backtest.YJ_RATIO_MAX))]
@@ -440,7 +473,15 @@ def rank_live(limit: int = 0):
     quotes = market._sina_quotes([r["code"] for r in shown])
     for r in shown:
         q = quotes.get(r["code"])
-        if q and q.get("pct") is not None:
+        if not q:
+            continue
+        # 成交额（亿）与封单（亿）：夜盘/无梯队数据时用实时快照补
+        if q.get("amount"):
+            r["amount"] = round(float(q["amount"]) / 1e8, 2)
+        _up = round(float(q.get("prev_close") or 0) * 1.1, 2)
+        if _up and float(q.get("price") or 0) >= _up - 0.005:
+            r["fund"] = round(float(q.get("bid1_vol") or 0) * _up / 1e8, 2)
+        if q.get("pct") is not None:
             r["pct"] = q["pct"]
             if q.get("open_pct") is not None:
                 r["open_pct"] = q["open_pct"]

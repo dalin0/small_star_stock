@@ -389,10 +389,19 @@ pages['rank'] = async () => {
       <td>${esc(r.name)}</td>
       <td>${esc(r.sector)}</td>
       <td><span class="badge ${r.pool_label === '一进二' ? 'badge-amber' : 'badge-blue'}">${esc(r.pool_label || '首板')}</span>${isYizi(r) ? ' <span class="badge badge-yizi">一字板</span>' : ''}</td>
+      <td class="num">${num(r.price, 2)}</td>
       <td class="num ${clsPct(r.open_pct)}">${pct(r.open_pct)}</td>
       <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
       <td class="num"><b>${esc(r.seal_time || '--')}</b>${r.seal_time && (r.open_times||0) > 0 && !r.seal_live ? '<i class="si-tag" title="炸板后重新封板，这里显示的是首次封板时间">首封</i>' : ''}</td>
+      <td class="num">${num(r.turnover, 2)}%</td>
       ${aucCell(r, r.pool_label === '一进二' ? 'yj' : 'fb')}
+      <td class="num">${r.zhaban_rate == null ? '--' : Number(r.zhaban_rate).toFixed(2) + '%'}</td>
+      <td class="num">${r.seal_rate == null ? '--' : Number(r.seal_rate).toFixed(2) + '%'}</td>
+      <td>${levelBadge(r.level)}</td>
+      <td class="num">${r.pullback == null ? '--' : num(r.pullback * 100, 1) + '%'}</td>
+      <td class="num">${r.box30 == null ? '--' : num(r.box30 * 100, 1) + '%'}</td>
+      <td class="num">${r.box60 == null ? '--' : num(r.box60 * 100, 1) + '%'}</td>
+      <td><span class="badge badge-line">${esc(r.trigger || '--')}</span></td>
       <td>${(r.open_times || 0) > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
       <td class="num">${r.fund != null ? num(r.fund, 2) + ' 亿' : '--'}</td>
       <td class="num">${r.amount != null ? num(r.amount, 2) + ' 亿' : '--'}</td>
@@ -416,7 +425,7 @@ pages['rank'] = async () => {
         </div>
       </div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th class="num">涨停时间</th><th class="num">竞价占比</th><th>炸板</th><th class="num">封单</th><th class="num">成交额</th><th>龙头</th></tr></thead>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th class="num">涨停时间</th><th class="num">换手</th><th class="num">竞价占比</th><th class="num">炸板率</th><th class="num">封板率</th><th>活跃度</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th><th>炸板</th><th class="num">封单</th><th class="num">成交额</th><th>龙头</th></tr></thead>
         <tbody>${body || '<tr><td colspan="12" class="empty">暂无候选</td></tr>'}</tbody>
       </table></div>
       <div class="table-foot">更新 ${data.updated_at} · 共 ${data.total} 只 · 显示前 ${rows.length} 只 · 首板 + 一进二 合并去重，不包含 3 板及以上</div>
