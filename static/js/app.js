@@ -143,7 +143,6 @@ pages['review'] = async () => {
     <div class="review-top">
       <div class="tabs review-tabs">
         <button class="tab active" data-anchor="rv-gate">复盘总览</button>
-        <button class="tab" data-anchor="rv-emotion">情绪周期</button>
         <button class="tab" data-anchor="rv-theme">主线题材</button>
         <button class="tab" data-anchor="rv-dragon">龙虎榜</button>
         <button class="tab" data-anchor="rv-note">复盘笔记</button>
@@ -176,41 +175,28 @@ pages['review'] = async () => {
           <div class="ga"><span>总仓位上限</span><b>${g.position_limit}/100</b></div>
           <div class="ga"><span>允许动作</span><b class="blue">${g.allow}</b></div>
           <div class="ga"><span>口径</span><p>${esc(g.allow_desc)}</p></div>
+          <div class="ga"><span>情绪分</span><b>${e.score}<small style="font-weight:400;color:#8b94a6"> /100 · ${esc(e.label)}</small></b></div>
         </div>
       </div>
-    </div>
-
-    <div class="card" id="rv-emotion" style="margin-top:16px">
-      <div class="card-head"><div><div class="card-title">情绪周期</div><div class="card-sub">${esc(e.desc)}</div></div><span class="badge badge-amber">${e.label}</span></div>
-      <div class="emotion-grid">
-        <div class="emotion-score">
-          <div class="score-num">${e.score}</div>
-          <div class="score-label">${e.label}</div>
-          <div class="score-sub">/ 100 · 冰点→高潮</div>
-        </div>
+      <div class="gate-extra">
         <div class="index-grid">
           ${e.indexes.map((x) => `<div class="index-item"><span>${x.name}</span><b class="${clsPct(x.pct)}">${num(x.value, 2)}</b><i class="${clsPct(x.pct)}">${x.change >= 0 ? '+' : ''}${num(x.change, 2)}（${pct(x.pct)}）</i></div>`).join('')}
           <div class="index-item"><span>两市成交额</span><b>${num(e.amount, 0)} 亿</b><i>沪 ${num(e.amount_sh, 0)} · 深 ${num(e.amount_sz, 0)}</i></div>
-          <div class="index-item"><span>行情</span><b>${e.updated_at || '--'}</b><i>${e.source === 'eastmoney' ? '东财实时' : '样例'}</i></div>
         </div>
-      </div>
-      <div class="breadth">
-        <div class="breadth-head"><span>涨跌家数（两市）</span><span>上涨 <b class="up">${e.up}</b> · 平盘 <b class="flat">${e.flat}</b> · 下跌 <b class="down">${e.down}</b></span></div>
-        <div class="breadth-bar">
-          <span class="up" style="width:${(e.up / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
-          <span class="flat" style="width:${(e.flat / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
-          <span class="down" style="width:${(e.down / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
+        <div class="breadth">
+          <div class="breadth-head"><span>涨跌家数（两市）</span><span>上涨 <b class="up">${e.up}</b> · 平盘 <b class="flat">${e.flat}</b> · 下跌 <b class="down">${e.down}</b></span></div>
+          <div class="breadth-bar">
+            <span class="up" style="width:${(e.up / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
+            <span class="flat" style="width:${(e.flat / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
+            <span class="down" style="width:${(e.down / (e.up + e.down + e.flat) * 100).toFixed(1)}%"></span>
+          </div>
         </div>
-      </div>
-      <div class="temp-row">
-        <div class="temp-item"><span>涨停</span><b>${t.limit_up}</b></div>
-        <div class="temp-item"><span>跌停</span><b>${t.limit_down}</b></div>
-        <div class="temp-item"><span>炸板</span><b>${t.broken}</b></div>
-        <div class="temp-item"><span>连板高度</span><b>${t.height}</b></div>
-        <div class="temp-item"><span>晋级率</span><b>${t.promotion}%</b></div>
-        <div class="temp-item"><span>昨日涨停溢价</span><b class="${clsPct(t.premium)}">${pct(t.premium)}</b></div>
-        <div class="temp-item"><span>红盘率</span><b>${t.red_rate}%</b></div>
-        <div class="temp-item"><span>大面率</span><b>${t.big_loss}%</b></div>
+        <div class="temp-row">
+          <div class="temp-item"><span>晋级率</span><b>${t.promotion}%</b></div>
+          <div class="temp-item"><span>昨日涨停溢价</span><b class="${clsPct(t.premium)}">${pct(t.premium)}</b></div>
+          <div class="temp-item"><span>红盘率</span><b>${t.red_rate}%</b></div>
+          <div class="temp-item"><span>大面率</span><b>${t.big_loss}%</b></div>
+        </div>
       </div>
     </div>
 

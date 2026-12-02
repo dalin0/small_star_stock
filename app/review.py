@@ -103,6 +103,18 @@ def build_review(date=""):
         amount, amount_sh, amount_sz = 13924.0, 6000.0, 7924.0
         market_time, market_source = "", "sample"
         market_date = ""
+    # 东财拿不到宽度时，用本地股票表兜底（避免全 0）
+    if not (up_m + down_m + flat_m):
+        up_m = len([s for s in stocks if float(s["pct"]) > 0])
+        down_m = len([s for s in stocks if float(s["pct"]) < 0])
+        flat_m = len(stocks) - up_m - down_m
+        if up_m + down_m + flat_m:
+            market_source = market_source or "local"
+    if amount <= 0:
+        try:
+            amount = round(sum(float(s.get("amount") or 0) for s in stocks) / 1e8, 0)
+        except Exception:
+            pass
     total_m = up_m + down_m + flat_m
     red_rate = up_m / total_m if total_m else 0
     big_loss = 0.0
