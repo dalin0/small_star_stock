@@ -26,7 +26,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULT_PATH = os.path.join(BASE, "data", "backtest.json")
 
 FEE_RATE = 0.00008          # 万 0.8 单边
-TRIGGER_PCT = 9.7           # 买入触发涨幅
+TRIGGER_PCT = 9.6           # 买入触发涨幅
 YIJINER_BONUS = 0.005
 YIJINER_MIN_AUCTION_HAND = 90000.0   # 一进二要拿 +0.5%，9:25 竞价量需 > 9 万手
 LIMIT_RATIO = 0.10
