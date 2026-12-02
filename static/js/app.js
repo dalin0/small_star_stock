@@ -333,6 +333,7 @@ pages['first-board'] = async () => {
       <td>${r.seal_time ? `<b>${esc(r.seal_time)}</b>` : '--'}</td>
       <td class="num">${num(r.turnover)}%</td>
       ${aucCell(r, 'fb')}
+      <td class="num">${r.zhaban_rate == null ? '--' : Number(r.zhaban_rate).toFixed(2) + '%'}</td>
       <td class="num">${num((r.pullback || 0) * 100, 1)}%</td>
       <td class="num">${num((r.box30 || 0) * 100, 1)}%</td>
       <td class="num">${num((r.box60 || 0) * 100, 1)}%</td>
@@ -354,7 +355,7 @@ pages['first-board'] = async () => {
         </div>
       </div>
       <div class="table-wrap"><table class="table" id="fb-table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>涨停时间</th><th class="num">换手</th><th class="num">竞价占比</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>涨停时间</th><th class="num">换手</th><th class="num">竞价占比</th><th class="num">炸板率</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
         <tbody>${body}</tbody>
       </table></div>
       <div class="table-foot">回撤 = 距 120 日高点；箱30/箱60 = 箱体振幅；数据由 scan_pool1 逻辑扫描生成</div>
@@ -415,7 +416,7 @@ pages['rank'] = async () => {
         </div>
       </div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th class="num">涨停时间</th><th class="num">竞价占比</th><th>炸板</th><th class="num">封单</th><th class="num">成交额</th><th>龙头</th></tr></thead>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th class="num">涨停时间</th><th class="num">竞价占比</th><th class="num">炸板率</th><th>炸板</th><th class="num">封单</th><th class="num">成交额</th><th>龙头</th></tr></thead>
         <tbody>${body || '<tr><td colspan="12" class="empty">暂无候选</td></tr>'}</tbody>
       </table></div>
       <div class="table-foot">更新 ${data.updated_at} · 共 ${data.total} 只 · 显示前 ${rows.length} 只 · 首板 + 一进二 合并去重，不包含 3 板及以上</div>
@@ -443,6 +444,7 @@ pages['yijiner'] = async () => {
       <td><b>${esc(r.seal_time || '--')}</b></td>
       <td class="num">${num(r.turnover)}%</td>
       ${aucCell(r, 'yj')}
+      <td class="num">${r.zhaban_rate == null ? '--' : Number(r.zhaban_rate).toFixed(2) + '%'}</td>
       <td>${r.open_times > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
       <td class="num">${num(r.vol_ratio, 2)}</td>
       <td><span class="badge badge-line">${esc(r.trigger || '--')}</span></td>

@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -183,6 +183,7 @@ def pool_first_board(date: str = "", limit: int = 0):
     codes = [r["code"] for r in rows]
     aratio = auction.morning_ratios(codes) or auction.ratios(
         codes, (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "", allow_live=False)
+    _ZB = zhaban.get_map(codes)
     quotes = market._sina_quotes(codes)
     mk = market.fetch_market() or {}
     _now = datetime.datetime.now()
@@ -205,6 +206,7 @@ def pool_first_board(date: str = "", limit: int = 0):
         dct["seal_time"] = _norm_seal(market.seal_time_seconds(d, dct["code"], hit["seal_time"] if hit else ""), int(hit.get("open_times") or 0) if hit else 0)
         dct["open_times"] = int(hit.get("open_times") or 0) if hit else 0
         dct["auc_ratio"] = aratio.get(dct["code"])
+        dct["zhaban_rate"] = _ZB.get(dct["code"])
         tr = dct.get("trigger") or ""
         dct["both"] = ("①" in tr and "②" in tr)
         out.append(dct)
@@ -230,6 +232,7 @@ def pool_yijiner(date: str = ""):
     aratio = auction.morning_ratios(codes) or auction.ratios(
         codes, (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "", allow_live=False)
     qmap = market._sina_quotes(codes)
+    _ZB2 = zhaban.get_map(codes)
     _n2 = datetime.datetime.now()
     _preopen2 = (_n2.hour * 100 + _n2.minute) < 925
     out = []
@@ -247,7 +250,8 @@ def pool_yijiner(date: str = ""):
                     "both": ("①" in tr and "②" in tr),
                     "fund": None, "open_pct": q.get("open_pct"),
                     "pct": (q.get("pct") if q.get("pct") is not None else r["pct"]),
-                    "auc_ratio": aratio.get(r["code"])})
+                    "auc_ratio": aratio.get(r["code"]),
+                    "zhaban_rate": _ZB2.get(r["code"])})
     for r in out:
         if _preopen2:
             r["pct"] = None
