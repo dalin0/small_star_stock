@@ -44,20 +44,25 @@ def _trade_stats():
     """交易统计与「持仓」页同源：模拟盘状态 + 实时价。"""
     try:
         from . import simtrade, market
-        st = simtrade.state() or {}
-        code = (st.get("code") or "").strip()
-        if not code:
+        ps = simtrade.positions()
+        if not ps:
             return {"positions": 0, "total_pv": 0.0, "total_pnl": 0.0, "pnl_pct": 0.0, "win_rate": 0.0}
-        vol = float(st.get("volume") or 0)
-        cost = float(st.get("cost") or 0)
-        price = market.live_price(code) or cost
-        mv = price * vol
-        pnl = (price - cost) * vol
-        return {"positions": 1, "code": code, "name": st.get("name") or code,
-                "price": round(price, 2), "total_pv": round(mv, 2),
+        mv = pnl = cost_sum = 0.0
+        wins = 0
+        for p in ps:
+            vol = float(p["shares"] or 0)
+            cost = float(p["cost"] or 0)
+            price = market.live_price(p["code"]) or cost
+            mv += price * vol
+            pnl += (price - cost) * vol
+            cost_sum += cost * vol
+            if price > cost:
+                wins += 1
+        return {"positions": len(ps), "code": ps[0]["code"], "name": ps[0].get("name") or "",
+                "price": round(market.live_price(ps[0]["code"]) or 0, 2), "total_pv": round(mv, 2),
                 "total_pnl": round(pnl, 2),
-                "pnl_pct": round(pnl / (cost * vol) * 100, 2) if cost and vol else 0.0,
-                "win_rate": 100.0 if pnl > 0 else 0.0}
+                "pnl_pct": round(pnl / cost_sum * 100, 2) if cost_sum else 0.0,
+                "win_rate": round(wins / len(ps) * 100, 1)}
     except Exception:
         pos = db.rows("SELECT pos.code,s.name,pos.volume,pos.cost,s.price FROM positions pos "
                       "JOIN stocks s ON s.code=pos.code")

@@ -402,10 +402,12 @@ def rank_live(limit: int = 0):
     if _bl:
         shown = [r for r in shown if r["code"] not in _bl]
         items = [r for r in items if r["code"] not in _bl]
-    _st = simtrade.state() or {}
-    if (_st.get("code") or "").strip():
+    _ps = simtrade.positions()
+    if len(_ps) >= 2:
         target = None
-        data["blocked"] = "持仓中（%s %s），卖出后才开新仓" % (_st.get("name") or "", _st.get("code") or "")
+        data["blocked"] = "已满仓（%d/2 只），卖出后才开新仓" % len(_ps)
+    elif len(_ps) == 1:
+        data["blocked"] = "持仓中（%s %s），仍可再买 1 只" % (_ps[0].get("name") or "", _ps[0]["code"])
     if target is not None and target not in shown:
         shown.append(target)
 
@@ -505,29 +507,30 @@ def _sell_hint(price, prev):
         return "行情未就绪"
     up = round(prev * 1.1, 2)
     if price >= up - 0.005:
-        return "一字/封板：封单≥1000万持有、开板即卖；封单<1000万开盘卖"
+        return "一字/封板：封单≥2000万持有、开板即卖；封单<2000万卖出"
     return "非一字：开盘直接卖"
 
 
 @app.get("/api/positions")
 def positions():
-    """持仓来自模拟盘状态（simtrade 自动买卖后更新）。"""
+    """持仓来自模拟盘（sim_pos），支持多只。"""
     simtrade.init()
-    st = simtrade.state() or {}
-    code = (st.get("code") or "").strip()
-    cash = float(st.get("cash") or 0)
-    capital = float(st.get("capital") or 99160)
+    acct = simtrade.account() or {}
+    cash = float(acct.get("cash") or 0)
+    capital = float(acct.get("capital") or 99160)
     items = []
     total_mv = 0.0
     total_cost = 0.0
     total_fee = 0.0
-    if code:
+    plist = simtrade.positions()
+    for p in plist:
+        code = p["code"]
         q = market._sina_quotes([code]).get(code) or {}
         s = db.one("SELECT name,sector,price,turnover FROM stocks WHERE code=?", (code,)) or {}
-        price = market.live_price(code) or float(s.get("price") or 0)
+        price = market.live_price(code) or float(q.get("price") or 0) or float(s.get("price") or 0) or float(p["cost"])
         prev_px = float(q.get("prev_close") or 0)
-        cost = float(st.get("cost") or 0)
-        vol = float(st.get("volume") or 0)
+        cost = float(p["cost"] or 0)
+        vol = float(p["shares"] or 0)
         mv = price * vol
         fee = round(mv * 0.00008, 2)
         pnl = (price - cost) * vol - fee
@@ -535,15 +538,17 @@ def positions():
         total_cost += cost * vol
         total_fee += fee
         items.append({
-            "code": code, "name": (s or {}).get("name") or st.get("name") or code,
+            "code": code, "name": (s or {}).get("name") or p.get("name") or code,
             "sector": (s or {}).get("sector") or "", "volume": vol, "available": vol,
             "cost": cost, "price": price, "market_value": round(mv, 2), "fee": fee,
             "pnl": round(pnl, 2), "pnl_pct": round(pnl / (cost * vol) * 100, 2) if cost * vol else 0,
-            "weight": 100.0, "turnover": (s or {}).get("turnover") or 0,
-            "available_pct": 100.0, "prev_close": prev_px or None,
+            "weight": 0.0, "turnover": (s or {}).get("turnover") or 0,
+            "entry_date": p.get("entry_date") or "", "prev_close": prev_px or None,
             "sell_decision": _sell_hint(price, prev_px),
         })
     total_asset = total_mv + cash
+    for it in items:
+        it["weight"] = round(it["market_value"] / total_asset * 100, 1) if total_asset > 0 else 0
     total_pnl = total_asset - capital
     return {
         "summary": {
@@ -552,6 +557,7 @@ def positions():
             "total_pnl": round(total_pnl, 2),
             "total_pnl_pct": round(total_pnl / capital * 100, 2) if capital else 0,
             "total_fee": round(total_fee, 2), "fee_rate": 0.00008, "cash": round(cash, 2),
+            "count": len(items),
         },
         "list": items,
     }

@@ -506,7 +506,7 @@ pages['positions'] = async () => {
       <div class="stat"><div class="stat-label">手续费</div><div class="stat-value">${money(s.total_fee || 0)}</div><div class="stat-sub">万 0.8 双边</div></div>
     </div>
     <div class="card">
-      <div class="card-head"><div><div class="card-title">持仓明细</div><div class="card-sub">今日按策略全仓买入天创股份</div></div></div>
+      <div class="card-head"><div><div class="card-title">持仓明细</div><div class="card-sub">模拟盘按策略自动交易 · 共 ${data.list.length} 只 · 每日 9:24 起自动判定卖出、9:30 后按 9.7% 触发买入</div></div></div>
       <div class="table-wrap"><table class="table">
         <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">持仓</th><th class="num">可用</th><th class="num">成本</th><th class="num">现价</th><th class="num">市值</th><th class="num">手续费</th><th class="num">盈亏</th><th class="num">盈亏%</th><th class="num">仓位</th></tr></thead>
         <tbody>${body || '<tr><td colspan="11" class="empty">暂无持仓</td></tr>'}</tbody>
