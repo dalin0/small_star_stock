@@ -471,7 +471,8 @@ pages['yijiner'] = async () => {
 };
 
 pages['positions'] = async () => {
-  const [data, tr, eq] = await Promise.all([api('/api/positions'), api('/api/trades'), api('/api/equity')]);
+  const [data, tr, eq, rk, rc] = await Promise.all([api('/api/positions'), api('/api/trades'), api('/api/equity'),
+    api('/api/risk').catch(() => null), api('/api/recorder').catch(() => null)]);
   const s = data.summary;
   const body = data.list.map((r) => `
     <tr>
@@ -498,6 +499,17 @@ pages['positions'] = async () => {
         <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">持仓</th><th class="num">可用</th><th class="num">成本</th><th class="num">现价</th><th class="num">市值</th><th class="num">手续费</th><th class="num">盈亏</th><th class="num">盈亏%</th><th class="num">仓位</th></tr></thead>
         <tbody>${body || '<tr><td colspan="11" class="empty">暂无持仓</td></tr>'}</tbody>
       </table></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div><div class="card-title">风控与录制</div>
+        <div class="card-sub">借鉴 vnpy RiskManager / DataRecorder</div></div>
+        <span class="badge ${rk && rk.ok ? 'badge-green' : 'badge-amber'}">${rk && rk.ok ? '风控正常' : '已触发限制'}</span></div>
+      <div class="stat-row" style="padding:6px 16px 14px">
+        <div class="stat"><div class="stat-label">日亏上限</div><div class="stat-value">${rk ? rk.config.daily_loss_limit : '-'}%</div><div class="stat-sub">当日已实现 ${rk ? money(rk.stats.realized_pnl) : '-'}</div></div>
+        <div class="stat"><div class="stat-label">连亏停手</div><div class="stat-value">${rk ? rk.config.max_streak_loss : '-'} 笔</div><div class="stat-sub">当前连亏 ${rk ? rk.stats.loss_streak : 0} 笔</div></div>
+        <div class="stat"><div class="stat-label">行情录制</div><div class="stat-value">${rc && rc.enabled ? '开启' : '关闭'}</div><div class="stat-sub">${rc ? rc.watch + ' 只 · 每 ' + rc.interval + ' 秒' : '-'}</div></div>
+        <div class="stat"><div class="stat-label">已录数据</div><div class="stat-value">${rc ? rc.tick_rows : 0}</div><div class="stat-sub">分钟线 ${rc ? rc.bar_rows : 0} 根</div></div>
+      </div>
     </div>
     <div class="card" style="margin-top:16px">
       <div class="card-head"><div><div class="card-title">盈亏曲线</div><div class="card-sub">总资产 + 累计盈亏</div></div></div>
@@ -693,7 +705,7 @@ pages['strategies'] = async () => {
       <div id="my-style-preview" class="muted">加载中…</div>
     </div>
     <div class="card" id="bt-card">
-      <div class="card-head"><div><div class="card-title">策略回测</div><div class="card-sub">日线选池 + 1 分钟撮合 · 9.7% 触发 · 开盘达标不买 · 一进二竞价量>9万手才+0.5% · 非一字竞价卖 · 卖出后可再买 · 月末清仓</div></div>
+      <div class="card-head"><div><div class="card-title">策略回测</div><div class="card-sub">日线选池 + 1 分钟撮合 · 9.7% 触发 · 滑点 0.15% · 单笔≤分钟量 25% · 非一字竞价卖 · 月末清仓</div></div>
         <span class="badge">可回测 ${win.min || '—'} ~ ${win.max || '—'}</span></div>
       <div class="bt-form">
         <div class="field"><label>初始资金</label><input class="input" id="bt-capital" value="100000"></div>

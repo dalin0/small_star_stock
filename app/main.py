@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -28,6 +28,7 @@ async def lifespan(app):
     seed.seed()
     scheduler.start()
     simtrade.start()
+    recorder.start()
 
     def _warm():
         """启动后后台预热：涨停梯队、竞价占比、池内报价，避免首屏卡顿。"""
@@ -509,6 +510,42 @@ def _sell_hint(price, prev):
     if price >= up - 0.005:
         return "一字/封板：封单≥2000万持有、开板即卖；封单<2000万卖出"
     return "非一字：开盘直接卖"
+
+
+@app.get("/api/risk")
+def api_risk():
+    cfg = risk.config()
+    st = risk.stats()
+    ok, why, _ = risk.check(float((simtrade.account() or {}).get("capital") or 99160))
+    return {"config": cfg, "stats": st, "ok": ok, "reason": why}
+
+
+@app.post("/api/risk")
+def api_risk_set(body: dict):
+    return risk.set_config(body or {})
+
+
+@app.get("/api/recorder")
+def api_recorder():
+    return recorder.status()
+
+
+@app.post("/api/recorder")
+def api_recorder_set(body: dict):
+    if "enabled" in (body or {}):
+        recorder.CFG["enabled"] = bool(body["enabled"])
+    if "interval" in (body or {}):
+        recorder.CFG["interval"] = max(3, int(body["interval"]))
+    return recorder.status()
+
+
+@app.get("/api/live_min")
+def api_live_min(code: str = "", limit: int = 240):
+    if not code:
+        return []
+    return [dict(r) for r in db.rows(
+        "SELECT minute,open,high,low,close,volume FROM live_min WHERE code=? ORDER BY minute DESC LIMIT ?",
+        (code.upper(), limit))]
 
 
 @app.get("/api/engine")

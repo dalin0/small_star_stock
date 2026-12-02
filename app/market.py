@@ -82,72 +82,10 @@ _MK_DOWN_UNTIL = 0.0    # 指数接口熔断（失败后 120 秒内不再尝试�
 
 
 def _sina_quotes(codes, ttl=5.0):
-    global _SINA_DOWN_UNTIL
-    now = time.time()
-    out = {}
-    need = []
-    for c in codes:
-        v = _QCACHE.get(c)
-        if v and now - v[0] < ttl:
-            out[c] = v[1]
-        else:
-            need.append(c)
-    if not need:
-        return out
-    if now < _SINA_DOWN_UNTIL:
-        return out
-    for i in range(0, len(need), 600):
-        batch = need[i:i + 600]
-        q = ",".join(("sh" if c.endswith(".SH") else ("sz" if c.endswith(".SZ") else "bj")) + c[:6] for c in batch)
-        try:
-            r = requests.get("https://hq.sinajs.cn/list=" + q, headers={
-                "Referer": "https://finance.sina.com.cn/", "User-Agent": "Mozilla/5.0"},
-                timeout=4, proxies={"http": None, "https": None})
-            r.encoding = "gbk"
-            for line in r.text.splitlines():
-                if '="' not in line:
-                    continue
-                head, val = line.split('="', 1)
-                sym = head.split("hq_str_")[-1]
-                parts = val.rstrip('";').split(",")
-                if len(parts) < 3:
-                    continue
-                try:
-                    op, prev = float(parts[1]), float(parts[2])
-                except Exception:
-                    continue
-                if prev > 0:
-                    market = sym[:2]
-                    full = sym[2:] + (".SH" if market == "sh" else (".SZ" if market == "sz" else ".BJ"))
-                    price = float(parts[3]) if len(parts) > 3 and parts[3] else 0.0
-                    if price <= 0:
-                        continue          # 集合竞价未成交/停牌：不给价格，避免算出 -100%
-                    try:
-                        b1v = float(parts[10] or 0) if len(parts) > 10 else 0.0
-                    except Exception:
-                        b1v = 0.0
-                    _QCACHE[full] = (now, {
-                        "bid1_vol": b1v, "price": round(price, 2),
-                        "prev_close": round(prev, 2),
-                        "open": round(op, 2) if op > 0 else None,
-                        "open_pct": round((op - prev) / prev * 100.0, 2) if op > 0 else None,
-                        "pct": round((price - prev) / prev * 100.0, 2),
-                    })
-                    out[full] = {
-                        "bid1_vol": b1v,
-                        "price": round(price, 2),
-                        "prev_close": round(prev, 2),
-                        "open": round(op, 2) if op > 0 else None,
-                        "open_pct": round((op - prev) / prev * 100.0, 2) if op > 0 else None,
-                        "pct": round((price - prev) / prev * 100.0, 2),
-                    }
-        except Exception:
-            _SINA_DOWN_UNTIL = time.time() + 20
-            break
-    return out
+    """委托统一行情源（app/feed.py）。"""
+    from . import feed
+    return feed.quotes(codes, ttl)
 
-
-_SEAL_CACHE = {}
 
 
 def historical_seal_times(date8):

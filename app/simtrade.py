@@ -9,7 +9,7 @@ import datetime
 import threading
 import time
 
-from . import db, market, engine
+from . import db, market, engine, risk
 
 SEAL_MIN = 2e7          # 封单 <2000 万卖出
 TRIGGER = 9.7
@@ -184,6 +184,10 @@ def tick():
             _snapshot_equity()
             return
         _last_scan["t"] = time.time()
+        _ok, _why, _ = risk.check(float(account()["capital"]))
+        if not _ok:
+            print("[模拟盘] 风控拦截：%s" % _why, flush=True)
+            return
         rows = _pools()
         if not rows:
             return

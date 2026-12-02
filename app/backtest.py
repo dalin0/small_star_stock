@@ -27,6 +27,8 @@ RESULT_PATH = os.path.join(BASE, "data", "backtest.json")
 
 FEE_RATE = 0.00008          # 万 0.8 单边
 TRIGGER_PCT = 9.7           # 买入触发涨幅（与 QMT v1.0 一致）
+SLIPPAGE = 0.0015           # 滑点（单边，0.15%）：买入上滑、卖出下滑
+VOL_LIMIT = 0.25            # 单笔买入不超过该分钟成交量的 25%
 YIJINER_BONUS = 0.005
 YIJINER_MIN_AUCTION_HAND = 90000.0   # 一进二要拿 +0.5%，9:25 竞价量需 > 9 万手
 LIMIT_RATIO = 0.10
@@ -133,10 +135,10 @@ def _pack(rows):
 def load_min(code, d0, d1):
     """读 1 分钟线：本地 bt_min 优先；本地没有再走数据源；都拿不到就跳过（计数）。"""
     lo, hi = d0 + " 00:00", d1 + " 23:59"
-    rows = db.rows("SELECT time,open,high,low,close FROM bt_min WHERE code=? AND time>=? "
+    rows = db.rows("SELECT time,open,high,low,close,volume FROM bt_min WHERE code=? AND time>=? "
                    "AND time<=? ORDER BY time", (code, lo, hi))
     if rows:
-        return [(r["time"], r["open"], r["high"], r["low"], r["close"]) for r in rows]
+        return [(r["time"], r["open"], r["high"], r["low"], r["close"], r["volume"] or 0) for r in rows]
     try:
         bars = stockdb_source.fetch_kline(code, "1m", 6000, "qfq",
                                           d0.replace("-", ""), d1.replace("-", ""))
@@ -154,7 +156,7 @@ def load_min(code, d0, d1):
         conn.commit()
     finally:
         conn.close()
-    return [(b["time"], b["open"], b["high"], b["low"], b["close"])
+    return [(b["time"], b["open"], b["high"], b["low"], b["close"], b.get("volume") or 0)
             for b in bars if lo <= b["time"] <= hi]
 
 
@@ -272,7 +274,7 @@ def _trigger(bars, prev_close, up, not_before=None):
     open_px = bars[0][1] or bars[0][4]
     if open_px and open_px / prev_close - 1 >= TRIGGER_PCT / 100.0:
         return None
-    for tm, o, h, l, c in bars:
+    for tm, o, h, l, c, *rest in bars:
         if not c or not prev_close:
             continue
         if not_before and tm <= not_before:
@@ -375,11 +377,12 @@ def _run_v2(start, end, capital, max_pos=2):
             up = _limit_price(bars, prev)
             res = _sim_sell(bars, prev, up)
             if res.get("sold"):
-                amt = res["price"] * p["shares"]; fee = amt * FEE_RATE
+                sp = max(0.01, res["price"] * (1 - SLIPPAGE))
+                amt = sp * p["shares"]; fee = amt * FEE_RATE
                 cash += amt - fee
-                pnl = (res["price"] - p["cost"]) * p["shares"] - fee - p["fee"]
+                pnl = (sp - p["cost"]) * p["shares"] - fee - p["fee"]
                 orders.append({**p, "sell_date": B, "sell_time": res["time"][11:16],
-                               "sell_price": res["price"], "pnl": round(pnl, 2),
+                               "sell_price": round(sp, 2), "pnl": round(pnl, 2),
                                "ret": round(pnl / (p["cost"] * p["shares"]) * 100, 2),
                                "reason": res["reason"]})
                 del pos[code]
@@ -389,7 +392,7 @@ def _run_v2(start, end, capital, max_pos=2):
                 p = pos[code]; b = daily.get(code); j = b["idx"].get(B) if b else None
                 if j is None or not b["c"][j]:
                     continue
-                price = round(b["c"][j], 2); amt = price * p["shares"]; fee = amt * FEE_RATE
+                price = round(b["c"][j] * (1 - SLIPPAGE), 2); amt = price * p["shares"]; fee = amt * FEE_RATE
                 cash += amt - fee
                 pnl = (price - p["cost"]) * p["shares"] - fee - p["fee"]
                 orders.append({**p, "sell_date": B, "sell_time": "15:00", "sell_price": price,
@@ -429,10 +432,15 @@ def _run_v2(start, end, capital, max_pos=2):
                 picks.append({"code": code, "pool": cand[code], **tk, "prev": prev,
                               "seal_time": seal, "eff": round((pct + bonus) * 100, 2)})
             picks.sort(key=lambda x: (x["time"], -x["eff"]))
+            bars_of = {}
+            for pk in picks:
+                if pk["code"] not in bars_of:
+                    bars_of[pk["code"]] = load_min(pk["code"], B, B)
             for pk in picks:
                 if len(pos) >= max_pos:
                     break
-                price = pk["price"]
+                _up = round(float(pk.get("prev") or 0) * 1.1, 2) or 1e9
+                price = round(min(_up, pk["price"] * (1 + SLIPPAGE)), 2)
                 mv = 0.0
                 for c2, p2 in pos.items():
                     bb = daily.get(c2); jj = bb["idx"].get(B) if bb else None
@@ -442,7 +450,18 @@ def _run_v2(start, end, capital, max_pos=2):
                 lots = int(min(budget, cash) / (price * 100)) if price > 0 else 0
                 if lots <= 0:
                     continue
-                vol = lots * 100; amt = price * vol; fee = amt * FEE_RATE
+                vol = lots * 100
+                # 成交量约束：不超过触发那一分钟成交量的 VOL_LIMIT
+                cap = 0
+                for _b in bars_of.get(pk["code"], []):
+                    if _b[0] == pk["time"]:
+                        cap = int((_b[5] if len(_b) > 5 else 0) * VOL_LIMIT)
+                        break
+                if cap > 0 and vol > cap:
+                    vol = max(0, cap // 100 * 100)
+                if vol <= 0:
+                    continue
+                amt = price * vol; fee = amt * FEE_RATE
                 if amt + fee > cash:
                     continue
                 cash -= amt + fee
@@ -482,7 +501,7 @@ def _run_v2(start, end, capital, max_pos=2):
         "max_win": round(max((o["pnl"] for o in orders), default=0), 2),
         "max_loss": round(min((o["pnl"] for o in orders), default=0), 2),
         "profit_factor": None, "orders": orders, "curve": curve, "holding": bool(pos),
-        "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "mode": "v2",
+        "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "slippage": SLIPPAGE, "vol_limit": VOL_LIMIT, "mode": "v2",
         "minute_misses": _MISS["n"], "max_positions": max_pos,
     }
 
@@ -664,13 +683,24 @@ def _run(start, end, capital, mode="both"):
             if picks:
                 picks.sort(key=lambda x: (x["time"], -x["eff"]))
                 best = picks[0]
-                price = best["price"]
+                _up = round(float(best.get("prev_close") or 0) * 1.1, 2) or 1e9
+                price = round(min(_up, best["price"] * (1 + SLIPPAGE)), 2)
                 frac = 1.0
                 if mode == "risk":
                     frac = RISK_FRAC * (0.5 if throttled else 1.0)
                 lots = int(cash * frac / (price * 100)) if price > 0 else 0
                 if lots > 0:
                     vol = lots * 100
+                    _bars = load_min(best["code"], B, B)
+                    _cap = 0
+                    for _b in _bars:
+                        if _b[0] == best["time"]:
+                            _cap = int((_b[5] if len(_b) > 5 else 0) * VOL_LIMIT)
+                            break
+                    if _cap > 0 and vol > _cap:
+                        vol = max(0, _cap // 100 * 100)
+                    if vol <= 0:
+                        lots = 0
                     amount = price * vol
                     fee = amount * FEE_RATE
                     if amount + fee <= cash:
@@ -738,7 +768,7 @@ def _run(start, end, capital, mode="both"):
         "max_drawdown": round(mdd, 2),
         "max_win": round(max((o["pnl"] for o in orders), default=0), 2),
         "max_loss": round(min((o["pnl"] for o in orders), default=0), 2),
-        "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "holding": bool(open_pos), "mode": mode,
+        "fee_rate": FEE_RATE, "trigger_pct": TRIGGER_PCT, "slippage": SLIPPAGE, "vol_limit": VOL_LIMIT, "holding": bool(open_pos), "mode": mode,
         "minute_misses": _MISS["n"],
         "yj_ratio_range": [YJ_RATIO_MIN, YJ_RATIO_MAX] if mode == "yj_ratio" else None,
         "risk_params": ({"frac": RISK_FRAC, "throttle_dd": RISK_THROTTLE_DD,
