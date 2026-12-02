@@ -334,6 +334,8 @@ pages['first-board'] = async () => {
       <td class="num">${num(r.turnover)}%</td>
       ${aucCell(r, 'fb')}
       <td class="num">${r.zhaban_rate == null ? '--' : Number(r.zhaban_rate).toFixed(2) + '%'}</td>
+      <td class="num">${r.seal_rate == null ? '--' : Number(r.seal_rate).toFixed(2) + '%'}</td>
+      <td>${levelBadge(r.level)}</td>
       <td class="num">${num((r.pullback || 0) * 100, 1)}%</td>
       <td class="num">${num((r.box30 || 0) * 100, 1)}%</td>
       <td class="num">${num((r.box60 || 0) * 100, 1)}%</td>
@@ -355,12 +357,18 @@ pages['first-board'] = async () => {
         </div>
       </div>
       <div class="table-wrap"><table class="table" id="fb-table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>涨停时间</th><th class="num">换手</th><th class="num">竞价占比</th><th class="num">炸板率</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>涨停时间</th><th class="num">换手</th><th class="num">竞价占比</th><th class="num">炸板率</th><th class="num">封板率</th><th>活跃度</th><th class="num">回撤</th><th class="num">箱30</th><th class="num">箱60</th><th>触发</th></tr></thead>
         <tbody>${body}</tbody>
       </table></div>
       <div class="table-foot">回撤 = 距 120 日高点；箱30/箱60 = 箱体振幅；数据由 scan_pool1 逻辑扫描生成</div>
     </div>`;
 };
+
+function levelBadge(level) {
+  if (!level) return '--';
+  const cls = level === '活跃' ? 'ar-good' : (level === '冷清' ? 'ar-dim' : '');
+  return `<span class="${cls}">${esc(level)}</span>`;
+}
 
 function aucCell(r, kind) {
   const v = r.auc_ratio;
@@ -444,6 +452,8 @@ pages['yijiner'] = async () => {
       <td><b>${esc(r.seal_time || '--')}</b></td>
       <td class="num">${num(r.turnover)}%</td>
       <td class="num">${r.zhaban_rate == null ? '--' : Number(r.zhaban_rate).toFixed(2) + '%'}</td>
+      <td class="num">${r.seal_rate == null ? '--' : Number(r.seal_rate).toFixed(2) + '%'}</td>
+      <td>${levelBadge(r.level)}</td>
       ${aucCell(r, 'yj')}
       <td class="num">${r.zhaban_rate == null ? '--' : Number(r.zhaban_rate).toFixed(2) + '%'}</td>
       <td>${r.open_times > 0 ? `<span class="badge badge-amber">炸板 ${r.open_times} 次</span>` : '<span class="badge">否</span>'}</td>
@@ -463,8 +473,8 @@ pages['yijiner'] = async () => {
         <button class="btn btn-ghost" id="yj-refresh">刷新</button>
       </div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>首封时间</th><th class="num">换手</th><th class="num">炸板率</th><th class="num">竞价占比</th><th>炸板</th><th class="num">量能比</th><th>形态</th></tr></thead>
-        <tbody>${body || '<tr><td colspan="15" class="empty">暂无一进二候选</td></tr>'}</tbody>
+        <thead><tr><th class="num">#</th><th>代码</th><th>名称</th><th>板块</th><th>类型</th><th class="num">现价</th><th class="num">开盘涨幅</th><th class="num">涨幅</th><th>首封时间</th><th class="num">换手</th><th class="num">炸板率</th><th class="num">封板率</th><th>活跃度</th><th class="num">竞价占比</th><th>炸板</th><th class="num">量能比</th><th>形态</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="17" class="empty">暂无一进二候选</td></tr>'}</tbody>
       </table></div>
       <div class="table-foot">候选来自池2（scan_pool1 当日首板 + ①/②），明日盘中盯一进二</div>
     </div>`;

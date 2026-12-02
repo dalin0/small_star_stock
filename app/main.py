@@ -206,7 +206,11 @@ def pool_first_board(date: str = "", limit: int = 0):
         dct["seal_time"] = _norm_seal(market.seal_time_seconds(d, dct["code"], hit["seal_time"] if hit else ""), int(hit.get("open_times") or 0) if hit else 0)
         dct["open_times"] = int(hit.get("open_times") or 0) if hit else 0
         dct["auc_ratio"] = aratio.get(dct["code"])
-        dct["zhaban_rate"] = _ZB.get(dct["code"])
+        _z = _ZB.get(dct["code"]) or {}
+        dct["zhaban_rate"] = _z.get("rate")
+        dct["seal_rate"] = _z.get("seal_rate")
+        dct["touch_rate"] = _z.get("touch_rate")
+        dct["level"] = _z.get("level")
         tr = dct.get("trigger") or ""
         dct["both"] = ("①" in tr and "②" in tr)
         out.append(dct)
@@ -251,7 +255,10 @@ def pool_yijiner(date: str = ""):
                     "fund": None, "open_pct": q.get("open_pct"),
                     "pct": (q.get("pct") if q.get("pct") is not None else r["pct"]),
                     "auc_ratio": aratio.get(r["code"]),
-                    "zhaban_rate": _ZB2.get(r["code"])})
+                    "zhaban_rate": (_ZB2.get(r["code"]) or {}).get("rate"),
+                    "seal_rate": (_ZB2.get(r["code"]) or {}).get("seal_rate"),
+                    "touch_rate": (_ZB2.get(r["code"]) or {}).get("touch_rate"),
+                    "level": (_ZB2.get(r["code"]) or {}).get("level")})
     for r in out:
         if _preopen2:
             r["pct"] = None
