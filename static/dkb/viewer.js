@@ -212,7 +212,7 @@
   async function initCodes() {
     setMessage('正在通过 gp.js 初始化代码列表...');
     try {
-      const values = await gp.get({
+      const values = await __dkGet({
         code: '*',
         start: CODE_INDEX_DATE,
         end: CODE_INDEX_DATE,
@@ -235,7 +235,7 @@
     state.datesCode = code;
     el.hint.textContent = `正在通过 gp.js 加载 ${code} 的历史日期...`;
     try {
-      const values = await gp.get({
+      const values = await __dkGet({
         code,
         frequency: '1d',
         fields: 'date',
@@ -335,7 +335,7 @@
     el.export.disabled = true;
     setMessage('正在通过 gp.js 获取并处理数据...');
     try {
-      const rows = await gp.get({
+      const rows = await __dkGet({
         code,
         start: start || null,
         end: end || null,

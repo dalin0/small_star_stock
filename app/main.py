@@ -5,18 +5,19 @@ import threading
 import datetime
 import io
 import json
+import time
 import random
 import zlib
 from contextlib import asynccontextmanager
 
 import pandas as pd
-from fastapi import Body, FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk, multi_kline
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -57,15 +58,64 @@ async def lifespan(app):
 
 app = FastAPI(title="Small Star Stock", lifespan=lifespan)
 
+_CACHE_PATHS = {"/api/pool/first-board", "/api/pool/yijiner", "/api/doji/pending",
+                "/api/doji/scan", "/api/rank/live"}
+_POOL_CACHE = {}
 
-@app.get("/api/scheduler/status")
-def scheduler_status():
-    return scheduler.status()
+
+@app.middleware("http")
+async def _cache_mw(request, call_next):
+    """选股类 GET：20 秒内直出；20~180 秒返回旧数据并后台刷新（切页面永远秒开）。"""
+    if request.method != "GET" or request.url.path not in _CACHE_PATHS:
+        return await call_next(request)
+    key = (request.url.path, request.url.query)
+    now = time.time()
+    hit = _POOL_CACHE.get(key)
+    if hit:
+        age = now - hit[0]
+        if age < 20:
+            return Response(content=hit[1], media_type=hit[2], headers={"X-Cache": "HIT"})
+        if age < 180:
+            def _bg():
+                import asyncio
+                try:
+                    asyncio.run(_refresh(key, request.url.path, request.url.query))
+                except Exception:
+                    pass
+            threading.Thread(target=_bg, daemon=True).start()
+            return Response(content=hit[1], media_type=hit[2],
+                            headers={"X-Cache": "STALE", "X-Age": "%.0f" % age})
+    resp = await call_next(request)
+    body = b"".join([c async for c in resp.body_iterator])
+    ctype = resp.headers.get("content-type", "application/json")
+    _POOL_CACHE[key] = (now, body, ctype)
+    if len(_POOL_CACHE) > 40:
+        for k in list(_POOL_CACHE)[:20]:
+            _POOL_CACHE.pop(k, None)
+    return Response(content=body, media_type=ctype)
 
 
-@app.post("/api/scheduler/run")
-def scheduler_run(job: str = "pool"):
-    return scheduler.run_now(job)
+async def _refresh(key, path, query):
+    """后台刷新一次缓存（直接走内部函数，避免再发 HTTP）。"""
+    from urllib.parse import parse_qs
+    qs = parse_qs(query or "")
+    args = {k: v[0] for k, v in qs.items()}
+    if path == "/api/pool/first-board":
+        val = pool_first_board(**{k: (int(v) if k == "limit" else v) for k, v in args.items()})
+    elif path == "/api/pool/yijiner":
+        val = pool_yijiner(**args)
+    elif path == "/api/doji/pending":
+        val = doji_pending()
+    elif path == "/api/doji/scan":
+        val = doji_scan()
+    elif path == "/api/rank/live":
+        val = rank_live(**{k: (int(v) if k == "limit" else v) for k, v in args.items()})
+    else:
+        return
+    body = json.dumps(val, ensure_ascii=False, default=str).encode()
+    _POOL_CACHE[key] = (time.time(), body, "application/json")
+
+
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -193,6 +243,20 @@ def overview():
 
 
 # ============================== 选股池 ==============================
+def _cached(key, ttl, fn):
+    """轻量响应缓存：同一 key 在 ttl 秒内直接返回。"""
+    now = time.time()
+    hit = _POOL_CACHE.get(key)
+    if hit and now - hit[0] < ttl:
+        return hit[1]
+    val = fn()
+    _POOL_CACHE[key] = (now, val)
+    if len(_POOL_CACHE) > 40:
+        for k in list(_POOL_CACHE)[:20]:
+            _POOL_CACHE.pop(k, None)
+    return val
+
+
 @app.get("/api/pool/first-board")
 def pool_first_board(date: str = "", limit: int = 0):
     # 首板选股池 = 池1（扫描当日未涨停 + ①/②，次日首板候选）
@@ -212,7 +276,8 @@ def pool_first_board(date: str = "", limit: int = 0):
     quotes = market._sina_quotes(codes)
     mk = market.fetch_market() or {}
     _now = datetime.datetime.now()
-    _preopen = (_now.hour * 100 + _now.minute) < 925
+    _hm0 = _now.hour * 100 + _now.minute
+    _preopen = 915 <= _hm0 < 925
     _today8 = _now.strftime("%Y%m%d")
     _mk8 = str(mk.get("date") or "").replace("-", "")
     _live = (_now.hour * 100 + _now.minute) >= 930 and _mk8 == _today8
@@ -263,7 +328,8 @@ def pool_yijiner(date: str = ""):
     qmap = market._sina_quotes(codes)
     _ZB2 = zhaban.get_map(codes)
     _n2 = datetime.datetime.now()
-    _preopen2 = (_n2.hour * 100 + _n2.minute) < 925
+    _hm2b = _n2.hour * 100 + _n2.minute
+    _preopen2 = 915 <= _hm2b < 925
     out = []
     for r in rows:
         hit = lad.get(r["code"]) or {}
@@ -886,6 +952,40 @@ def stock_profile(code: str):
     s = _stock(code)
     s["periods"] = ["1d", "1w", "1M", "1m", "5m", "15m", "30m", "60m"]
     return s
+
+
+@app.get("/api/kline_multi")
+def kline_multi(code: str, period: str = "1d", fq: str = "qfq",
+                start: str = "", end: str = "", limit: int = 0):
+    """多周期 K 线：StockDB 优先，失败回落本地（本地无复权）。"""
+    bars, source, warn = [], "local", ""
+    try:
+        bars = stockdb_source.fetch_kline(code, period, limit or 6000, fq or "none",
+                                          start.replace("-", "") or None,
+                                          end.replace("-", "") or None) or []
+        if bars:
+            source = "stockdb"
+    except Exception:
+        bars = []
+    if not bars:
+        try:
+            bars = multi_kline.get(code, period, start, end, limit)
+            source = "local"
+            if (fq or "none") != "none":
+                warn = "本地数据无复权，已按不复权返回"
+        except Exception as e:
+            bars = []
+            warn = "本地读取失败：%s" % e
+    for b in bars:
+        if "date" not in b and "time" in b:
+            b["date"] = b["time"]
+    return {"code": code, "period": period, "fq": fq, "source": source, "warn": warn, "bars": bars,
+            "count": len(bars)}
+
+
+@app.get("/api/local_codes")
+def local_codes():
+    return [r["code"][:6] for r in db.rows("SELECT code FROM stocks ORDER BY code")]
 
 
 @app.get("/api/kline")

@@ -339,6 +339,39 @@
     window.baseurl = window.baseurl || '127.0.0.1:7899';
   </script>
   <script src="./gp.js"></script>
+  <script>
+  /* 方案 C：StockDB 优先，失败回落本地（/api/kline_multi） */
+  (function () {
+    function mark(txt) {
+      const st = document.getElementById('status');
+      if (st) st.textContent = txt;
+    }
+    async function localGet(opt) {
+      const code = String(opt.code || '').replace(/\.(SH|SZ|BJ)$/i, '');
+      if (code === '*') return fetch('/api/local_codes').then((r) => r.json());
+      const qs = new URLSearchParams({
+        code, period: opt.frequency || '1d', fq: opt.fq || 'none',
+        start: opt.start || '', end: opt.end || '', limit: String(opt.limit || 0),
+      });
+      const j = await fetch('/api/kline_multi?' + qs).then((r) => r.json());
+      let bars = j.bars || [];
+      mark('数据源：本地库' + (j.warn ? ' · ' + j.warn : ''));
+      if (opt.fields === 'date') return bars.map((b) => b.date || b.time).filter(Boolean).sort().reverse();
+      if (opt.desc) bars = bars.slice().reverse();
+      if (opt.limit) bars = bars.slice(0, opt.limit);
+      return bars;
+    }
+    window.__dkGet = async function (opt) {
+      let res = null;
+      try {
+        if (window.gp && typeof gp.get === 'function') res = await gp.get(opt);
+      } catch (e) { res = null; }
+      const empty = res == null || (Array.isArray(res) && res.length === 0);
+      if (!empty) { mark('数据源：StockDB (127.0.0.1:7899)'); return res; }
+      try { return await localGet(opt); } catch (e) { return res; }
+    };
+  })();
+  </script>
   <script src="./viewer.js"></script>
 </body>
 </html>
