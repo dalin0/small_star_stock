@@ -1,63 +1,91 @@
-# 数据源与 Token
+# 数据源与容灾
 
-## 零、项目已与 StockDB 解耦（2026-11-29）
+> 原则：**StockDB 只作为「增强源」，不是唯一依赖**。它来自第三方项目，随时可能停用。
+> 任何功能在 StockDB 不可用时，都必须能降级到其他源或本地库。
 
-- 项目运行时**只读本地 SQLite**（`bt_daily` / `bt_min`），不需要启动 stockdb。
-- 需要更新数据时，手动执行一次同步（此时才需要 stockdb 服务在 7899 运行）：
-  ```bash
-  python scripts/sync_from_stockdb.py daily            # 日线（全部主板，2019 起）
-  python scripts/sync_from_stockdb.py minute --start 2025-01-01 --end 2026-11-27
-  python scripts/sync_from_stockdb.py stocks           # 全市场股票清单
-  ```
-- 路由默认 `local,sina,em`：本地没有才去新浪/东财补（分钟数据基本只有本地有）。
+## 一、数据源优先级
 
-# 数据源与 Token
+| 数据 | 第一优先 | 第二优先 | 兜底 |
+|---|---|---|---|
+| 日 / 周 / 月 K | StockDB（含复权） | **腾讯 fqkline（含 qfq/hfq）** | 本地 `bt_daily` 聚合 |
+| 1 分钟 K | StockDB | **腾讯 mkline (m1)** | 本地 `bt_min` |
+| 5/15/30/60 分钟 | StockDB | **腾讯 mkline (m5/m15/m30/m60)** | 本地 `bt_min` 聚合 |
+| 实时报价 / 五档 | 新浪（`feed.py`） | 本地收盘价 | — |
+| 涨停池 / 梯队 | 东财 | 本地 `ladder` 表 | — |
+| 板块 / 概念成分 | StockDB | — | 本地 `stocks.sector`（较粗） |
 
-## 一、可用数据源
+## 二、各数据源说明
 
-| 源 | 地址 | 日线 | 分钟 | Token | 说明 |
-|---|---|---|---|---|---|
-| **StockDB（本地 LGDB）** | 127.0.0.1:7899 | 2019 起全量 | 2025-01 起全量 | 无 | 原始数据 22GB，最完整；回测主力 |
-| **东方财富** | push2his.eastmoney.com | 全历史 | **1m 只给最近 1 天**；5/15/30/60m 也仅近期 | **不需要** | 免费公开接口；⚠️ 2026-11-29 实测：当前网络对 `/api/qt/stock/kline/get` 直接重置（同域名 `/` 可访问） |
-| **新浪** | money.finance.sina.com.cn | 日线≈4 年（1023 根） | 5/15/30/60 分钟仅近期 | **不需要** | 备用源，实测可用 |
-| **同花顺** | d.10jqka.com.cn | 全历史（差分编码） | 无稳定免费接口 | **不需要**（网页接口）；iFinD 需**付费账号** | 日线为差分编码，当前只做连通性探测 |
-| **通达信** | pytdx 行情服务器 | 有 | 1m 约最近几个月 | **不需要** | 需 `pip install pytdx`；⚠️ 2026-11-29 实测：能连服务器、能取证券数量（27930），但 `get_security_bars`/`quotes` 返回空（服务端协议较新，老 pytdx 解析不了） |
-| **Tushare** | api.tushare.pro | 有（需积分） | `stk_mins` 需高积分 | **需要 token** | 项目已接入，用于日线增量 |
+### StockDB（第三方，可选）
+- 本机 `127.0.0.1:7899`
+- 优点：全周期 + 复权因子 + 板块成分，数据最全
+- 风险：**第三方项目，可能被终止**
+- 用法：`app/stockdb_source.py`，失败自动跳过
 
-**结论：只有 Tushare 需要 token（项目里已配置或通过环境变量提供）；东财、同花顺、通达信都是免费源，不需要 token。**
+### 腾讯行情（免费，无鉴权）
+- 日线：`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600000,day,,,320,qfq`
+- 分钟：`https://ifzq.gtimg.cn/appstock/app/kline/mkline?param=sh600000,m5,,320`
+- 支持：day / week / month（qfq、hfq、不复权）+ m1 / m5 / m15 / m30 / m60
+- 成交量单位是「手」，入库时 ×100 转成「股」
+- 实现：`app/tencent.py`
 
-## 二、路由顺序
+### 新浪行情（免费）
+- 实时报价、五档盘口
+- 实现：`app/feed.py`
 
-`app/stockdb_source.py:fetch_kline` 按环境变量 `DATA_SOURCES` 依次尝试，默认：
+### 本地库（最终兜底）
+- `bt_daily`：日线（2019 起，不复权）
+- `bt_min`：1 分钟（2025 起）
+- 实现：`app/multi_kline.py`（周期聚合）
 
-```
-DATA_SOURCES=stockdb,em,sina,tdx
-```
+## 三、接口
 
-任一源失败自动换下一个，全部失败返回 `[]`（不抛异常）。
-
-`DATA_SOURCES=em` 就是只用东方财富。
-
-## 三、回测的分钟数据策略
-
-- `bt_min` 本地优先（回测只读这里）
-- 本地没有再按 `DATA_SOURCES` 抓，抓不到就**跳过该票**，并累加 `minute_misses`（结果里可见）
-- 目前 `bt_min` 已落库：2025-01-02 ~ 2026-11-27，2601 只，398 万根
-
-## 四、覆盖限制（重要）
-
-| 需求 | 现状 |
+| 接口 | 说明 |
 |---|---|
-| 日线 7 年全市场 | 本地只有主板 3194 只；创业板/科创板/北交所未入 `bt_daily` |
-| 分钟 2 年 | 本地 2601 只（回测用到的），全市场 5444 只需要按需补 |
-| 分钟 2025 之前 | 所有免费源都没有；需付费数据 |
+| `/api/kline_multi?code=&period=&fq=&start=&end=` | 多周期 K 线，按上表优先级自动降级；返回 `source` 字段标明实际来源 |
+| `/api/kline?code=&period=` | 历史数据页用，同样带腾讯兜底 |
+| `/api/local_codes` | 本地代码清单（离线联调用） |
 
-## 五、扩展
+返回示例：
+
+```json
+{"code":"603608","period":"1d","source":"tencent","warn":"","count":320,"bars":[...]}
+```
+
+## 四、数据自给：不依赖 StockDB 的更新
+
+### 手动
 
 ```bash
-# 用东财补日线（无需 token）
-python scripts/sync_history.py --source em --start 20190101
+# 补最近 10 天日线（全部股票，约 10 分钟）
+python3 scripts/sync_tencent.py --days 10
 
-# 只用本地 StockDB 服务
-python scripts/sync_history.py --source stockdb
+# 只补指定股票
+python3 scripts/sync_tencent.py --days 30 --codes 603608,600000
 ```
+
+### 自动
+
+调度器每天 **15:10** 自动执行一次腾讯日线补全（`scheduler.SCHEDULE["tencent"]`），
+即使 StockDB 停用，本地日线也会持续更新。
+
+```python
+SCHEDULE = {"pool": "08:00", "ladder_doji": "15:01", "tencent": "15:10"}
+```
+
+## 五、能力边界（诚实说明）
+
+| 能力 | StockDB 在线 | StockDB 停用 |
+|---|---|---|
+| 复权（前/后） | ✅ | ✅ 腾讯日线支持；**分钟线不复权** |
+| 分钟历史 | 全量 | 腾讯只给最近 320 根 |
+| 板块 / 概念成分 | ✅ | ❌ 只剩行业字段 |
+| 指数蓝图页 `/zslt` | ✅ | ❌ 该页强依赖 StockDB |
+| 多周期视图 `/dkb` | ✅ | ✅ 自动切腾讯/本地 |
+| 选股 / 回测 / 模拟盘 | 不依赖 | 不依赖 |
+
+## 六、结论
+
+- **核心链路（选股、回测、模拟盘、实时看盘）已完全不依赖 StockDB**
+- 日线可持续自更新（腾讯，15:10 定时）
+- 唯一仍强依赖的是「指数蓝图」页和「板块成分」，属于锦上添花

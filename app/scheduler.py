@@ -12,9 +12,9 @@ import os
 import threading
 import time
 
-from . import market, strategy, tushare_source, engine
+from . import market, strategy, tushare_source, engine, tencent
 
-SCHEDULE = {"pool": "08:00", "ladder_doji": "15:01"}
+SCHEDULE = {"pool": "08:00", "ladder_doji": "15:01", "tencent": "15:10"}
 
 _BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_PATH = os.path.join(_BASE, "data", "scheduler.log")
@@ -88,7 +88,7 @@ def _run_job(name):
             return
         STATE["running"][name] = True
     try:
-        (run_pool if name == "pool" else run_ladder_doji)()
+        {"pool": run_pool, "ladder_doji": run_ladder_doji, "tencent": run_tencent}.get(name, run_ladder_doji)()
         with _LOCK:
             STATE["last"][name] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             STATE["errors"].pop(name, None)
@@ -100,6 +100,32 @@ def _run_job(name):
         with _LOCK:
             STATE["running"][name] = False
 
+
+
+def run_tencent(days=10):
+    """15:10：用腾讯行情补最近日线（完全不依赖 StockDB）。"""
+    from . import db
+    codes = [r["code"] for r in db.rows("SELECT code FROM stocks ORDER BY code")]
+    mx = (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "2019-01-01"
+    n, err = 0, 0
+    for i, code in enumerate(codes, 1):
+        try:
+            bars = tencent.daily(code, "1d", "none", count=max(30, days + 10))
+        except Exception:
+            bars = []
+        if not bars:
+            err += 1
+        for b in bars:
+            if b["date"] > mx:
+                db.run("INSERT OR REPLACE INTO bt_daily(code,trade_date,open,high,low,close,volume)"
+                       " VALUES(?,?,?,?,?,?,?)",
+                       (code, b["date"], b["open"], b["high"], b["low"], b["close"],
+                        round(float(b.get("volume") or 0) * 100, 0)))
+                n += 1
+        if i % 500 == 0:
+            _log("腾讯日线进度 %d/%d，新增 %d" % (i, len(codes), n))
+    _log("腾讯日线完成：新增 %d 条，失败 %d 只" % (n, err))
+    return n
 
 def _worker():
     last = {}

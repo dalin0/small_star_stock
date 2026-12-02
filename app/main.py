@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk, multi_kline
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk, multi_kline, tencent
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -969,6 +969,17 @@ def kline_multi(code: str, period: str = "1d", fq: str = "qfq",
         bars = []
     if not bars:
         try:
+            bars = tencent.kline(code, period, fq or "qfq", limit or 320, start or None, end or None)
+            if bars:
+                for b in bars:
+                    b["volume"] = round(float(b.get("volume") or 0) * 100, 0)
+                source = "tencent"
+                if period not in ("1d", "1w", "1M") and (fq or "none") != "none":
+                    warn = "分钟线不带复权"
+        except Exception:
+            bars = []
+    if not bars:
+        try:
             bars = multi_kline.get(code, period, start, end, limit)
             source = "local"
             if (fq or "none") != "none":
@@ -995,6 +1006,11 @@ def kline(code: str, period: str = "1d", limit: int = 240):
         bars = stockdb_source.fetch_kline(code, period, limit)
     except Exception:
         bars = []
+    if not bars:
+        try:
+            bars = tencent.kline(code, period, "qfq", limit or 320)
+        except Exception:
+            bars = []
     if not bars:
         _stock(code)
         bars = _kline(code, period, limit)
