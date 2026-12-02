@@ -115,8 +115,9 @@ def run_tencent(days=10):
             bars = []
         if not bars:
             err += 1
+        cutoff = (datetime.date.today() - datetime.timedelta(days=max(10, days * 2))).strftime("%Y-%m-%d")
         for b in bars:
-            if b["date"] > mx:
+            if b["date"] >= cutoff:
                 db.run("INSERT OR REPLACE INTO bt_daily(code,trade_date,open,high,low,close,volume)"
                        " VALUES(?,?,?,?,?,?,?)",
                        (code, b["date"], b["open"], b["high"], b["low"], b["close"],

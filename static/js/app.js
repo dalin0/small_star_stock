@@ -80,7 +80,7 @@ const NAV = [
   { key: 'mytrades', label: '我的操作', sub: '买入卖出留痕 · 盘面特征 · 操作模式沉淀' },
   { key: 'strategies', label: '策略', sub: '买入 / 卖出模板，可编辑、可新增' },
   { key: 'blacklist', label: '黑名单', sub: '这些股票不会被买入，也不会出现在选股池' },
-  { key: 'zslt', label: '指数蓝图', sub: '全市场股票 / 板块 / 概念的加权与平权指数' },
+  { key: 'blueprint', label: '指数蓝图', sub: '本地重算：全市场 / 行业加权与平权指数（不依赖第三方）' },
   { key: 'dkb', label: '多周期视图', sub: '单只股票的多周期数据表，支持导出' },
   { key: 'ticks', label: '实时行情', sub: '全市场逐笔快照，可按板块/市场筛选' },
   { key: 'orderbook', label: '五档盘口', sub: '一进二池的买卖五档、封单与委比' },
@@ -638,6 +638,115 @@ pages['orderbook'] = async () => {
       <div class="ob-grid">${items.length ? items.map(obCard).join('') : '<div class="empty">暂无数据</div>'}</div>
     </div>`;
 };
+
+pages['ticks'] = async () => `
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eef1f5">
+      <div><b>全市场实时行情</b>
+        <span class="muted" style="margin-left:8px;font-size:12px">数据由本机新浪行情源刷新，逐 8 秒更新</span></div>
+      <a class="btn btn-ghost" href="/ticks/" target="_blank">新窗口打开 ↗</a>
+    </div>
+    <iframe src="/ticks/" style="width:100%;height:calc(100vh - 170px);border:0;display:block"></iframe>
+  </div>`;
+
+pages['dkb'] = async () => `
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eef1f5">
+      <div><b>多周期股票数据视图</b>
+        <span class="muted" style="margin-left:8px;font-size:12px">数据由本机 StockDB（127.0.0.1:7899）提供</span></div>
+      <a class="btn btn-ghost" href="/dkb/" target="_blank">新窗口打开 ↗</a>
+    </div>
+    <iframe src="/dkb/" style="width:100%;height:calc(100vh - 170px);border:0;display:block"></iframe>
+  </div>`;
+
+const bpState = { days: 60, mode: 'eq', board: '' };
+
+pages['blueprint'] = async () => {
+  const d = await api(`/api/index/blueprint?days=${bpState.days}&mode=${bpState.mode}`);
+  const all = d.all || {};
+  const boards = d.boards || [];
+  const sel = boards.find((b) => b.name === bpState.board) || boards[0] || null;
+  const rows = boards.map((b, i) => `<tr data-bp="${esc(b.name)}" class="${sel && sel.name === b.name ? 'on' : ''}">
+    <td class="num">${i + 1}</td>
+    <td>${esc(b.name)}</td>
+    <td class="num">${b.count}</td>
+    <td class="num ${clsPct(b.pct1)}">${pct(b.pct1)}</td>
+    <td class="num ${clsPct(b.pct5)}">${pct(b.pct5)}</td>
+    <td class="num ${clsPct(b.pct20)}">${pct(b.pct20)}</td>
+    <td class="num">${num(b.value, 2)}</td>
+  </tr>`).join('');
+  return `
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">指数蓝图（本地重算）</div>
+        <div class="card-sub">基期 1000 点 · 起点往前 ${d.days} 个交易日 · 口径：${esc(d.weight_name || '')} · 不依赖 StockDB</div></div>
+      <div class="row-gap">
+        <select class="input" id="bp-mode" style="width:150px">
+          <option value="eq" ${bpState.mode === 'eq' ? 'selected' : ''}>等权</option>
+          <option value="fc" ${bpState.mode === 'fc' ? 'selected' : ''}>流通市值加权</option>
+          <option value="mc" ${bpState.mode === 'mc' ? 'selected' : ''}>总市值加权</option>
+          <option value="amt" ${bpState.mode === 'amt' ? 'selected' : ''}>成交额加权</option>
+        </select>
+        <select class="input" id="bp-days" style="width:110px">
+          <option value="30" ${bpState.days === 30 ? 'selected' : ''}>30 日</option>
+          <option value="60" ${bpState.days === 60 ? 'selected' : ''}>60 日</option>
+          <option value="120" ${bpState.days === 120 ? 'selected' : ''}>120 日</option>
+        </select>
+      </div>
+    </div>
+    <div class="stat-row" style="padding:10px 16px 0">
+      <div class="stat"><div class="stat-label">全市场指数</div><div class="stat-value">${num(all.value, 2)}</div>
+        <div class="stat-sub ${clsPct(all.pct1)}">${pct(all.pct1)}</div></div>
+      <div class="stat"><div class="stat-label">近 5 日</div><div class="stat-value ${clsPct(all.pct5)}">${pct(all.pct5)}</div></div>
+      <div class="stat"><div class="stat-label">近 20 日</div><div class="stat-value ${clsPct(all.pct20)}">${pct(all.pct20)}</div></div>
+      <div class="stat"><div class="stat-label">成分股</div><div class="stat-value">${all.count || 0}</div></div>
+      <div class="stat"><div class="stat-label">板块数</div><div class="stat-value">${boards.length}</div></div>
+    </div>
+    <div id="bp-chart" style="height:320px;margin:8px 10px"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><div><div class="card-title">板块指数</div>
+      <div class="card-sub">点击行切换上方走势 · 共 ${boards.length} 个板块</div></div></div>
+    <div class="table-wrap" style="max-height:520px;overflow:auto">
+      <table class="table">
+        <thead><tr><th class="num">#</th><th>板块</th><th class="num">成分</th>
+          <th class="num">今日</th><th class="num">5 日</th><th class="num">20 日</th><th class="num">指数</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="7" class="empty">暂无数据</td></tr>'}</tbody>
+      </table>
+    </div>
+  </div>`;
+};
+
+function renderBpChart(d) {
+  const el = $('#bp-chart');
+  if (!el || !window.echarts) return;
+  const old = echarts.getInstanceByDom(el);
+  if (old) old.dispose();
+  const chart = echarts.init(el);
+  const all = d.all || {};
+  const boards = d.boards || [];
+  const sel = boards.find((b) => b.name === bpState.board) || boards[0] || null;
+  const dates = (all.series || []).map((x) => String(x[0]).slice(5));
+  const allS = (all.series || []).map((x) => x[1]);
+  const selS = (sel && sel.series || []).map((x) => x[1]);
+  chart.setOption({
+    animation: false,
+    grid: { left: 52, right: 20, top: 30, bottom: 26 },
+    legend: { top: 0, left: 8, textStyle: { fontSize: 11, color: '#666' } },
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10, color: '#8b94a6' },
+      axisLine: { lineStyle: { color: '#e6e9ee' } } },
+    yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10, color: '#8b94a6' },
+      splitLine: { lineStyle: { color: '#f0f2f5' } } },
+    series: [
+      { name: '全市场', type: 'line', data: allS, smooth: true, showSymbol: false,
+        lineStyle: { width: 2, color: '#2f80ed' }, itemStyle: { color: '#2f80ed' } },
+      sel ? { name: sel.name, type: 'line', data: selS, smooth: true, showSymbol: false,
+        lineStyle: { width: 1.6, color: '#e23a3a' }, itemStyle: { color: '#e23a3a' } } : null,
+    ].filter(Boolean),
+  });
+  window.addEventListener('resize', () => chart.resize(), { once: true });
+}
 
 pages['ticks'] = async () => `
   <div class="card" style="padding:0;overflow:hidden">
@@ -1393,6 +1502,19 @@ function bindPage(route) {
 
   if (route === 'positions') {
     renderEquityChart(state.equity || []);
+  }
+
+  if (route === 'blueprint') {
+    api(`/api/index/blueprint?days=${bpState.days}&mode=${bpState.mode}`).then(renderBpChart).catch(() => {});
+    const m = $('#bp-mode'), dd = $('#bp-days');
+    if (m) m.addEventListener('change', () => { bpState.mode = m.value; refreshPage(); });
+    if (dd) dd.addEventListener('change', () => { bpState.days = Number(dd.value); refreshPage(); });
+    $$('[data-bp]').forEach((tr) => tr.addEventListener('click', () => {
+      bpState.board = tr.dataset.bp;
+      api(`/api/index/blueprint?days=${bpState.days}&mode=${bpState.mode}`).then(renderBpChart).catch(() => {});
+      $$('[data-bp]').forEach((x) => x.classList.remove('on'));
+      tr.classList.add('on');
+    }));
   }
 
   if (route === 'orderbook') {

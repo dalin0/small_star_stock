@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk, multi_kline, tencent
+from . import db, seed, strategy, review, tushare_source, market, news as news_source, scheduler, stockdb_source, backtest, mytrade, auction, simtrade, zhaban, tickfeed, orderbook, engine, recorder, risk, multi_kline, tencent, idxblueprint
 
 BASE = db.os.path.dirname(db.os.path.dirname(db.os.path.abspath(__file__)))
 STATIC = db.os.path.join(BASE, "static")
@@ -992,6 +992,19 @@ def kline_multi(code: str, period: str = "1d", fq: str = "qfq",
             b["date"] = b["time"]
     return {"code": code, "period": period, "fq": fq, "source": source, "warn": warn, "bars": bars,
             "count": len(bars)}
+
+
+@app.get("/api/index/blueprint")
+def api_index_blueprint(days: int = 60, mode: str = "eq", name: str = "", min_members: int = 5):
+    if name:
+        b = idxblueprint.board(name, days, mode)
+        return b or {}
+    return idxblueprint.build(days, mode, min_members)
+
+
+@app.get("/api/index/summary")
+def api_index_summary(days: int = 60, mode: str = "eq"):
+    return idxblueprint.summary(days, mode)
 
 
 @app.get("/api/local_codes")

@@ -34,7 +34,8 @@ def main():
         codes = codes[:args.limit]
 
     mx = (db.one("SELECT MAX(trade_date) d FROM bt_daily") or {}).get("d") or "2019-01-01"
-    print("本地最新日线 %s，待处理 %d 只" % (mx, len(codes)))
+    cutoff = (datetime.date.today() - datetime.timedelta(days=max(10, args.days * 2))).strftime("%Y-%m-%d")
+    print("本地最新日线 %s，回补起点 %s，待处理 %d 只" % (mx, cutoff, len(codes)))
     total, t0, err = 0, time.time(), 0
     for i, code in enumerate(codes, 1):
         try:
@@ -44,7 +45,7 @@ def main():
         if not bars:
             err += 1
         for b in bars:
-            if b["date"] > mx:
+            if not cutoff or b["date"] >= cutoff:
                 db.run("INSERT OR REPLACE INTO bt_daily(code,trade_date,open,high,low,close,volume)"
                        " VALUES(?,?,?,?,?,?,?)",
                        (code, b["date"], b["open"], b["high"], b["low"], b["close"],
