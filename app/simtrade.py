@@ -287,7 +287,8 @@ def rebuild_equity(start="2025-01-01"):
                     pos.pop(o["code"], None)
         mv = 0.0
         for code, vol in pos.items():
-            r = db.one("SELECT close FROM bt_daily WHERE code=? AND trade_date=?", (code, d))
+            r = db.one("SELECT close FROM bt_daily WHERE code=? AND trade_date<=? "
+                       "ORDER BY trade_date DESC LIMIT 1", (code, d))
             if r and r["close"]:
                 mv += float(r["close"]) * vol
         total = round(cash + mv, 2)
