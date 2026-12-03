@@ -179,6 +179,13 @@ def tick():
             if p.get("open_date") != today:
                 if hm < 925:          # 9:25 集合竞价撮合后即可判定
                     continue
+                # 行情还没走到 9:25（新浪仍是昨日/盘前数据）就等下一轮，避免用错价格判定
+                qt = str(q.get("time") or "")
+                if qt and qt < "09:25:00":
+                    if time.time() - _last_scan.get("wait", 0) > 60:
+                        _last_scan["wait"] = time.time()
+                        print("[模拟盘] 等待 9:25 竞价行情（当前快照时间 %s）" % qt, flush=True)
+                    continue
                 if not at_limit:
                     _sell(p, price, "9:24 非一字 → 开盘卖出", q.get("pct"))
                     continue
