@@ -36,15 +36,19 @@ def init():
       side TEXT, code TEXT, name TEXT, price REAL, volume INTEGER, amount REAL, reason TEXT)""")
     if not db.one("SELECT id FROM sim_account WHERE id=1"):
         db.run("INSERT INTO sim_account(id,cash,capital) VALUES(1,0,99160)")
-    # 老版本单持仓迁移
+    # 老版本单持仓迁移：只做一次，迁移后清空 sim_state，避免卖出后又“复活”
     try:
-        st = db.one("SELECT * FROM sim_state WHERE id=1")
+        done = db.one("SELECT value FROM meta WHERE key='sim_migrated'")
+        if not done:
+            st = db.one("SELECT * FROM sim_state WHERE id=1")
+            if st and (st.get("code") or "").strip() and not db.one("SELECT code FROM sim_pos"):
+                db.run("INSERT INTO sim_pos(code,name,shares,cost,entry_date,open_date,sealed)"
+                       " VALUES(?,?,?,?,?,'',0)",
+                       (st["code"], st["name"], int(st["volume"] or 0), float(st["cost"] or 0),
+                        st["entry_date"] or ""))
+            db.run("INSERT OR REPLACE INTO meta(key,value) VALUES('sim_migrated','1')")
     except Exception:
-        st = None
-    if st and (st.get("code") or "").strip() and not db.one("SELECT code FROM sim_pos"):
-        db.run("INSERT INTO sim_pos(code,name,shares,cost,entry_date,open_date,sealed) VALUES(?,?,?,?,?,'',0)",
-               (st["code"], st["name"], int(st["volume"] or 0), float(st["cost"] or 0),
-                st["entry_date"] or ""))
+        pass
 
 
 def account():
@@ -145,14 +149,14 @@ def tick():
         # ---------- 卖出 ----------
         for p in positions():
             q = market._sina_quotes([p["code"]]).get(p["code"]) or {}
-            price = float(q.get("price") or 0)
+            price = float(q.get("price") or 0) or float(q.get("open") or 0)
             prev = float(q.get("prev_close") or 0)
             if price <= 0 or prev <= 0:
                 continue
             up = round(prev * 1.1, 2)
             at_limit = price >= up - EPS
             if p.get("open_date") != today:
-                if hm < 930:
+                if hm < 925:          # 9:25 集合竞价撮合后即可判定
                     continue
                 if not at_limit:
                     _sell(p, price, "9:24 非一字 → 开盘卖出")
@@ -174,6 +178,9 @@ def tick():
                 prev = float(q.get("prev_close") or 0)
                 if price > 0 and prev > 0 and price < round(prev * 1.1, 2) - EPS:
                     _sell(p, price, "月末未封板清仓")
+
+        if hm in (925, 930, 1000, 1130, 1400, 1455):
+            print("[模拟盘] 心跳 %02d:%02d 持仓 %d 只" % (hm // 100, hm % 100, len(positions())), flush=True)
 
         # ---------- 买入 ----------
         ps = positions()

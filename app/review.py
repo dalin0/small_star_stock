@@ -46,7 +46,25 @@ def _trade_stats():
         from . import simtrade, market
         ps = simtrade.positions()
         if not ps:
-            return {"positions": 0, "total_pv": 0.0, "total_pnl": 0.0, "pnl_pct": 0.0, "win_rate": 0.0}
+            # 已清仓：显示已实现盈亏（现金 - 本金）
+            a = simtrade.account() or {}
+            cap = float(a.get("capital") or 99160)
+            cash = float(a.get("cash") or 0)
+            realized = round(cash - cap, 2)
+            orders = db.rows("SELECT side,code,amount FROM sim_orders ORDER BY id")
+            bought = {}
+            wins = closed = 0
+            for o in orders:
+                if o["side"] == "buy":
+                    bought[o["code"]] = o["amount"]
+                elif o["code"] in bought:
+                    closed += 1
+                    if o["amount"] > bought.pop(o["code"]):
+                        wins += 1
+            return {"positions": 0, "total_pv": 0.0, "total_pnl": realized,
+                    "pnl_pct": round(realized / cap * 100, 2) if cap else 0.0,
+                    "win_rate": round(wins / closed * 100, 1) if closed else 0.0,
+                    "cash": round(cash, 2), "realized": realized}
         mv = pnl = cost_sum = 0.0
         wins = 0
         for p in ps:
