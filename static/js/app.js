@@ -515,7 +515,7 @@ pages['positions'] = async () => {
         <div class="card-sub">借鉴 vnpy RiskManager / DataRecorder</div></div>
         <span class="badge ${rk && rk.ok ? 'badge-green' : 'badge-amber'}">${rk && rk.ok ? '风控正常' : '已触发限制'}</span></div>
       <div class="stat-row" style="padding:6px 16px 14px">
-        <div class="stat"><div class="stat-label">日亏上限</div><div class="stat-value">${rk ? rk.config.daily_loss_limit : '-'}%</div><div class="stat-sub">当日已实现 ${rk ? money(rk.stats.realized_pnl) : '-'}</div></div>
+        <div class="stat"><div class="stat-label">日亏上限</div><div class="stat-value">${rk ? (rk.config.daily_loss_limit > 0 ? rk.config.daily_loss_limit + '%' : '已关闭') : '-'}</div><div class="stat-sub">当日已实现 ${rk ? money(rk.stats.realized_pnl) : '-'}</div></div>
         <div class="stat"><div class="stat-label">连亏停手</div><div class="stat-value">${rk ? rk.config.max_streak_loss : '-'} 笔</div><div class="stat-sub">当前连亏 ${rk ? rk.stats.loss_streak : 0} 笔</div></div>
         <div class="stat"><div class="stat-label">行情录制</div><div class="stat-value">${rc && rc.enabled ? '开启' : '关闭'}</div><div class="stat-sub">${rc ? rc.watch + ' 只 · 每 ' + rc.interval + ' 秒' : '-'}</div></div>
         <div class="stat"><div class="stat-label">已录数据</div><div class="stat-value">${rc ? rc.tick_rows : 0}</div><div class="stat-sub">分钟线 ${rc ? rc.bar_rows : 0} 根</div></div>

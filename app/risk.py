@@ -76,9 +76,11 @@ def check(capital=99160.0):
     """返回 (ok, reason, detail)"""
     cfg = config()
     st = stats()
-    limit = -abs(float(capital) * cfg["daily_loss_limit"] / 100.0)
-    if st["realized_pnl"] <= limit:
-        return False, "当日亏损 %.2f 已达上限 %.1f%%" % (st["realized_pnl"], cfg["daily_loss_limit"]), st
+    # 日亏上限 <= 0 表示关闭该规则
+    if float(cfg["daily_loss_limit"]) > 0:
+        limit = -abs(float(capital) * float(cfg["daily_loss_limit"]) / 100.0)
+        if st["realized_pnl"] <= limit:
+            return False, "当日亏损 %.2f 已达上限 %.1f%%" % (st["realized_pnl"], cfg["daily_loss_limit"]), st
     if cfg["max_streak_loss"] and st["loss_streak"] >= int(cfg["max_streak_loss"]):
         return False, "连续亏损 %d 笔，暂停开仓" % st["loss_streak"], st
     return True, "", st
