@@ -369,25 +369,17 @@ def orders_with_pnl(limit=500):
             "price": r["price"], "volume": r["volume"], "amount": r["amount"],
             "pnl": pnl, "pnl_kind": kind, "note": r["reason"] or "", "pct": r.get("pct"),
         })
-    # 已平仓买入：回填已实现盈亏
+    # 买入行：按「买入当天收盘」计算当天收益
     for row in out:
-        if row["side"] == "buy" and row["id"] in buy_pnl:
-            row["pnl"] = round(buy_pnl[row["id"]], 2)
-            row["pnl_kind"] = "realized"
-    # 未平仓买入：用现价算浮动盈亏
-    open_ids = {}
-    for code, q in lots.items():
-        for vol, px, bid_ in q:
-            open_ids[bid_] = (code, vol, px)
-    if open_ids:
-        qs = market._sina_quotes(sorted({v[0] for v in open_ids.values()}))
-        for row in out:
-            if row["id"] in open_ids:
-                code, vol, px = open_ids[row["id"]]
-                cur = float((qs.get(code) or {}).get("price") or 0)
-                if cur > 0:
-                    row["pnl"] = round((cur - px) * vol - cur * vol * FEE - px * vol * FEE, 2)
-                    row["pnl_kind"] = "floating"
+        if row["side"] != "buy":
+            continue
+        vol, px = int(row["volume"]), float(row["price"])
+        r = db.one("SELECT close FROM bt_daily WHERE code=? AND trade_date=?",
+                   (row["code"], row["trade_date"]))
+        close = float((r or {}).get("close") or 0)
+        if close > 0:
+            row["pnl"] = round((close - px) * vol - close * vol * FEE - px * vol * FEE, 2)
+            row["pnl_kind"] = "buyday"
     out.reverse()
     return out[:int(limit)]
 
