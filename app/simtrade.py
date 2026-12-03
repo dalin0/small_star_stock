@@ -343,6 +343,7 @@ def orders_with_pnl(limit=500):
     out = []
     for r in rows:
         pnl = None
+        pnl_ratio = None
         kind = None
         if r["side"] == "buy":
             lots.setdefault(r["code"], []).append([int(r["volume"]), float(r["price"]), r["id"]])
@@ -362,12 +363,14 @@ def orders_with_pnl(limit=500):
                     q[0][0] = vol - take
             if left == 0:
                 pnl = round(float(r["amount"]) * (1 - FEE) - cost, 2)
+                pnl_ratio = round(pnl / cost * 100, 2) if cost else None
                 kind = "realized"
         out.append({
             "id": r["id"], "trade_date": r["trade_date"], "trade_time": r["trade_time"],
             "code": r["code"], "name": r["name"], "side": r["side"],
             "price": r["price"], "volume": r["volume"], "amount": r["amount"],
-            "pnl": pnl, "pnl_kind": kind, "note": r["reason"] or "", "pct": r.get("pct"),
+            "pnl": pnl, "pnl_pct": pnl_ratio, "pnl_kind": kind,
+            "note": r["reason"] or "", "pct": r.get("pct"),
         })
     # 买入行：按「买入当天收盘」计算当天收益
     for row in out:
@@ -378,7 +381,9 @@ def orders_with_pnl(limit=500):
                    (row["code"], row["trade_date"]))
         close = float((r or {}).get("close") or 0)
         if close > 0:
-            row["pnl"] = round((close - px) * vol - close * vol * FEE - px * vol * FEE, 2)
+            p = round((close - px) * vol - close * vol * FEE - px * vol * FEE, 2)
+            row["pnl"] = p
+            row["pnl_pct"] = round(p / (px * vol) * 100, 2) if px * vol else None
             row["pnl_kind"] = "buyday"
     out.reverse()
     return out[:int(limit)]

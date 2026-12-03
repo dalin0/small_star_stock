@@ -589,6 +589,7 @@ pages['trades'] = async () => {
       <td class="num">${money(r.fee || (r.amount || 0) * 0.00008)}</td>
       <td class="num ${clsPct(r.pnl)}">${r.pnl == null ? '—'
         : (r.pnl_kind === 'buyday' ? '<span class="muted">当日</span> ' : '') + money(r.pnl)}</td>
+      <td class="num ${clsPct(r.pnl_pct)}">${r.pnl_pct == null ? '—' : (r.pnl_pct > 0 ? '+' : '') + r.pnl_pct.toFixed(2) + '%'}</td>
       <td class="muted">${esc(r.note || '')}</td>
     </tr>`).join('');
   const buys = rows.filter((r) => r.side === 'buy').length;
@@ -602,8 +603,8 @@ pages['trades'] = async () => {
     <div class="card">
       <div class="card-head"><div><div class="card-title">历史成交</div><div class="card-sub">每笔买入/卖出留痕</div></div></div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th>日期</th><th>时间</th><th>代码</th><th>名称</th><th>方向</th><th class="num">价格</th><th class="num">成交涨幅</th><th class="num">数量</th><th class="num">金额</th><th class="num">手续费</th><th class="num">盈亏</th><th>备注</th></tr></thead>
-        <tbody>${body || '<tr><td colspan="12" class="empty">暂无成交</td></tr>'}</tbody>
+        <thead><tr><th>日期</th><th>时间</th><th>代码</th><th>名称</th><th>方向</th><th class="num">价格</th><th class="num">成交涨幅</th><th class="num">数量</th><th class="num">金额</th><th class="num">手续费</th><th class="num">盈亏</th><th class="num">盈亏%</th><th>备注</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="13" class="empty">暂无成交</td></tr>'}</tbody>
       </table></div>
     </div>`;
 };
