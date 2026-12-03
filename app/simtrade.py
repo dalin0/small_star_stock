@@ -256,8 +256,10 @@ def rebuild_equity(start="2025-01-01"):
     cash = capital
     pos = {}
     first = orders[0]["trade_date"]
-    days = [r["trade_date"] for r in db.rows(
-        "SELECT DISTINCT trade_date FROM bt_daily WHERE trade_date>=? ORDER BY trade_date", (first,))]
+    days = {r["trade_date"] for r in db.rows(
+        "SELECT DISTINCT trade_date FROM bt_daily WHERE trade_date>=? ORDER BY trade_date", (first,))}
+    days |= {o["trade_date"] for o in orders}      # 含当日成交但日线还没更新的日期
+    days = sorted(days)
     by_day = {}
     for o in orders:
         by_day.setdefault(o["trade_date"], []).append(o)
@@ -265,7 +267,7 @@ def rebuild_equity(start="2025-01-01"):
     for d in days:
         for o in by_day.get(d, []):
             if o["side"] == "buy":
-                cash -= o["amount"]
+                cash -= o["amount"] * (1 + FEE)
                 pos[o["code"]] = pos.get(o["code"], 0) + int(o["volume"])
             else:
                 cash += o["amount"] * (1 - FEE)
