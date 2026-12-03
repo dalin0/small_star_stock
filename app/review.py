@@ -45,42 +45,42 @@ def _trade_stats():
     try:
         from . import simtrade, market
         ps = simtrade.positions()
-        if not ps:
-            # 已清仓：显示已实现盈亏（现金 - 本金）
-            a = simtrade.account() or {}
-            cap = float(a.get("capital") or 99160)
-            cash = float(a.get("cash") or 0)
-            realized = round(cash - cap, 2)
-            orders = db.rows("SELECT side,code,amount FROM sim_orders ORDER BY id")
-            bought = {}
-            wins = closed = 0
-            for o in orders:
-                if o["side"] == "buy":
-                    bought[o["code"]] = o["amount"]
-                elif o["code"] in bought:
-                    closed += 1
-                    if o["amount"] > bought.pop(o["code"]):
-                        wins += 1
-            return {"positions": 0, "total_pv": 0.0, "total_pnl": realized,
-                    "pnl_pct": round(realized / cap * 100, 2) if cap else 0.0,
-                    "win_rate": round(wins / closed * 100, 1) if closed else 0.0,
-                    "cash": round(cash, 2), "realized": realized}
-        mv = pnl = cost_sum = 0.0
+        a = simtrade.account() or {}
+        cap = float(a.get("capital") or 100000)
+        cash = float(a.get("cash") or 0)
+        mv = 0.0
+        pos_pnl = 0.0
         wins = 0
         for p in ps:
             vol = float(p["shares"] or 0)
             cost = float(p["cost"] or 0)
             price = market.live_price(p["code"]) or cost
             mv += price * vol
-            pnl += (price - cost) * vol - price * vol * 0.00008 - cost * vol * 0.00008
-            cost_sum += cost * vol
+            pos_pnl += (price - cost) * vol - price * vol * 0.00008 - cost * vol * 0.00008
             if price > cost:
                 wins += 1
-        return {"positions": len(ps), "code": ps[0]["code"], "name": ps[0].get("name") or "",
-                "price": round(market.live_price(ps[0]["code"]) or 0, 2), "total_pv": round(mv, 2),
-                "total_pnl": round(pnl, 2),
-                "pnl_pct": round(pnl / cost_sum * 100, 2) if cost_sum else 0.0,
-                "win_rate": round(wins / len(ps) * 100, 1)}
+        total_asset = cash + mv
+        # 账户级：总资产 - 本金（与持仓页/净值曲线同口径）
+        total_pnl = total_asset - cap
+        orders = db.rows("SELECT side,code,amount FROM sim_orders ORDER BY id")
+        bought, closed, closed_wins = {}, 0, 0
+        for o in orders:
+            if o["side"] == "buy":
+                bought[o["code"]] = o["amount"]
+            elif o["code"] in bought:
+                closed += 1
+                if o["amount"] > bought.pop(o["code"]):
+                    closed_wins += 1
+        return {"positions": len(ps),
+                "code": ps[0]["code"] if ps else "",
+                "name": (ps[0].get("name") or "") if ps else "",
+                "price": round(market.live_price(ps[0]["code"]) or 0, 2) if ps else 0.0,
+                "total_pv": round(mv, 2),
+                "total_pnl": round(total_pnl, 2),
+                "pnl_pct": round(total_pnl / cap * 100, 2) if cap else 0.0,
+                "win_rate": round(closed_wins / closed * 100, 1) if closed else 0.0,
+                "cash": round(cash, 2),
+                "position_pnl": round(pos_pnl, 2)}
     except Exception:
         pos = db.rows("SELECT pos.code,s.name,pos.volume,pos.cost,s.price FROM positions pos "
                       "JOIN stocks s ON s.code=pos.code")

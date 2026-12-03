@@ -1515,6 +1515,15 @@ function bindPage(route) {
 
   if (route === 'positions') {
     renderEquityChart(state.equity || []);
+    // 盘中每 10 秒自动刷新持仓盈亏（收盘后停止）
+    clearInterval(window.__posTimer);
+    window.__posTimer = setInterval(() => {
+      if (location.hash !== '#positions') { clearInterval(window.__posTimer); return; }
+      const hm = new Date().getHours() * 100 + new Date().getMinutes();
+      if (hm < 925 || hm > 1505) { clearInterval(window.__posTimer); return; }
+      delete state.pageCache['positions'];
+      render();
+    }, 10000);
   }
 
   if (route === 'blueprint') {
