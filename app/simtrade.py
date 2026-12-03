@@ -33,7 +33,17 @@ def init():
       entry_date TEXT, open_date TEXT, sealed INTEGER)""")
     db.run("""CREATE TABLE IF NOT EXISTS sim_orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT, trade_date TEXT, trade_time TEXT,
-      side TEXT, code TEXT, name TEXT, price REAL, volume INTEGER, amount REAL, reason TEXT)""")
+      side TEXT, code TEXT, name TEXT, price REAL, volume INTEGER, amount REAL, reason TEXT,
+      pct REAL)""")
+    for col in ("pct REAL",):
+        try:
+            db.run("ALTER TABLE sim_orders ADD COLUMN " + col)
+        except Exception:
+            pass
+    try:
+        db.run("ALTER TABLE sim_pos ADD COLUMN entry_pct REAL")
+    except Exception:
+        pass
     if not db.one("SELECT id FROM sim_account WHERE id=1"):
         db.run("INSERT INTO sim_account(id,cash,capital) VALUES(1,0,99160)")
     # 老版本单持仓迁移：只做一次，迁移后清空 sim_state，避免卖出后又“复活”
@@ -72,19 +82,20 @@ def state():
             "capital": a.get("capital") or 99160, "count": len(ps)}
 
 
-def _log(date, hm, side, code, name, price, vol, reason):
-    db.run("INSERT INTO sim_orders(trade_date,trade_time,side,code,name,price,volume,amount,reason)"
-           " VALUES(?,?,?,?,?,?,?,?,?)",
-           (date, hm, side, code, name, price, vol, round(price * vol, 2), reason))
+def _log(date, hm, side, code, name, price, vol, reason, pct=None):
+    db.run("INSERT INTO sim_orders(trade_date,trade_time,side,code,name,price,volume,amount,reason,pct)"
+           " VALUES(?,?,?,?,?,?,?,?,?,?)",
+           (date, hm, side, code, name, price, vol, round(price * vol, 2), reason,
+            round(float(pct), 2) if pct is not None else None))
 
 
-def _sell(p, price, reason):
+def _sell(p, price, reason, pct=None):
     today = datetime.date.today().strftime("%Y-%m-%d")
     hm = datetime.datetime.now().strftime("%H:%M:%S")
     vol = int(p["shares"])
     amt = price * vol
     fee = amt * FEE
-    _log(today, hm, "sell", p["code"], p["name"], round(price, 2), vol, reason)
+    _log(today, hm, "sell", p["code"], p["name"], round(price, 2), vol, reason, pct)
     db.run("UPDATE sim_account SET cash = cash + ? WHERE id=1", (round(amt - fee, 2),))
     db.run("DELETE FROM sim_pos WHERE code=?", (p["code"],))
     print("[模拟卖出] %s %s %.2f x%d  %s" % (p["code"], p["name"], price, vol, reason), flush=True)
@@ -94,7 +105,7 @@ def _sell(p, price, reason):
         pass
 
 
-def _buy(code, name, q, budget, reason):
+def _buy(code, name, q, budget, reason, pct=None):
     price = float(q.get("price") or 0)
     if price <= 0 or budget <= 0:
         return
@@ -107,10 +118,12 @@ def _buy(code, name, q, budget, reason):
     hm = datetime.datetime.now().strftime("%H:%M:%S")
     amt = price * vol
     fee = amt * FEE
-    _log(today, hm, "buy", code, name, round(price, 2), vol, reason)
+    _log(today, hm, "buy", code, name, round(price, 2), vol, reason, pct)
     db.run("UPDATE sim_account SET cash = cash - ? WHERE id=1", (round(amt + fee, 2),))
-    db.run("INSERT OR REPLACE INTO sim_pos(code,name,shares,cost,entry_date,open_date,sealed)"
-           " VALUES(?,?,?,?,?,'',0)", (code, name, vol, round(price, 2), today))
+    db.run("INSERT OR REPLACE INTO sim_pos(code,name,shares,cost,entry_date,open_date,sealed,entry_pct)"
+           " VALUES(?,?,?,?,?,'',0,?)",
+           (code, name, vol, round(price, 2), today,
+            round(float(pct), 2) if pct is not None else None))
     print("[模拟买入] %s %s %.2f x%d  %s" % (code, name, price, vol, reason), flush=True)
     try:
         rebuild_equity()
@@ -167,12 +180,12 @@ def tick():
                 if hm < 925:          # 9:25 集合竞价撮合后即可判定
                     continue
                 if not at_limit:
-                    _sell(p, price, "9:24 非一字 → 开盘卖出")
+                    _sell(p, price, "9:24 非一字 → 开盘卖出", q.get("pct"))
                     continue
                 db.run("UPDATE sim_pos SET open_date=?, sealed=1 WHERE code=?", (today, p["code"]))
                 continue
             if not at_limit:
-                _sell(p, price, "炸板（%.2f < 涨停%.2f）" % (price, up))
+                _sell(p, price, "炸板（%.2f < 涨停%.2f）" % (price, up), q.get("pct"))
                 continue
             seal = float(q.get("bid1_vol") or 0) * up
             if hm >= 930 and 0 < seal < SEAL_MIN:
@@ -185,7 +198,7 @@ def tick():
                 price = float(q.get("price") or 0)
                 prev = float(q.get("prev_close") or 0)
                 if price > 0 and prev > 0 and price < round(prev * 1.1, 2) - EPS:
-                    _sell(p, price, "月末未封板清仓")
+                    _sell(p, price, "月末未封板清仓", q.get("pct"))
 
         if hm in (925, 930, 1000, 1130, 1400, 1455):
             print("[模拟盘] 心跳 %02d:%02d 持仓 %d 只" % (hm // 100, hm % 100, len(positions())), flush=True)
@@ -229,7 +242,7 @@ def tick():
             a = account()
             slots = MAX_POS - len(ps)
             budget = float(a["cash"]) / max(1, slots)
-            _buy(code, name, best[2], budget, "触发9.7% 未封死")
+            _buy(code, name, best[2], budget, "触发9.7% 未封死", best[2].get("pct"))
         _snapshot_equity()
 
 
@@ -320,7 +333,7 @@ def start():
 def orders_with_pnl(limit=500):
     """成交流水 + 已实现盈亏（按代码 FIFO 配对），供历史成交页使用。"""
     rows = [dict(r) for r in db.rows(
-        "SELECT id,trade_date,trade_time,side,code,name,price,volume,amount,reason "
+        "SELECT id,trade_date,trade_time,side,code,name,price,volume,amount,reason,pct "
         "FROM sim_orders ORDER BY id")]
     q = {}
     out = []
@@ -346,7 +359,7 @@ def orders_with_pnl(limit=500):
             "id": r["id"], "trade_date": r["trade_date"], "trade_time": r["trade_time"],
             "code": r["code"], "name": r["name"], "side": r["side"],
             "price": r["price"], "volume": r["volume"], "amount": r["amount"],
-            "pnl": pnl, "note": r["reason"] or "",
+            "pnl": pnl, "note": r["reason"] or "", "pct": r.get("pct"),
         })
     out.reverse()
     return out[:int(limit)]

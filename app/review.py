@@ -72,7 +72,7 @@ def _trade_stats():
             cost = float(p["cost"] or 0)
             price = market.live_price(p["code"]) or cost
             mv += price * vol
-            pnl += (price - cost) * vol
+            pnl += (price - cost) * vol - price * vol * 0.00008 - cost * vol * 0.00008
             cost_sum += cost * vol
             if price > cost:
                 wins += 1

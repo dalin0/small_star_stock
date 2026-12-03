@@ -488,6 +488,7 @@ pages['positions'] = async () => {
     <tr>
       <td class="code">${r.code}</td><td>${esc(r.name)}</td><td>${esc(r.sector)}</td>
       <td class="num">${r.volume}</td><td class="num">${r.available}</td>
+      <td class="num ${clsPct(r.entry_pct)}">${pct(r.entry_pct)}</td>
       <td class="num">${num(r.cost)}</td><td class="num">${num(r.price)}</td>
       <td class="num">${money(r.market_value)}</td>
       <td class="num">${money(r.fee || 0)}</td>
@@ -506,7 +507,7 @@ pages['positions'] = async () => {
     <div class="card">
       <div class="card-head"><div><div class="card-title">持仓明细</div><div class="card-sub">模拟盘按策略自动交易 · 共 ${data.list.length} 只 · 每日 9:24 起自动判定卖出、9:30 后按 9.7% 触发买入</div></div></div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">持仓</th><th class="num">可用</th><th class="num">成本</th><th class="num">现价</th><th class="num">市值</th><th class="num">手续费</th><th class="num">盈亏</th><th class="num">盈亏%</th><th class="num">仓位</th></tr></thead>
+        <thead><tr><th>代码</th><th>名称</th><th>板块</th><th class="num">持仓</th><th class="num">可用</th><th class="num">买入涨幅</th><th class="num">成本</th><th class="num">现价</th><th class="num">市值</th><th class="num">手续费</th><th class="num">盈亏</th><th class="num">盈亏%</th><th class="num">仓位</th></tr></thead>
         <tbody>${body || '<tr><td colspan="11" class="empty">暂无持仓</td></tr>'}</tbody>
       </table></div>
     </div>
@@ -578,9 +579,12 @@ pages['trades'] = async () => {
   const rows = await api('/api/trades');
   const body = rows.map((r) => `
     <tr>
-      <td>${r.trade_date}</td><td class="code">${r.code}</td><td>${esc(r.name)}</td>
+      <td>${r.trade_date}</td><td class="muted">${esc((r.trade_time || '').slice(0, 8))}</td>
+      <td class="code">${r.code}</td><td>${esc(r.name)}</td>
       <td><span class="badge ${r.side === 'buy' ? 'badge-buy' : 'badge-amber'}">${r.side === 'buy' ? '买入' : '卖出'}</span></td>
-      <td class="num">${num(r.price)}</td><td class="num">${r.volume}</td>
+      <td class="num">${num(r.price)}</td>
+      <td class="num ${clsPct(r.pct)}">${pct(r.pct)}</td>
+      <td class="num">${r.volume}</td>
       <td class="num">${money(r.amount)}</td>
       <td class="num">${money(r.fee || (r.amount || 0) * 0.00008)}</td>
       <td class="num ${clsPct(r.pnl)}">${r.pnl ? money(r.pnl) : '—'}</td>
@@ -597,8 +601,8 @@ pages['trades'] = async () => {
     <div class="card">
       <div class="card-head"><div><div class="card-title">历史成交</div><div class="card-sub">每笔买入/卖出留痕</div></div></div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th>日期</th><th>代码</th><th>名称</th><th>方向</th><th class="num">价格</th><th class="num">数量</th><th class="num">金额</th><th class="num">手续费</th><th class="num">盈亏</th><th>备注</th></tr></thead>
-        <tbody>${body || '<tr><td colspan="9" class="empty">暂无成交</td></tr>'}</tbody>
+        <thead><tr><th>日期</th><th>时间</th><th>代码</th><th>名称</th><th>方向</th><th class="num">价格</th><th class="num">成交涨幅</th><th class="num">数量</th><th class="num">金额</th><th class="num">手续费</th><th class="num">盈亏</th><th>备注</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="12" class="empty">暂无成交</td></tr>'}</tbody>
       </table></div>
     </div>`;
 };

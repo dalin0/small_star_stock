@@ -781,8 +781,9 @@ def positions():
         cost = float(p["cost"] or 0)
         vol = float(p["shares"] or 0)
         mv = price * vol
-        fee = round(mv * 0.00008, 2)
-        pnl = (price - cost) * vol - fee
+        fee = round(mv * 0.00008, 2)                    # 卖出预估手续费
+        buy_fee = round(cost * vol * 0.00008, 2)        # 买入已付手续费
+        pnl = (price - cost) * vol - fee - buy_fee
         total_mv += mv
         total_cost += cost * vol
         total_fee += fee
@@ -792,7 +793,8 @@ def positions():
             "cost": cost, "price": price, "market_value": round(mv, 2), "fee": fee,
             "pnl": round(pnl, 2), "pnl_pct": round(pnl / (cost * vol) * 100, 2) if cost * vol else 0,
             "weight": 0.0, "turnover": (s or {}).get("turnover") or 0,
-            "entry_date": p.get("entry_date") or "", "prev_close": prev_px or None,
+            "entry_date": p.get("entry_date") or "", "entry_pct": p.get("entry_pct"),
+            "prev_close": prev_px or None,
             "sell_decision": _sell_hint(price, prev_px),
         })
     total_asset = total_mv + cash
