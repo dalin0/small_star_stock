@@ -587,7 +587,8 @@ pages['trades'] = async () => {
       <td class="num">${r.volume}</td>
       <td class="num">${money(r.amount)}</td>
       <td class="num">${money(r.fee || (r.amount || 0) * 0.00008)}</td>
-      <td class="num ${clsPct(r.pnl)}">${r.pnl ? money(r.pnl) : '—'}</td>
+      <td class="num ${clsPct(r.pnl)}">${r.pnl == null ? '—'
+        : (r.pnl_kind === 'floating' ? '<span class="muted">浮</span> ' : '') + money(r.pnl)}</td>
       <td class="muted">${esc(r.note || '')}</td>
     </tr>`).join('');
   const buys = rows.filter((r) => r.side === 'buy').length;

@@ -331,38 +331,66 @@ def start():
     return t
 
 def orders_with_pnl(limit=500):
-    """成交流水 + 已实现盈亏（按代码 FIFO 配对），供历史成交页使用。"""
+    """成交流水 + 盈亏：
+       · 卖出：已实现盈亏（FIFO）
+       · 买入：该笔买入最终/当前的盈亏（已平仓为已实现，未平仓为浮动）
+    """
     rows = [dict(r) for r in db.rows(
         "SELECT id,trade_date,trade_time,side,code,name,price,volume,amount,reason,pct "
         "FROM sim_orders ORDER BY id")]
-    q = {}
+    lots = {}          # code -> [[vol, price, buy_id], ...]
+    buy_pnl = {}       # buy_id -> pnl
     out = []
     for r in rows:
         pnl = None
+        kind = None
         if r["side"] == "buy":
-            q.setdefault(r["code"], []).append([int(r["volume"]), float(r["price"])])
+            lots.setdefault(r["code"], []).append([int(r["volume"]), float(r["price"]), r["id"]])
         else:
             left, cost = int(r["volume"]), 0.0
-            lots = q.get(r["code"]) or []
-            while left > 0 and lots:
-                vol, px = lots[0]
+            q = lots.get(r["code"]) or []
+            while left > 0 and q:
+                vol, px, bid_ = q[0]
                 take = min(vol, left)
-                cost += take * px * (1 + FEE)
+                part = take * px * (1 + FEE)
+                cost += part
+                buy_pnl[bid_] = buy_pnl.get(bid_, 0.0) + (float(r["amount"]) * take / int(r["volume"])) * (1 - FEE) - part
                 left -= take
                 if take == vol:
-                    lots.pop(0)
+                    q.pop(0)
                 else:
-                    lots[0][0] = vol - take
+                    q[0][0] = vol - take
             if left == 0:
                 pnl = round(float(r["amount"]) * (1 - FEE) - cost, 2)
+                kind = "realized"
         out.append({
             "id": r["id"], "trade_date": r["trade_date"], "trade_time": r["trade_time"],
             "code": r["code"], "name": r["name"], "side": r["side"],
             "price": r["price"], "volume": r["volume"], "amount": r["amount"],
-            "pnl": pnl, "note": r["reason"] or "", "pct": r.get("pct"),
+            "pnl": pnl, "pnl_kind": kind, "note": r["reason"] or "", "pct": r.get("pct"),
         })
+    # 已平仓买入：回填已实现盈亏
+    for row in out:
+        if row["side"] == "buy" and row["id"] in buy_pnl:
+            row["pnl"] = round(buy_pnl[row["id"]], 2)
+            row["pnl_kind"] = "realized"
+    # 未平仓买入：用现价算浮动盈亏
+    open_ids = {}
+    for code, q in lots.items():
+        for vol, px, bid_ in q:
+            open_ids[bid_] = (code, vol, px)
+    if open_ids:
+        qs = market._sina_quotes(sorted({v[0] for v in open_ids.values()}))
+        for row in out:
+            if row["id"] in open_ids:
+                code, vol, px = open_ids[row["id"]]
+                cur = float((qs.get(code) or {}).get("price") or 0)
+                if cur > 0:
+                    row["pnl"] = round((cur - px) * vol - cur * vol * FEE - px * vol * FEE, 2)
+                    row["pnl_kind"] = "floating"
     out.reverse()
     return out[:int(limit)]
+
 
 def scan_candidates(limit=15):
     """按买入策略扫一遍候选（只读，不下单），用于盘中/盘后核对。"""
