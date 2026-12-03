@@ -14,7 +14,7 @@ import time
 
 from . import market, strategy, tushare_source, engine, tencent
 
-SCHEDULE = {"pool": "08:00", "ladder_doji": "15:01", "tencent": "15:10", "minute": "15:20"}
+SCHEDULE = {"pool": "08:00", "ladder_doji": "15:01", "settle": "15:05", "tencent": "15:10", "minute": "15:20"}
 
 _BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_PATH = os.path.join(_BASE, "data", "scheduler.log")
@@ -88,7 +88,8 @@ def _run_job(name):
             return
         STATE["running"][name] = True
     try:
-        {"pool": run_pool, "ladder_doji": run_ladder_doji, "tencent": run_tencent, "minute": run_minute}.get(name, run_ladder_doji)()
+        {"pool": run_pool, "ladder_doji": run_ladder_doji, "tencent": run_tencent,
+         "minute": run_minute, "settle": run_settle}.get(name, run_ladder_doji)()
         with _LOCK:
             STATE["last"][name] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             STATE["errors"].pop(name, None)
@@ -165,6 +166,14 @@ def run_minute(days=1):
     conn.commit()
     conn.close()
     _log("分钟线完成：写入 %d 行，用时 %.0f 秒" % (n, (datetime.datetime.now() - t0).total_seconds()))
+    return n
+
+
+def run_settle():
+    """15:05：收盘结算——按成交流水重建持仓盈亏曲线。"""
+    from . import simtrade
+    n = simtrade.rebuild_equity()
+    _log("收盘结算完成：净值 %d 天" % n)
     return n
 
 def _worker():

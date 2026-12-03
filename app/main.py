@@ -821,7 +821,12 @@ def sim_state():
 
 
 @app.get("/api/trades")
-def trades():
+def trades(limit: int = 300):
+    """历史成交：直接读模拟盘成交流水（含已实现盈亏），不再依赖 trades 表。"""
+    simtrade.init()
+    rows = simtrade.orders_with_pnl(limit)
+    if rows:
+        return rows
     return [dict(r) for r in db.rows(
         "SELECT id,trade_date,code,name,side,price,volume,amount,pnl,note FROM trades "
         "ORDER BY trade_date DESC, id DESC")]

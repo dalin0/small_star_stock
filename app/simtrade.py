@@ -88,6 +88,10 @@ def _sell(p, price, reason):
     db.run("UPDATE sim_account SET cash = cash + ? WHERE id=1", (round(amt - fee, 2),))
     db.run("DELETE FROM sim_pos WHERE code=?", (p["code"],))
     print("[模拟卖出] %s %s %.2f x%d  %s" % (p["code"], p["name"], price, vol, reason), flush=True)
+    try:
+        rebuild_equity()
+    except Exception:
+        pass
 
 
 def _buy(code, name, q, budget, reason):
@@ -108,6 +112,10 @@ def _buy(code, name, q, budget, reason):
     db.run("INSERT OR REPLACE INTO sim_pos(code,name,shares,cost,entry_date,open_date,sealed)"
            " VALUES(?,?,?,?,?,'',0)", (code, name, vol, round(price, 2), today))
     print("[模拟买入] %s %s %.2f x%d  %s" % (code, name, price, vol, reason), flush=True)
+    try:
+        rebuild_equity()
+    except Exception:
+        pass
 
 
 def _pools():
@@ -289,6 +297,10 @@ def rebuild_equity(start="2025-01-01"):
 
 def start():
     init()
+    try:
+        rebuild_equity()
+    except Exception as e:
+        print("[模拟盘] 启动重建净值失败:", e, flush=True)
     def loop():
         while True:
             try:
@@ -300,3 +312,37 @@ def start():
     t.start()
     print("[模拟盘] 自动交易线程已启动", flush=True)
     return t
+
+def orders_with_pnl(limit=500):
+    """成交流水 + 已实现盈亏（按代码 FIFO 配对），供历史成交页使用。"""
+    rows = [dict(r) for r in db.rows(
+        "SELECT id,trade_date,trade_time,side,code,name,price,volume,amount,reason "
+        "FROM sim_orders ORDER BY id")]
+    q = {}
+    out = []
+    for r in rows:
+        pnl = None
+        if r["side"] == "buy":
+            q.setdefault(r["code"], []).append([int(r["volume"]), float(r["price"])])
+        else:
+            left, cost = int(r["volume"]), 0.0
+            lots = q.get(r["code"]) or []
+            while left > 0 and lots:
+                vol, px = lots[0]
+                take = min(vol, left)
+                cost += take * px * (1 + FEE)
+                left -= take
+                if take == vol:
+                    lots.pop(0)
+                else:
+                    lots[0][0] = vol - take
+            if left == 0:
+                pnl = round(float(r["amount"]) * (1 - FEE) - cost, 2)
+        out.append({
+            "id": r["id"], "trade_date": r["trade_date"], "trade_time": r["trade_time"],
+            "code": r["code"], "name": r["name"], "side": r["side"],
+            "price": r["price"], "volume": r["volume"], "amount": r["amount"],
+            "pnl": pnl, "note": r["reason"] or "",
+        })
+    out.reverse()
+    return out[:int(limit)]
