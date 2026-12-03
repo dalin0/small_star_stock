@@ -698,6 +698,11 @@ def _sell_hint(price, prev):
     return "非一字：开盘直接卖"
 
 
+@app.get("/api/sim/candidates")
+def api_sim_candidates(limit: int = 15):
+    return simtrade.scan_candidates(limit)
+
+
 @app.get("/api/risk")
 def api_risk():
     cfg = risk.config()

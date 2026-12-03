@@ -35,23 +35,35 @@ def set_config(d):
     return config()
 
 
-def _orders_today():
-    today = datetime.date.today().strftime("%Y-%m-%d")
-    return db.rows("SELECT side,code,name,price,volume,amount FROM sim_orders WHERE trade_date=?", (today,))
-
-
 def stats():
-    """当日已实现盈亏与连续亏损笔数（按卖出记录顺序）。"""
-    rows = _orders_today()
-    buys, pnl, streak, closed = {}, 0.0, 0, []
+    """当日已实现盈亏与连续亏损笔数：跨日 FIFO 计算成本，只统计今天的卖出。"""
+    today = datetime.date.today().strftime("%Y-%m-%d")
+    rows = db.rows("SELECT trade_date,side,code,price,volume,amount FROM sim_orders ORDER BY id")
+    q, pnl, closed = {}, 0.0, []
     for o in rows:
+        if o["trade_date"] > today:
+            continue
         if o["side"] == "buy":
-            buys[o["code"]] = o["amount"]
-        elif o["code"] in buys:
-            p = o["amount"] - buys[o["code"]]
+            q.setdefault(o["code"], []).append([int(o["volume"]), float(o["price"])])
+            continue
+        left, cost = int(o["volume"]), 0.0
+        lots = q.get(o["code"]) or []
+        while left > 0 and lots:
+            vol, px = lots[0]
+            take = min(vol, left)
+            cost += take * px
+            left -= take
+            if take == vol:
+                lots.pop(0)
+            else:
+                lots[0][0] = vol - take
+        if left > 0:
+            continue
+        p = float(o["amount"]) * 0.99992 - cost
+        if o["trade_date"] == today:
             pnl += p
             closed.append(round(p, 2))
-            del buys[o["code"]]
+    streak = 0
     for p in reversed(closed):
         if p < 0:
             streak += 1

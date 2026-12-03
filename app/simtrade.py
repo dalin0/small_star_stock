@@ -220,6 +220,9 @@ def tick():
                     continue
                 if best is None or float(pct) > best[0]:
                     best = (float(pct), c, q)
+        if not best and time.time() - _last_scan.get("log", 0) > 300:
+            _last_scan["log"] = time.time()
+            print("[模拟盘] 已扫描 %d 只，暂无 9.7%% 触发候选" % len(codes), flush=True)
         if best:
             code = best[1]
             name = next((r["name"] for r in rows if r["code"] == code), code)
@@ -346,3 +349,27 @@ def orders_with_pnl(limit=500):
         })
     out.reverse()
     return out[:int(limit)]
+
+def scan_candidates(limit=15):
+    """按买入策略扫一遍候选（只读，不下单），用于盘中/盘后核对。"""
+    rows = _pools()
+    if not rows:
+        return {"ok": False, "reason": "选股池为空", "items": []}
+    bl = {r["code"] for r in db.rows("SELECT code FROM blacklist")}
+    held = {p["code"] for p in positions()}
+    codes = [r["code"] for r in rows if r["code"] not in bl and r["code"] not in held]
+    items = []
+    for i in range(0, len(codes), 80):
+        for c, q in market._sina_quotes(codes[i:i + 80]).items():
+            pct = q.get("pct")
+            op = q.get("open_pct")
+            if pct is None:
+                continue
+            if TRIGGER <= float(pct) < TRIGGER + 0.1:
+                if op is not None and float(op) >= OPEN_SKIP:
+                    continue
+                name = next((r["name"] for r in rows if r["code"] == c), c)
+                items.append({"code": c, "name": name, "price": q.get("price"),
+                              "pct": round(float(pct), 2), "open_pct": op})
+    items.sort(key=lambda x: -x["pct"])
+    return {"ok": True, "reason": "", "scanned": len(codes), "items": items[:int(limit)]}
